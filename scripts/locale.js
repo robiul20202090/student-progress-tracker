@@ -78,7 +78,22 @@
     ['অ্যাপ ইনস্টল','Install app'],['হোম স্ক্রিনে রাখুন','Add to home screen'],
     ['কীভাবে ব্যবহার করবেন?','How would you like to use this app?'],['অফলাইন শিক্ষক','Offline teacher'],['ইন্টারনেট ছাড়াই স্থানীয়ভাবে কাজ করুন','Work locally without internet'],
     ['অনলাইন শিক্ষক','Online teacher'],['Google সাইন-ইন ও ক্লাউড ব্যাকআপ ব্যবহার করুন','Use Google Sign-In & Cloud Backup'],['পরে সিদ্ধান্ত নেব','Decide later'],['বর্তমান মোডে ফিরে যান','Return to current mode'],
-    ['ক্লাউড সিঙ্ক প্রয়োজন','Cloud sync required'],['সংরক্ষিত রুম লিংক কপি হয়েছে।','Saved room link copied.']
+    ['ক্লাউড সিঙ্ক প্রয়োজন','Cloud sync required'],['সংরক্ষিত রুম লিংক কপি হয়েছে।','Saved room link copied.'],
+    ['রঙের থিম','Color palette'],['থিম মোড','Appearance'],['টিল পেপার','Warm Teal'],['ইন্ডিগো হোয়াইট','Cool Indigo'],
+    ['আজকের ক্লাস রুটিন','Today’s schedule'],['আজ কোনো রুটিন ক্লাস নেই','No classes scheduled today'],['সব রুটিন ঠিকমতো চলবে — শিক্ষার্থী বা ব্যাচ খুলুন।','Open a student or batch workspace to configure weekly classes.'],
+    ['শিক্ষার্থী রুটিন','Student routine'],['ব্যাচ রুটিন','Batch routine'],['আজকের ক্লাস','Today’s classes'],
+    ['অভিভাবক / শিক্ষার্থী (শুধু দেখুন)','Guardian / Student (Read-Only)'],['শিক্ষকের শেয়ার করা লিংক, রুম আইডি বা অফলাইন HTML দিয়ে রিপোর্ট দেখুন','View reports via teacher invite link, Room ID or offline HTML'],
+    ['অভিভাবক ও শিক্ষার্থী মোড','Guardian & Student Mode'],['লিংক বা রুম আইডি পেস্ট করুন','Paste invite link or Room ID'],['খুলুন','Open'],
+    ['অফলাইন HTML রিপোর্ট ইমপোর্ট','Import offline HTML report'],['শিক্ষক মোডে ফিরুন','Switch to Teacher Mode'],
+    ['সংরক্ষিত ও ইমপোর্ট করা রিপোর্ট','Saved & imported reports'],['রুম আইডি','Room ID'],['সবাই উপস্থিত','All Present'],
+    ['গড় পরীক্ষা','Exam average'],['বই বনাম প্যাটার্ন','Book vs Pattern'],['সামগ্রিক অগ্রগতি','Overall progress'],['সতর্কবার্তা','Alerts'],
+    ['টিল','Teal'],['ইন্ডিগো','Indigo'],['কর্মক্ষেত্র খুলুন →','Open workspace →'],['শীট খুলুন →','Open sheet →'],['শিক্ষার্থীর প্রোফাইল','Student profile'],
+    ['এক ট্যাপে সরাসরি আজকের পাঠ ও উপস্থিতি খুলুন।','Tap any class card to open today’s lesson or attendance.'],
+    ['আজ কোনো নির্ধারিত রুটিন পাওয়া যায়নি — শিক্ষার্থী বা ব্যাচ থেকে রুটিন সেট করুন।','No classes scheduled for today — set weekly routines inside a student or batch.'],
+    ['আজ কোনো রুটিন ক্লাস নেই · শিক্ষার্থী বা ব্যাচ খুলে সাপ্তাহিক রুটিন যোগ করলে এখানে স্বয়ংক্রিয়ভাবে দেখাবে।','No scheduled classes today · add a weekly routine inside any student or batch to see it here automatically.'],
+    ['শিক্ষক নিজের ডিভাইসে বা ক্লাউডে কাজ করতে পারেন, অথবা অভিভাবক ও শিক্ষার্থী সরাসরি পড়ার মোডে প্রবেশ করতে পারবেন।','Teachers can work offline or with cloud sync, or guardians and students can enter read-only report mode.'],
+    ['অভিভাবক / শিক্ষার্থী মোড · পরিবর্তন করুন','Guardian / Student mode · Change'],['🌙 ডার্ক · বদলান','🌙 Dark · Switch'],['☀️ লাইট · বদলান','☀️ Light · Switch'],['◐ অটো · বদলান','◐ Auto · Switch'],
+    ['পরিশোধিত / আংশিক','Paid / Partial'],['বাকি / অলিখিত','Due / Unrecorded'],['✓ সবাই উপস্থিত','✓ All Present']
   ]);
 
   const dataLabels = new Map([

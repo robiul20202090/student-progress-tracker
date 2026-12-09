@@ -1,0 +1,900 @@
+/* Unified Modern App Shell, Live Dual-Palette Tokens, Today Schedule, Bottom Navigation & Guardian Scorecard */
+
+:root {
+  --bg: var(--cream);
+  --brand: var(--teal);
+  --brand-2: var(--teal-2);
+  --surface-elevated: var(--paper);
+}
+
+html,
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth palette/theme transitions */
+body,
+.app-header,
+.surface-panel,
+.student-card,
+.launch-card,
+.today-card,
+.batch-sheet-head,
+.batch-panel-head,
+.week-block,
+.member-row,
+.fee-row,
+.fee-setting,
+.app-bottom-nav {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.18s ease, box-shadow 0.2s ease;
+}
+
+/* Sticky App Header */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-overflow-menu,
+.cloud-action-menu {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+  z-index: 95 !important;
+}
+
+.header-more-button,
+#headerLanguageSlot .language-choice-wrap,
+.overflow-menu-item > span {
+  background: var(--surface) !important;
+  color: var(--teal) !important;
+  border-color: var(--line) !important;
+}
+
+.overflow-menu-item {
+  color: var(--ink) !important;
+}
+
+.overflow-menu-item:hover {
+  background: var(--accent-soft) !important;
+}
+
+.header-nav button.active,
+.header-nav [aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--teal);
+  border-color: color-mix(in srgb, var(--teal) 35%, transparent);
+  font-weight: 700;
+}
+
+/* Palette + Theme Switcher inside Header / Menu */
+.header-theme-group {
+  display: grid;
+  gap: 8px;
+  padding: 6px 4px;
+}
+
+.palette-choice-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.palette-choice,
+.theme-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 9px;
+  cursor: pointer;
+}
+
+.palette-choice .swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+.palette-choice[data-palette-choice="warm-teal"] .swatch {
+  background: linear-gradient(135deg, #faf6ed 45%, #0f5b5a 46%);
+}
+
+.palette-choice[data-palette-choice="cool-indigo"] .swatch {
+  background: linear-gradient(135deg, #f4f7fb 45%, #3730a3 46%);
+}
+
+.palette-choice.active,
+.theme-mode-btn[data-active="true"] {
+  background: var(--accent-soft);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+/* Quick floating palette bar for easy live comparison on localhost & desktop */
+.palette-pill-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.palette-pill-btn {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.palette-pill-btn .swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.palette-pill-btn[data-palette-choice="warm-teal"] .swatch {
+  background: #0f5b5a;
+}
+
+.palette-pill-btn[data-palette-choice="cool-indigo"] .swatch {
+  background: #3730a3;
+}
+
+.palette-pill-btn.active {
+  background: var(--surface);
+  color: var(--teal);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Action-First Dashboard Today's Schedule Hero Strip */
+.today-strip {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 72%, var(--surface)) 0%, var(--paper) 100%);
+  border: 1px solid color-mix(in srgb, var(--teal) 24%, var(--line));
+  border-radius: 20px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.today-strip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.today-strip-head h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(19px, 2.3vw, 24px);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.today-day-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--teal);
+  color: var(--on-teal);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-body);
+}
+
+.today-strip-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.today-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 10px;
+}
+
+.today-card {
+  display: grid;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+}
+
+.today-card:hover {
+  border-color: var(--teal);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+
+.today-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.today-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--teal);
+}
+
+.today-kind-pill.is-batch {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.today-time {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.today-card strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.today-card small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.today-card-cta {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.today-empty {
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Tokenized Panels, Cards & Surfaces across Approved / Batch CSS */
+.surface-panel,
+.student-card,
+.launch-card,
+.batch-sheet-head,
+.batch-panel-head,
+.week-block,
+.member-row,
+.fee-row {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.surface-panel,
+.batch-sheet-head,
+.batch-panel-head {
+  background: var(--paper);
+}
+
+.batch-tabs {
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+}
+
+.batch-tab {
+  color: var(--muted);
+}
+
+.batch-tab.active {
+  background: var(--surface);
+  color: var(--teal);
+  box-shadow: var(--shadow-sm);
+}
+
+.week-block > header {
+  background: var(--accent-soft);
+  border-bottom-color: var(--line);
+}
+
+.week-block > header span {
+  color: var(--teal);
+}
+
+.week-block > header small,
+.batch-row-labels,
+.attendance-actions span {
+  color: var(--muted);
+}
+
+.class-date {
+  border-top-color: var(--line);
+}
+
+.batch-class-row {
+  border-top-color: var(--line);
+}
+
+.batch-class-row strong {
+  color: var(--ink);
+}
+
+.batch-toolbar select,
+.fee-setting input,
+.batch-class-row input,
+.fee-row input,
+.fee-row select,
+.attendance-list select,
+.batch-modal label input,
+.batch-modal label textarea {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.fee-row input:disabled {
+  background: var(--paper-deep);
+  color: var(--muted);
+}
+
+.batch-paper-note {
+  background: var(--paper-deep);
+  color: var(--muted);
+}
+
+.fee-setting {
+  background: var(--warn-bg);
+  border-color: color-mix(in srgb, var(--amber) 35%, var(--line));
+}
+
+.fee-setting label,
+.fee-setting span {
+  color: var(--warn-ink);
+}
+
+.attendance-actions {
+  background: var(--accent-soft);
+}
+
+/* Inline Quick Attendance & Fee Highlights in Batch Workspace */
+.class-date-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-att-all-btn {
+  border: 1px solid color-mix(in srgb, var(--leaf) 45%, var(--line));
+  background: color-mix(in srgb, var(--leaf) 12%, var(--surface));
+  color: var(--leaf);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-att-all-btn:hover {
+  background: color-mix(in srgb, var(--leaf) 20%, var(--surface));
+}
+
+.attendance-pill-group {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.att-pill-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 34px;
+}
+
+.att-pill-btn[data-status="present"].active {
+  background: color-mix(in srgb, var(--leaf) 18%, var(--surface));
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+
+.att-pill-btn[data-status="late"].active {
+  background: var(--warn-bg);
+  border-color: var(--amber);
+  color: var(--warn-ink);
+}
+
+.att-pill-btn[data-status="absent"].active {
+  background: color-mix(in srgb, var(--red) 16%, var(--surface));
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.fee-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.fee-kpi-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 10px 12px;
+}
+
+.fee-kpi-card small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.fee-kpi-card strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.fee-kpi-card.is-paid strong { color: var(--leaf); }
+.fee-kpi-card.is-partial strong { color: var(--amber); }
+.fee-kpi-card.is-due strong { color: var(--red); }
+
+@media (max-width: 640px) {
+  .fee-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Student Cards Polish */
+.student-card {
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.student-card:hover {
+  border-color: color-mix(in srgb, var(--teal) 35%, var(--line));
+}
+
+.student-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.student-card-actions .btn-primary-open {
+  flex: 1 1 auto;
+  min-height: 40px;
+}
+
+/* 3-Role Entry Gate + Guardian/Student APK Entry Hub */
+.entry-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 780px) {
+  .entry-choice-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.entry-choice-guardian {
+  border-color: color-mix(in srgb, var(--teal) 45%, var(--line));
+  background: linear-gradient(145deg, var(--accent-soft) 0%, var(--surface) 100%);
+}
+
+.guardian-entry-hub {
+  display: grid;
+  gap: 16px;
+}
+
+.guardian-entry-hero {
+  display: grid;
+  gap: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.guardian-paste-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guardian-paste-row input {
+  flex: 1 1 240px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.guardian-import-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+/* Unified Parent Scorecard (Online + Offline Guardian View) */
+.guardian-scorecard {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 720px) {
+  .guardian-scorecard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.guardian-scorecard-item {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow-sm);
+}
+
+.guardian-scorecard-item small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.guardian-scorecard-item strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 22px;
+  font-family: var(--font-head);
+  color: var(--teal);
+}
+
+.guardian-scorecard-item span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Fixed Android-style Mobile Bottom Navigation */
+.app-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .header-nav {
+    display: none !important;
+  }
+
+  .app-main {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .app-bottom-nav:not([hidden]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 75;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .bottom-nav-btn {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .bottom-nav-btn .nav-ico {
+    font-size: 18px;
+    line-height: 1.1;
+  }
+
+  .bottom-nav-btn.active {
+    background: var(--accent-soft);
+    color: var(--teal);
+  }
+
+  .bottom-nav-badge {
+    position: absolute;
+    top: 3px;
+    right: calc(50% - 20px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    line-height: 17px;
+    text-align: center;
+  }
+}
+
+/* Guardian Portal & Entry Hub Token Harmonization */
+body:has(.guardian-portal) #appBottomNav,
+body.entry-gated #appBottomNav {
+  display: none !important;
+}
+
+.guardian-portal {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.guardian-portal-card,
+.guardian-child-card,
+.guardian-routine-card,
+.guardian-subject,
+.guardian-topic,
+.guardian-check-node,
+.guardian-sheet-card,
+.guardian-progress-card,
+.guardian-table-scroll {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.guardian-portal-card {
+  background: var(--paper);
+}
+
+.guardian-portal .portal-kicker,
+.guardian-back,
+.guardian-report-tabs button,
+.guardian-week-head p,
+.guardian-table-scroll th {
+  color: var(--teal);
+}
+
+.guardian-report-tabs button {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.guardian-report-tabs button.active,
+.language-choice.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--on-teal);
+}
+
+.guardian-readonly-chip,
+.guardian-week-head .guardian-score-summary,
+.guardian-routine-grid div,
+.guardian-subject-tags span {
+  background: var(--accent-soft);
+  color: var(--teal);
+  border-color: var(--teal);
+}
+
+.guardian-topic {
+  background: var(--paper);
+}
+
+.guardian-child-card.is-imported {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.guardian-child-open {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.guardian-avatar-fallback {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  font-size: 24px;
+}
+
+/* Theme & Dark Mode Surface Harmonization across Approved, Batch, Entry Gate & Guardian Stylesheets */
+.profile-chip,
+.btn.outline,
+.mini-add,
+.search-field,
+.search-field input,
+.batch-card,
+.modal-card,
+.modal-card input,
+.modal-card textarea,
+.modal-card select,
+.summary-card,
+.routine-days-editor section,
+.existing-picker label,
+.batch-day-picker label,
+.attendance-list select,
+.guardian-donut-card,
+.guardian-donut::after,
+.guardian-preview-ribbon,
+.trash-row {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+
+.chosen-subjects span,
+.subject-select,
+.data-note {
+  background: var(--paper-deep) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+
+.btn.teal,
+.btn.teal:hover {
+  background: var(--teal) !important;
+  border-color: var(--teal) !important;
+  color: var(--on-teal) !important;
+}
+
+.entry-card {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+
+.entry-choice {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+
+.entry-choice span,
+.entry-choice small {
+  color: var(--muted) !important;
+}
+
+.entry-choice-guardian {
+  border-color: color-mix(in srgb, var(--teal) 45%, var(--line)) !important;
+  background: linear-gradient(145deg, var(--accent-soft) 0%, var(--surface) 100%) !important;
+}
+
+.guardian-donut::after {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+}
+
+/* Mobile Narrow Header Wrap + Floating Toasts Above Bottom Nav */
+@media (max-width: 850px) {
+  .toast-region {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 90 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .header-main-row {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .palette-pill-bar {
+    padding: 2px;
+    gap: 2px;
+  }
+  .palette-pill-btn {
+    padding: 4px 7px;
+    font-size: 10.5px;
+  }
+}
+
+/* Native APK mode hides legacy browser-only comparison shortcuts */
+:root[data-native-app="true"] .web-compare-only {
+  display: none !important;
+}
+
+@media print {
+  .app-bottom-nav,
+  .palette-pill-bar,
+  .palette-choice-wrap,
+  .header-theme-group,
+  .quick-att-all-btn,
+  .batch-topic-actions {
+    display: none !important;
+  }
+}

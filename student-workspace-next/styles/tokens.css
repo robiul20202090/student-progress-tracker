@@ -1,20 +1,183 @@
-/* Design tokens. Light = the old palette. Dark is new (the old workspace had no dark styles at all).
-   Every colour used by the shell comes from here, so dark mode is a token swap, not an override layer. */
+/* Unified Design Tokens: Supports Warm Paper + Deep Teal (signature) and Cool Soft White + Deep Indigo, plus Light & Dark modes. */
 :root {
   color-scheme: light;
-  --paper: #fffdf7; --paper-deep: #f5f0e3; --surface: #ffffff; --ink: #123331; --muted: #5d6b68;
-  --line: #d9ded5; --stone: #dfe3dd;
-  --teal: #075c57; --teal-2: #0b746c; --on-teal: #ffffff; --leaf: #1f8a50; --amber: #b86e00; --red: #c93a31;
-  --ring-track: #e6ece5; --focus: #0b746c;
-  --warn-bg: #fff3d6; --warn-ink: #5a3b00; --info-bg: #e5f2f0; --info-ink: #0b3f3b; --test-bg: #fff0f0; --test-ink: #6a1a16;
-  --shadow: 0 14px 34px #12333114; --radius: 18px;
-  --font-body: 'Hind Siliguri', 'DM Sans', system-ui, sans-serif; --font-head: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+  --cream: #faf6ed;
+  --paper: #fffdf7;
+  --paper-deep: #f5f0e3;
+  --surface: #ffffff;
+  --ink: #123331;
+  --muted: #5d6b68;
+  --line: #e2dbd0;
+  --stone: #dfe3dd;
+  --teal: #0f5b5a;
+  --teal-2: #167a75;
+  --accent: #0f5b5a;
+  --accent-soft: #e6f3ef;
+  --on-teal: #ffffff;
+  --leaf: #1f8a50;
+  --amber: #b98224;
+  --red: #b94f45;
+  --blue: #3f75a8;
+  --ring-track: #e6ece5;
+  --focus: #0f5b5a;
+  --warn-bg: #fff3d6;
+  --warn-ink: #5a3b00;
+  --info-bg: #e5f2f0;
+  --info-ink: #0b3f3b;
+  --test-bg: #fff0f0;
+  --test-ink: #6a1a16;
+  --shadow: 0 12px 32px rgba(18, 51, 49, 0.08);
+  --shadow-sm: 0 4px 12px rgba(18, 51, 49, 0.05);
+  --radius: 18px;
+  --font-body: 'Hind Siliguri', 'DM Sans', system-ui, sans-serif;
+  --font-head: 'Noto Serif Bengali', 'Hind Siliguri', serif;
 }
+
+:root[data-palette="cool-indigo"] {
+  --cream: #f4f7fb;
+  --paper: #f8faff;
+  --paper-deep: #e8eef7;
+  --surface: #ffffff;
+  --ink: #161e36;
+  --muted: #5c6985;
+  --line: #dbe2ef;
+  --stone: #e3e8f2;
+  --teal: #3730a3;
+  --teal-2: #4f46e5;
+  --accent: #3730a3;
+  --accent-soft: #eef2ff;
+  --on-teal: #ffffff;
+  --leaf: #059669;
+  --amber: #d97706;
+  --red: #dc2626;
+  --blue: #2563eb;
+  --ring-track: #e2e8f5;
+  --focus: #4f46e5;
+  --warn-bg: #fef3c7;
+  --warn-ink: #78350f;
+  --info-bg: #eef2ff;
+  --info-ink: #312e81;
+  --test-bg: #fee2e2;
+  --test-ink: #7f1d1d;
+  --shadow: 0 12px 32px rgba(22, 30, 54, 0.08);
+  --shadow-sm: 0 4px 12px rgba(22, 30, 54, 0.05);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color-scheme: dark; --paper: #0e1a18; --paper-deep: #0a1412; --surface: #152724; --ink: #e8f2ee; --muted: #9db3ad; --line: #28413c; --stone: #1f322e;
-    --teal: #4fc3b6; --teal-2: #6ad3c7; --on-teal: #06201d; --leaf: #53c68a; --amber: #f0b24a; --red: #f2766d; --ring-track: #2a403b; --focus: #6ad3c7;
-    --warn-bg: #3a2c0a; --warn-ink: #ffe3a3; --info-bg: #12302d; --info-ink: #bfe9e3; --test-bg: #3a1614; --test-ink: #ffd0cb; --shadow: 0 14px 34px #00000066; }
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --cream: #0a1412;
+    --paper: #0e1a18;
+    --paper-deep: #091210;
+    --surface: #152724;
+    --ink: #e8f2ee;
+    --muted: #9db3ad;
+    --line: #28413c;
+    --stone: #1f322e;
+    --teal: #4fc3b6;
+    --teal-2: #6ad3c7;
+    --accent: #4fc3b6;
+    --accent-soft: #133531;
+    --on-teal: #06201d;
+    --leaf: #53c68a;
+    --amber: #f0b24a;
+    --red: #f2766d;
+    --blue: #60a5fa;
+    --ring-track: #2a403b;
+    --focus: #6ad3c7;
+    --warn-bg: #3a2c0a;
+    --warn-ink: #ffe3a3;
+    --info-bg: #12302d;
+    --info-ink: #bfe9e3;
+    --test-bg: #3a1614;
+    --test-ink: #ffd0cb;
+    --shadow: 0 14px 34px #00000066;
+    --shadow-sm: 0 4px 12px #00000044;
+  }
+  :root[data-palette="cool-indigo"]:not([data-theme="light"]) {
+    --cream: #0b1020;
+    --paper: #0f1629;
+    --paper-deep: #090e1b;
+    --surface: #172038;
+    --ink: #edf2ff;
+    --muted: #9aa7c7;
+    --line: #283558;
+    --stone: #1d2846;
+    --teal: #818cf8;
+    --teal-2: #a5b4fc;
+    --accent: #818cf8;
+    --accent-soft: #1e2752;
+    --on-teal: #0b1020;
+    --leaf: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --ring-track: #243052;
+    --focus: #818cf8;
+    --warn-bg: #3b2a08;
+    --warn-ink: #fde68a;
+    --info-bg: #1e2752;
+    --info-ink: #c7d2fe;
+    --test-bg: #3b171b;
+    --test-ink: #fecaca;
+  }
 }
-:root[data-theme="dark"] { color-scheme: dark; --paper: #0e1a18; --paper-deep: #0a1412; --surface: #152724; --ink: #e8f2ee; --muted: #9db3ad; --line: #28413c; --stone: #1f322e;
-  --teal: #4fc3b6; --teal-2: #6ad3c7; --on-teal: #06201d; --leaf: #53c68a; --amber: #f0b24a; --red: #f2766d; --ring-track: #2a403b; --focus: #6ad3c7;
-  --warn-bg: #3a2c0a; --warn-ink: #ffe3a3; --info-bg: #12302d; --info-ink: #bfe9e3; --test-bg: #3a1614; --test-ink: #ffd0cb; --shadow: 0 14px 34px #00000066; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cream: #0a1412;
+  --paper: #0e1a18;
+  --paper-deep: #091210;
+  --surface: #152724;
+  --ink: #e8f2ee;
+  --muted: #9db3ad;
+  --line: #28413c;
+  --stone: #1f322e;
+  --teal: #4fc3b6;
+  --teal-2: #6ad3c7;
+  --accent: #4fc3b6;
+  --accent-soft: #133531;
+  --on-teal: #06201d;
+  --leaf: #53c68a;
+  --amber: #f0b24a;
+  --red: #f2766d;
+  --blue: #60a5fa;
+  --ring-track: #2a403b;
+  --focus: #6ad3c7;
+  --warn-bg: #3a2c0a;
+  --warn-ink: #ffe3a3;
+  --info-bg: #12302d;
+  --info-ink: #bfe9e3;
+  --test-bg: #3a1614;
+  --test-ink: #ffd0cb;
+  --shadow: 0 14px 34px #00000066;
+  --shadow-sm: 0 4px 12px #00000044;
+}
+
+:root[data-palette="cool-indigo"][data-theme="dark"] {
+  --cream: #0b1020;
+  --paper: #0f1629;
+  --paper-deep: #090e1b;
+  --surface: #172038;
+  --ink: #edf2ff;
+  --muted: #9aa7c7;
+  --line: #283558;
+  --stone: #1d2846;
+  --teal: #818cf8;
+  --teal-2: #a5b4fc;
+  --accent: #818cf8;
+  --accent-soft: #1e2752;
+  --on-teal: #0b1020;
+  --leaf: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --ring-track: #243052;
+  --focus: #818cf8;
+  --warn-bg: #3b2a08;
+  --warn-ink: #fde68a;
+  --info-bg: #1e2752;
+  --info-ink: #c7d2fe;
+  --test-bg: #3b171b;
+  --test-ink: #fecaca;
+}

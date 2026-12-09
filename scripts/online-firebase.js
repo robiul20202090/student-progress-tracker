@@ -3,9 +3,11 @@ import {
   buildGuardianSnapshot,
   downloadOfflineGuardianHtml,
   guardianSafe as safe,
+  parseOfflineGuardianHtml,
   renderChecklistHtml,
   renderExamsHtml,
   renderProgressHtml,
+  renderScorecardHtml,
   renderWeeklyHtml
 } from '../js/guardian-report-html.js';
 import {
@@ -46,6 +48,8 @@ let activeCloudMenuCloser = null;
 const ACCESS_INDEX_KEY = CLOUD_KEYS.accessIndex;
 const PORTAL_LANGUAGE_KEY = CLOUD_KEYS.portalLocale;
 const GUARDIAN_LAST_INVITE_KEY = CLOUD_KEYS.lastInvite;
+const GUARDIAN_OFFLINE_REPORTS_KEY = 'spt-guardian-offline-reports-v1';
+const GUARDIAN_CACHE_KEY = 'spt-guardian-access-cache-v1';
 const SYNC_DIRTY_KEY = CLOUD_KEYS.syncDirty;
 const SYNC_FINGERPRINT_KEY = CLOUD_KEYS.syncFingerprint;
 const LAST_CLOUD_SYNC_AT_KEY = CLOUD_KEYS.lastCloudSyncAt;
@@ -181,9 +185,42 @@ function saveSeen(token, updates) { localStorage.setItem(`spt-guardian-seen-${to
 function portalLocale() { return localStorage.getItem(PORTAL_LANGUAGE_KEY) === 'en' ? 'en' : 'bn'; }
 function setPortalLocale(next) { localStorage.setItem(PORTAL_LANGUAGE_KEY, next); }
 
+function readGuardianCache() {
+  try { return JSON.parse(localStorage.getItem(GUARDIAN_CACHE_KEY) || '{}') || {}; } catch { return {}; }
+}
+function saveGuardianCacheEntry(token, entryData) {
+  if (!token || !entryData?.snapshot) return;
+  try {
+    const cache = readGuardianCache();
+    cache[token] = { updatedAt: entryData.updatedAt || entryData.snapshot.updatedAt || Date.now(), snapshot: entryData.snapshot, inviteId: entryData.inviteId || '' };
+    localStorage.setItem(GUARDIAN_CACHE_KEY, JSON.stringify(cache));
+  } catch { /* ignore quota */ }
+}
+function readImportedReports() {
+  try { return JSON.parse(localStorage.getItem(GUARDIAN_OFFLINE_REPORTS_KEY) || '[]'); } catch { return []; }
+}
+function saveImportedReports(items) {
+  try { localStorage.setItem(GUARDIAN_OFFLINE_REPORTS_KEY, JSON.stringify(items.slice(0, 20))); } catch { /* ignore quota */ }
+}
+export function extractInviteIdFromInput(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return '';
+  const matchParam = txt.match(/[?&]guardianInvite=([A-Za-z0-9_-]+)/);
+  if (matchParam) return matchParam[1];
+  try {
+    if (txt.includes('://')) {
+      const u = new URL(txt);
+      const qp = u.searchParams.get('guardianInvite');
+      if (qp) return qp.trim();
+    }
+  } catch { /* ignore non-url */ }
+  return /^[A-Za-z0-9_-]{4,64}$/.test(txt) ? txt : '';
+}
+
 async function markUpdateSeen(token, updateId) {
   const current = seenUpdates(token); if (current.includes(updateId)) return;
   saveSeen(token, [...current, updateId]);
+  if (String(token || '').startsWith('offline-')) return;
   try {
     const sdk = await ensureFirebase();
     await sdk.fbDb.addDoc(sdk.fbDb.collection(sdk.db, 'guardianViews', token, 'items'), { openedAt: sdk.fbDb.serverTimestamp(), updateId });
@@ -191,28 +228,136 @@ async function markUpdateSeen(token, updateId) {
 }
 async function loadDeviceAccess() {
   const index = accessIndex(); const valid = [];
+  const cache = readGuardianCache();
   if (!index.length) return valid;
+  let onlineOk = false;
   try {
     const sdk = await ensureFirebase();
+    onlineOk = true;
     for (const item of index) {
       try {
         const snap = await sdk.fbDb.getDoc(sdk.fbDb.doc(sdk.db, 'guardianAccess', item.token));
-        if (snap.exists()) valid.push({ ...item, record: snap.data() });
-      } catch (_) {}
+        if (snap.exists()) {
+          const rec = snap.data();
+          saveGuardianCacheEntry(item.token, rec);
+          valid.push({ ...item, record: rec });
+        }
+      } catch (_) {
+        if (cache[item.token]) valid.push({ ...item, record: cache[item.token], cachedOffline: true });
+      }
     }
-    if (valid.length !== index.length) saveAccessIndex(valid.map(({ inviteId, token }) => ({ inviteId, token })));
-  } catch (_) {}
+    if (onlineOk && valid.length !== index.length && navigator.onLine) {
+      saveAccessIndex(valid.map(({ inviteId, token }) => ({ inviteId, token })));
+    }
+  } catch (_) {
+    index.forEach(item => {
+      if (cache[item.token]) valid.push({ ...item, record: cache[item.token], cachedOffline: true });
+    });
+  }
   return valid;
 }
 function portalShell() {
-  const appRoot = document.querySelector('#app'); if (appRoot) { const startup = document.createElement('section'); startup.id = 'startup'; startup.hidden = true; appRoot.replaceChildren(startup); } document.querySelector('.guardian-portal')?.remove();
+  document.querySelector('.guardian-portal')?.remove();
   const shell = document.createElement('main'); shell.className = 'guardian-portal'; document.body.append(shell); return shell;
 }
+function updateBottomNavGuardianBadge(count) {
+  const btn = document.querySelector('#appBottomNav [data-view="guardians"]');
+  if (!btn) return;
+  let badge = btn.querySelector('.bottom-nav-badge');
+  if (count > 0) {
+    if (!badge) {
+      badge = document.createElement('b');
+      badge.className = 'bottom-nav-badge';
+      btn.append(badge);
+    }
+    badge.textContent = String(count);
+  } else {
+    badge?.remove();
+  }
+}
 async function renderGuardianHub() {
-  const shell = portalShell(), lang = portalLocale(), access = await loadDeviceAccess();
-  shell.innerHTML = `<section class="guardian-portal-card"><header class="guardian-portal-top"><div><p class="portal-kicker">${t(lang, 'viewOnly')}</p><h1>${t(lang, 'children')}</h1><p>${t(lang, 'privacy')}</p></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></header><section class="guardian-child-grid">${access.length ? access.map(({ token, record }) => { const student = record.snapshot?.student || {}, unseen = (record.snapshot?.updates || []).filter(update => !seenUpdates(token).includes(update.id)).length; return `<button class="guardian-child-card" data-open-child="${safe(token)}"><img src="${safe(avatarUrl(student))}" alt="" onerror="this.remove()"><div><p>${safe([student.school, student.grade, student.group].filter(Boolean).join(' · '))}</p><h2>${safe(student.name || '—')}</h2><div class="guardian-subject-tags">${(student.subjects || []).slice(0, 3).map(subject => `<span>${safe(displayBuiltIn(subject, lang))}</span>`).join('')}${(student.subjects || []).length > 3 ? `<span>+${student.subjects.length - 3}</span>` : ''}</div><small>${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || record.snapshot?.updatedAt, lang))}</small></div>${unseen ? `<b class="guardian-unread-badge">${unseen} ${t(lang, 'newUpdate')}</b>` : ''}</button>`; }).join('') : `<p class="guardian-empty">${t(lang, 'noAccess')}</p>`}</section>${contactFooter(lang)}</section>`;
+  const shell = portalShell(), lang = portalLocale(), en = lang === 'en';
+  const access = await loadDeviceAccess();
+  const imported = readImportedReports();
+  const onlineCards = access.map(({ token, record, cachedOffline }) => {
+    const student = record.snapshot?.student || {};
+    const unseen = (record.snapshot?.updates || []).filter(update => !seenUpdates(token).includes(update.id)).length;
+    const subs = Array.isArray(student.subjects) ? student.subjects : [];
+    return `<button class="guardian-child-card" data-open-child="${safe(token)}">${avatarUrl(student) ? `<img src="${safe(avatarUrl(student))}" alt="" onerror="this.remove()">` : '<div class="guardian-avatar-fallback">👤</div>'}<div><p>${safe([student.school, student.grade, student.group].filter(Boolean).join(' · '))}</p><h2>${safe(student.name || '—')}</h2><div class="guardian-subject-tags">${subs.slice(0, 3).map(subject => `<span>${safe(displayBuiltIn(subject, lang))}</span>`).join('')}${subs.length > 3 ? `<span>+${subs.length - 3}</span>` : ''}</div><small>${cachedOffline ? (en ? 'Offline cache · ' : 'অফলাইন ক্যাশ · ') : ''}${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || record.snapshot?.updatedAt, lang))}</small></div>${unseen ? `<b class="guardian-unread-badge">${unseen} ${t(lang, 'newUpdate')}</b>` : ''}</button>`;
+  }).join('');
+  const offlineCards = imported.map(rep => {
+    const student = rep.snapshot?.student || {};
+    return `<div class="guardian-child-card is-imported"><button type="button" class="guardian-child-open" data-open-imported="${safe(rep.id)}"><div><p>${safe([student.school, student.grade, en ? 'Offline HTML' : 'অফলাইন HTML'].filter(Boolean).join(' · '))}</p><h2>${safe(student.name || '—')}</h2><small>${t(lang, 'latest')}: ${safe(dateText(rep.snapshot?.updatedAt || rep.importedAt, lang))}</small></div></button><button type="button" class="mini-add danger-lite" data-remove-imported="${safe(rep.id)}" aria-label="${en ? 'Remove' : 'মুছুন'}">✕</button></div>`;
+  }).join('');
+
+  shell.innerHTML = `<section class="guardian-portal-card guardian-entry-hub">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <button type="button" class="guardian-back" data-switch-role>← ${en ? 'Switch to Teacher Mode' : 'শিক্ষক মোডে ফিরুন'}</button>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div>
+      </div>
+    </div>
+    <header class="guardian-portal-top"><div><p class="portal-kicker">${en ? 'Guardian / Student (Read-Only)' : 'অভিভাবক ও শিক্ষার্থী মোড (শুধু দেখার জন্য)'}</p><h1>${t(lang, 'children')}</h1><p>${t(lang, 'privacy')}</p></div></header>
+    <section class="guardian-entry-hero">
+      <div><strong>${en ? 'Open teacher invite link or Room ID' : 'শিক্ষকের শেয়ার করা লিংক বা রুম আইডি দিয়ে খুলুন'}</strong><p class="guardian-empty" style="margin:3px 0 0">${en ? 'Paste the WhatsApp invite URL or Room ID (starts with i...)' : 'WhatsApp-এ পাওয়া লিংক অথবা রুম আইডি (i দিয়ে শুরু) এখানে পেস্ট করুন।'}</p></div>
+      <div class="guardian-paste-row">
+        <input id="guardianInviteInput" type="text" placeholder="${en ? 'Paste invite link or Room ID...' : 'লিংক বা রুম আইডি পেস্ট করুন...'}" />
+        <button type="button" class="btn teal" data-open-invite-input>${en ? 'Open' : 'খুলুন'}</button>
+      </div>
+      <div class="guardian-import-row">
+        <input type="file" id="guardianHtmlFileInput" accept=".html,.htm,text/html" hidden />
+        <button type="button" class="mini-add" data-import-guardian-html>📄 ${en ? 'Import offline HTML report' : 'অফলাইন HTML রিপোর্ট ইমপোর্ট'}</button>
+        <span class="guardian-empty">${en ? 'Works completely offline if the teacher sent you an .html file.' : 'শিক্ষক .html ফাইল পাঠালে ইন্টারনেট ছাড়াই ইমপোর্ট করে দেখা যাবে।'}</span>
+      </div>
+    </section>
+    <section class="guardian-child-grid">${onlineCards}${offlineCards}${(!onlineCards && !offlineCards) ? `<p class="guardian-empty">${t(lang, 'noAccess')}</p>` : ''}</section>
+    ${contactFooter(lang)}
+  </section>`;
+
+  shell.querySelector('[data-switch-role]').onclick = () => {
+    document.querySelector('.guardian-portal')?.remove();
+    if (window.SPTEntry?.showRoleGate) window.SPTEntry.showRoleGate();
+    else { localStorage.removeItem('spt-teacher-entry-mode-v1'); location.reload(); }
+  };
   shell.querySelectorAll('[data-portal-language]').forEach(button => button.onclick = () => { setPortalLocale(button.dataset.portalLanguage); renderGuardianHub(); });
+  shell.querySelector('[data-open-invite-input]').onclick = () => {
+    const raw = shell.querySelector('#guardianInviteInput')?.value || '';
+    const id = extractInviteIdFromInput(raw);
+    if (!id) {
+      alert(en ? 'Please paste a valid teacher invite link or Room ID.' : 'সঠিক শিক্ষকের ইনভাইট লিংক বা রুম আইডি দিন।');
+      return;
+    }
+    guardianPortal(id);
+  };
+  const fileInput = shell.querySelector('#guardianHtmlFileInput');
+  shell.querySelector('[data-import-guardian-html]').onclick = () => fileInput?.click();
+  fileInput?.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const snap = parseOfflineGuardianHtml(text);
+      if (!snap) {
+        alert(en ? 'This HTML file is not a valid offline guardian report.' : 'এই HTML ফাইলটি সঠিক অফলাইন অভিভাবক রিপোর্ট নয়।');
+        return;
+      }
+      const existing = readImportedReports().filter(r => r.snapshot?.student?.id !== snap.student?.id);
+      const rec = { id: `offline-${snap.student?.id || Date.now()}`, importedAt: Date.now(), fileName: file.name, snapshot: snap };
+      saveImportedReports([rec, ...existing]);
+      renderGuardianWorkspace(rec.id, { updatedAt: snap.updatedAt || rec.importedAt, snapshot: snap }, { offlineImported: true });
+    } catch (err) {
+      console.error(err);
+      alert(en ? 'Could not read that HTML file.' : 'HTML ফাইলটি পড়া যায়নি।');
+    } finally {
+      fileInput.value = '';
+    }
+  });
   shell.querySelectorAll('[data-open-child]').forEach(button => button.onclick = async () => { const entry = access.find(item => item.token === button.dataset.openChild); if (entry) renderGuardianWorkspace(entry.token, entry.record); });
+  shell.querySelectorAll('[data-open-imported]').forEach(button => button.onclick = () => { const rec = imported.find(item => item.id === button.dataset.openImported); if (rec) renderGuardianWorkspace(rec.id, { updatedAt: rec.snapshot?.updatedAt || rec.importedAt, snapshot: rec.snapshot }, { offlineImported: true }); });
+  shell.querySelectorAll('[data-remove-imported]').forEach(button => button.onclick = () => {
+    saveImportedReports(readImportedReports().filter(item => item.id !== button.dataset.removeImported));
+    renderGuardianHub();
+  });
 }
 function renderGuardianWorkspace(token, record, options = {}) {
   const shell = document.querySelector('.guardian-portal'); if (!shell) return;
@@ -225,15 +370,18 @@ function renderGuardianWorkspace(token, record, options = {}) {
   const draw = () => {
     const student = snapshot.student || {}, month = months.find(item => item.id === selected.month) || months[0], seen = seenUpdates(token), updates = snapshot.updates || [];
     const panels = { weekly: weeklyHtml(snapshot, selected.month, selected.week, lang), routine: routineHtml(snapshot, lang), checklist: checklistHtml(snapshot, lang), progress: progressHtml(snapshot, lang), exams: examsHtml(snapshot, lang) };
-    const previewBanner = previewMode ? `<div class="guardian-preview-ribbon"><span>🧪 ${lang === 'en' ? `Guardian Preview (${snapshot.sourceVersion || 'local'}) — read-only parent view` : `অভিভাবক ভিউ প্রিভিউ (${snapshot.sourceVersion || 'স্থানীয়'}) — পিতামাতা ঠিক এই স্ক্রিনটি দেখতে পাবেন`}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini-add" data-preview-download="${safe(previewStudentId)}">${lang === 'en' ? '📄 Download HTML' : '📄 HTML ডাউনলোড'}</button><button type="button" class="btn teal" data-preview-exit>${lang === 'en' ? '← Back to teacher dashboard' : '← শিক্ষক ড্যাশবোর্ডে ফিরুন'}</button></div></div>` : '';
+    const verText = safe(snapshot.sourceVersion || (lang === 'en' ? 'local' : 'স্থানীয়'));
+    const previewBanner = previewMode ? `<div class="guardian-preview-ribbon"><span>🧪 ${lang === 'en' ? `Guardian Preview (${verText}) — read-only parent view` : `অভিভাবক ভিউ প্রিভিউ (${verText}) — পিতামাতা ঠিক এই স্ক্রিনটি দেখতে পাবেন`}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini-add" data-preview-download="${safe(previewStudentId)}">${lang === 'en' ? '📄 Download HTML' : '📄 HTML ডাউনলোড'}</button><button type="button" class="btn teal" data-preview-exit>${lang === 'en' ? '← Back to teacher dashboard' : '← শিক্ষক ড্যাশবোর্ডে ফিরুন'}</button></div></div>` : '';
     const gradeText = student.grade ? (lang === 'en' ? `Class ${student.grade}` : `শ্রেণি ${student.grade}`) : '';
-    shell.innerHTML = `<section class="guardian-portal-card guardian-workspace">${previewBanner}<header class="guardian-workspace-head"><button class="guardian-back" type="button" data-back-children>← ${previewMode ? (lang === 'en' ? 'Exit guardian preview' : 'প্রিভিউ বন্ধ করুন') : t(lang, 'back')}</button><div class="guardian-portal-top"><div class="guardian-identity">${avatarUrl(student) ? `<img src="${safe(avatarUrl(student))}" alt="">` : ''}<div><p class="portal-kicker">${t(lang, 'viewOnly')}</p><h1>${safe(student.name || '—')}</h1><p>${safe([student.school, gradeText, student.group].filter(Boolean).join(' · '))}</p><small>${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || snapshot.updatedAt, lang))}</small></div></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></div><p class="guardian-readonly-chip">${t(lang, 'privacy')}</p></header><section class="guardian-update-section"><header><div><p>${t(lang, 'updates')}</p><h2>${t(lang, 'concern')}</h2></div><small>${updates.filter(update => !seen.includes(update.id)).length} ${t(lang, 'newUpdate')}</small></header>${updateCards(snapshot, token, seen, lang)}</section><nav class="guardian-report-tabs" aria-label="Guardian report sections">${[['weekly', t(lang, 'weekly')], ['routine', t(lang, 'routine')], ['checklist', t(lang, 'checklist')], ['progress', t(lang, 'progress')], ['exams', t(lang, 'exams')]].map(([id, label]) => `<button class="${view === id ? 'active' : ''}" data-guardian-view="${id}">${label}</button>`).join('')}</nav><section class="guardian-workspace-panel">${view === 'weekly' ? `<div class="guardian-history-controls"><label>${t(lang, 'month')}<select data-guardian-month>${months.map(item => `<option value="${safe(item.id)}" ${item.id === month?.id ? 'selected' : ''}>${safe(displayBuiltIn(item.name, lang))}</option>`).join('')}</select></label><label>${t(lang, 'week')}<select data-guardian-week>${(month?.weeks || []).map((key, index) => `<option value="${safe(key)}" ${key === selected.week ? 'selected' : ''}>${t(lang, 'week')} ${index + 1}</option>`).join('')}</select></label></div>` : ''}${panels[view]}</section>${contactFooter(lang)}</section>`;
+    const scorecardBlock = renderScorecardHtml(snapshot, lang);
+    shell.innerHTML = `<section class="guardian-portal-card guardian-workspace">${previewBanner}<header class="guardian-workspace-head"><button class="guardian-back" type="button" data-back-children>← ${previewMode ? (lang === 'en' ? 'Exit guardian preview' : 'প্রিভিউ বন্ধ করুন') : t(lang, 'back')}</button><div class="guardian-portal-top"><div class="guardian-identity">${avatarUrl(student) ? `<img src="${safe(avatarUrl(student))}" alt="">` : ''}<div><p class="portal-kicker">${t(lang, 'viewOnly')}</p><h1>${safe(student.name || '—')}</h1><p>${safe([student.school, gradeText, student.group].filter(Boolean).join(' · '))}</p><small>${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || snapshot.updatedAt, lang))}</small></div></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></div><p class="guardian-readonly-chip">${t(lang, 'privacy')}</p></header>${scorecardBlock}<section class="guardian-update-section"><header><div><p>${t(lang, 'updates')}</p><h2>${t(lang, 'concern')}</h2></div><small>${updates.filter(update => !seen.includes(update.id)).length} ${t(lang, 'newUpdate')}</small></header>${updateCards(snapshot, token, seen, lang)}</section><nav class="guardian-report-tabs" aria-label="Guardian report sections">${[['weekly', t(lang, 'weekly')], ['routine', t(lang, 'routine')], ['checklist', t(lang, 'checklist')], ['progress', t(lang, 'progress')], ['exams', t(lang, 'exams')]].map(([id, label]) => `<button class="${view === id ? 'active' : ''}" data-guardian-view="${id}">${label}</button>`).join('')}</nav><section class="guardian-workspace-panel">${view === 'weekly' ? `<div class="guardian-history-controls"><label>${t(lang, 'month')}<select data-guardian-month>${months.map(item => `<option value="${safe(item.id)}" ${item.id === month?.id ? 'selected' : ''}>${safe(displayBuiltIn(item.name, lang))}</option>`).join('')}</select></label><label>${t(lang, 'week')}<select data-guardian-week>${(month?.weeks || []).map((key, index) => `<option value="${safe(key)}" ${key === selected.week ? 'selected' : ''}>${t(lang, 'week')} ${index + 1}</option>`).join('')}</select></label></div>` : ''}${panels[view]}</section>${contactFooter(lang)}</section>`;
     const exitPreview = () => {
       if (safeReturnUrl) { location.href = safeReturnUrl; return; }
       shell.remove();
       const u = new URL(location.href);
       u.searchParams.delete('previewGuardian');
       history.replaceState(null, '', u);
+      if (!document.querySelector('#appMain')?.children.length) dashboard()?.render?.();
     };
     shell.querySelector('[data-preview-exit]')?.addEventListener('click', exitPreview);
     shell.querySelector('[data-preview-download]')?.addEventListener('click', () => {
@@ -281,22 +429,32 @@ async function guardianPortal(inviteId) {
   const shell = portalShell();
   localStorage.setItem(GUARDIAN_LAST_INVITE_KEY, inviteId);
   const direct = accessIndex().find(item => item.inviteId === inviteId);
-  const lang = portalLocale();
+  const lang = portalLocale(), en = lang === 'en';
+  const backHubBtn = `<button class="guardian-back" type="button" data-back-hub>← ${en ? 'Back to Guardian Hub' : 'অভিভাবক হাব-এ ফিরুন'}</button>`;
+  const wireBackHub = () => shell.querySelector('[data-back-hub]')?.addEventListener('click', () => {
+    localStorage.removeItem(GUARDIAN_LAST_INVITE_KEY);
+    renderGuardianHub();
+  });
   let sdk;
   try {
     sdk = await ensureFirebase();
   } catch (error) {
     console.error(error);
-    shell.innerHTML = `<section class="guardian-portal-card"><h1>${t(lang, 'room')}</h1><p class="guardian-warning">${lang === 'en' ? 'Please connect to the internet once to open the online guardian room.' : 'অনলাইন অভিভাবক রুম খুলতে একবার ইন্টারনেট সংযোগ চালু করুন।'}</p></section>`;
+    shell.innerHTML = `<section class="guardian-portal-card">${backHubBtn}<h1>${t(lang, 'room')}</h1><p class="guardian-warning">${en ? 'Please connect to the internet once to open the online guardian room.' : 'অনলাইন অভিভাবক রুম খুলতে একবার ইন্টারনেট সংযোগ চালু করুন।'}</p></section>`;
+    wireBackHub();
     return;
   }
   if (direct) {
     try {
       const access = await sdk.fbDb.getDoc(sdk.fbDb.doc(sdk.db, 'guardianAccess', direct.token));
-      if (access.exists() && access.data()?.inviteId === inviteId) return renderGuardianWorkspace(direct.token, access.data());
+      if (access.exists() && access.data()?.inviteId === inviteId) {
+        saveGuardianCacheEntry(direct.token, access.data());
+        return renderGuardianWorkspace(direct.token, access.data());
+      }
     } catch (_) {}
   }
-  shell.innerHTML = `<section class="guardian-portal-card"><header class="guardian-portal-top"><div><p class="portal-kicker">${t(lang, 'room')}</p><h1>${lang === 'en' ? 'Student guardian access' : 'শিক্ষার্থী অভিভাবক প্রবেশ'}</h1></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></header><div id="guardianPortalContent"></div>${contactFooter(lang)}</section>`;
+  shell.innerHTML = `<section class="guardian-portal-card">${backHubBtn}<header class="guardian-portal-top"><div><p class="portal-kicker">${t(lang, 'room')}</p><h1>${en ? 'Student guardian access' : 'শিক্ষার্থী অভিভাবক প্রবেশ'}</h1></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></header><div id="guardianPortalContent"></div>${contactFooter(lang)}</section>`;
+  wireBackHub();
   shell.querySelectorAll('[data-portal-language]').forEach(button => button.onclick = () => { setPortalLocale(button.dataset.portalLanguage); guardianPortal(inviteId); });
   const outlet = shell.querySelector('#guardianPortalContent'); let invite;
   try { const snap = await sdk.fbDb.getDoc(sdk.fbDb.doc(sdk.db, 'guardianInvites', inviteId)); invite = snap.exists() ? snap.data() : null; } catch (error) { console.error(error); }
@@ -391,6 +549,10 @@ async function guardianManager() {
   const state = dashboard()?.getState?.(), rooms = (state?.students || []).filter(student => student.room?.inviteId);
   if (!rooms.length) {
     target.querySelector('#onlineGuardianManager')?.remove();
+    const localPending = (state?.requests || []).filter(r => r.status === 'pending').length;
+    const card = target.querySelector('[data-guardian-pending-count]') || target.querySelector('.launch-card.ochre .launch-top strong');
+    if (card) card.textContent = String(localPending);
+    updateBottomNavGuardianBadge(localPending);
     return;
   }
   const lang = teacherLocale(), en = lang === 'en';
@@ -409,9 +571,12 @@ async function guardianManager() {
     } catch (error) { console.error(error); }
   }
   if (seq !== managerSeq) return;
+  updateBottomNavGuardianBadge(pending.length);
   if (target.classList.contains('view-dashboard')) {
-    const card = target.querySelector('.launch-card.ochre .launch-top strong'); if (card) card.textContent = String(pending.length);
-    const summary = target.querySelector('.dashboard-columns > .surface-panel:last-child');
+    const card = target.querySelector('[data-guardian-pending-count]') || target.querySelector('.launch-card.ochre .launch-top strong'); if (card) card.textContent = String(pending.length);
+    const copyEl = target.querySelector('.launch-card.ochre p');
+    if (copyEl) copyEl.textContent = pending.length ? (en ? `${pending.length} requests pending` : `${pending.length} টি অনুরোধ অপেক্ষায়`) : (en ? 'Review requests and shared rooms here' : 'অনুরোধ ও শেয়ার করা রুম এখানে দেখুন');
+    const summary = target.querySelector('[data-guardian-pending-panel]') || target.querySelector('.dashboard-columns > .surface-panel:last-child');
     if (summary) summary.innerHTML = `<header><div><p>${en ? 'Guardians' : 'অভিভাবক'}</p><h2>${en ? 'Pending requests' : 'অপেক্ষমান অনুরোধ'}</h2></div><button class="text-button" data-view="guardians">${en ? 'View all →' : 'সব দেখুন →'}</button></header>${pending.length ? `<div class="request-list">${pending.slice(0, 3).map(row => `<article class="request-row"><span>${safe((row.guardianName || '?').slice(0, 2))}</span><div><strong>${safe(row.guardianName || '—')}</strong><small>${safe(row.studentName || '')}</small></div></article>`).join('')}</div>` : `<div class="empty-state"><strong>${en ? 'No pending requests' : 'কোনো অপেক্ষমান অনুরোধ নেই'}</strong><p>${en ? 'New requests will appear here.' : 'নতুন অনুরোধ এলে এখানে দেখা যাবে।'}</p></div>`}`;
   }
   target.querySelector('#onlineGuardianManager')?.remove();
@@ -727,6 +892,7 @@ const previewBackUrl = safeSameOriginUrl(urlParams.get('from') || '');
 
 const resumeGuardian = async () => {
   if (user || inviteId || previewStudentId) return;
+  if (document.querySelector('.guardian-portal')) return;
   const rememberedInvite = localStorage.getItem(GUARDIAN_LAST_INVITE_KEY);
   if (rememberedInvite) return guardianPortal(rememberedInvite);
   const access = await loadDeviceAccess();
@@ -748,6 +914,8 @@ window.SPTOnline = {
   signedIn: () => Boolean(user),
   createOrGetRoom,
   previewGuardian,
+  openGuardianEntryHub: renderGuardianHub,
+  extractInviteIdFromInput,
   downloadOfflineGuardianHtml,
   approveGuardianRequest,
   rejectGuardianRequest,
@@ -826,12 +994,12 @@ window.addEventListener('offline', () => {
   if (inviteId || previewStudentId) return;
   if (user || readCloudMetaCache().signedIn) setStatus('err', t(teacherLocale(), 'failed'), 'unavailable');
 });
-window.addEventListener('spt-render', () => {
+window.addEventListener('spt-render', e => {
   setTimeout(() => {
     closeCloudPopover();
     if (!inviteId && !previewStudentId) {
       decorate();
-      guardianManager();
+      if (!e?.detail?.themeOnly) guardianManager();
     }
   }, 0);
 });
