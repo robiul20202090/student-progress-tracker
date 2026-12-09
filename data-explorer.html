@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ডেটা লাইব্রেরি ও কোয়েরি ল্যাব · শিক্ষার্থীর অগ্রগতি</title>
+  <link rel="icon" href="brand-logo.png" type="image/png" />
+  <link rel="stylesheet" href="./student-workspace-next/styles/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-body); background: var(--paper); color: var(--ink); line-height: 1.5; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .topbar h1 { margin: 0; font-family: var(--font-head); font-size: 1.35rem; color: var(--teal); }
+    .topbar p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 8px 13px; font: 600 0.88rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn.primary { background: var(--teal); color: var(--on-teal); border-color: var(--teal); }
+    .btn:hover { border-color: var(--teal); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .stat-card span { display: block; font-size: 0.8rem; color: var(--muted); }
+    .stat-card strong { font-size: 1.35rem; color: var(--teal); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; }
+    .panel h2 { margin: 0; font-family: var(--font-head); font-size: 1.1rem; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
+    label { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    select, input, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font: inherit; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab { border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: 0.84rem; cursor: pointer; }
+    .tab.active { background: var(--teal); color: var(--on-teal); border-color: var(--teal); }
+    .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 460px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th { position: sticky; top: 0; background: var(--paper-deep); color: var(--muted); text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; border: 1px solid var(--line); background: var(--paper); }
+    .pill.ok { color: var(--leaf); border-color: var(--leaf); }
+    .pill.warn { color: var(--amber); border-color: var(--amber); }
+    .pill.err { color: var(--red); border-color: var(--red); }
+    pre { margin: 0; padding: 12px; background: var(--paper-deep); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; font-size: 0.8rem; }
+    .test-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>ডেটা লাইব্রেরি, কোয়েরি ইঞ্জিন ও SQL স্কিমা ল্যাব</h1>
+        <p id="platformLine">প্ল্যাটফর্ম লোড হচ্ছে…</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="./">← ড্যাশবোর্ড</a>
+        <a class="btn" href="./compare.html">⚖️ পুরোনো বনাম নতুন</a>
+        <button class="btn primary" id="btnRunTests" type="button">🧪 ডেটা ইঞ্জিন সেলফ-টেস্ট</button>
+        <button class="btn" id="btnShowSchema" type="button">🗄️ SQLite DDL দেখুন</button>
+      </div>
+    </header>
+
+    <section class="stats-grid" id="statsGrid"></section>
+
+    <section class="panel">
+      <h2>১. রিলেশনাল কোয়েরি কনসোল (IndexedDB + Custom Auto-Library)</h2>
+      <div class="tabs" id="tableTabs"></div>
+      <div class="filters">
+        <label>পাঠ্যক্রম (Curriculum)
+          <select id="fCurriculum">
+            <option value="">সব কারিকুলাম</option>
+            <option value="madrasa">মাদ্রাসা (ইবতেদায়ী ও দাখিল)</option>
+            <option value="general">সাধারণ (বাংলা মাধ্যম)</option>
+            <option value="english_version">ইংলিশ ভার্সন</option>
+          </select>
+        </label>
+        <label>শ্রেণি (Class 1–10)
+          <select id="fClass">
+            <option value="">সব শ্রেণি</option>
+          </select>
+        </label>
+        <label>বিষয় (Subject Key)
+          <input id="fSubject" placeholder="যেমন: math, bangla, arabic..." />
+        </label>
+        <label>অনুসন্ধান (Search)
+          <input id="fSearch" placeholder="পাঠ, অধ্যায়, কোড বা ট্যাগ খুঁজুন…" />
+        </label>
+        <label>ফিল্টার
+          <select id="fFlagged">
+            <option value="">সব সারি</option>
+            <option value="flagged">শুধু ফ্ল্যাগড (Review Needed)</option>
+          </select>
+        </label>
+      </div>
+      <div id="resultMeta" style="font-size:0.84rem;color:var(--muted)"></div>
+      <div class="table-scroll" id="tableHost"></div>
+    </section>
+
+    <section class="split">
+      <article class="panel">
+        <h2>২. Auto-Library টেস্ট (ক্ল্যাশ-মুক্ত কাস্টম পাঠ যোগ)</h2>
+        <p style="font-size:0.85rem;color:var(--muted);margin:0">একই পাঠ বারবার লিখলে ডুপ্লিকেট না হয়ে ব্যবহারের সংখ্যা (usageCount) ও সাব-টপিক নিরাপদে মার্জ হবে।</p>
+        <div class="filters">
+          <label>কারিকুলাম
+            <select id="cCur">
+              <option value="general">সাধারণ (বাংলা মাধ্যম)</option>
+              <option value="madrasa">মাদ্রাসা</option>
+              <option value="english_version">ইংলিশ ভার্সন</option>
+            </select>
+          </label>
+          <label>শ্রেণি
+            <select id="cCls"></select>
+          </label>
+          <label>বিষয়
+            <input id="cSubj" value="গণিত" />
+          </label>
+        </div>
+        <label>পাঠের শিরোনাম
+          <input id="cTitle" placeholder="যেমন: অধ্যায় ৩ · ভগ্নাংশ" />
+        </label>
+        <label>সাব-টপিক (কমা দিয়ে আলাদা করুন)
+          <input id="cSubs" placeholder="যেমন: ৩.১, ৩.২" />
+        </label>
+        <div>
+          <button class="btn primary" id="btnAddCustom" type="button">＋ Auto-Library-তে সংরক্ষণ করুন</button>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>৩. ইকোসিস্টেম সেলফ-টেস্ট ও SQLite DDL</h2>
+        <div id="testResults" style="display:grid;gap:6px">
+          <p style="font-size:0.86rem;color:var(--muted);margin:0">উপরের "🧪 ডেটা ইঞ্জিন সেলফ-টেস্ট" বাটনে ক্লিক করে ইন্টিগ্রিটি, রিকনসিলিয়েশন (2026→2027), ও ডুপ্লিকেট সুরক্ষা যাচাই করুন।</p>
+        </div>
+        <pre id="sqlBox" hidden></pre>
+      </article>
+    </section>
+  </div>
+
+  <script type="module">
+    import { getCapabilities } from './js/platform-adapter.js';
+    import { createCurriculumDB, CurriculumDB, normalizeText } from './js/curriculum-db.js';
+
+    const TABLES = [
+      ['nodes', 'পাঠ/নোড (Nodes)'],
+      ['books', 'বই (Books)'],
+      ['editions', 'সংস্করণ (Editions 2026/2027)'],
+      ['customLibrary', 'Auto-Library (Custom)'],
+      ['patternLibrary', 'প্রশ্নের ধরন (Question Patterns)'],
+      ['subjectAliases', 'বিষয় ম্যাপিং (Aliases)'],
+      ['lessonRecords', 'শিক্ষার্থী মূল্যায়ন (Records)'],
+      ['curricula', 'কারিকুলাম (Streams)']
+    ];
+
+    let activeTable = 'nodes';
+    const clsSelects = [document.getElementById('fClass'), document.getElementById('cCls')];
+    for (let i = 1; i <= 10; i++) {
+      clsSelects.forEach(sel => {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `শ্রেণি ${i}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    const caps = getCapabilities();
+    document.getElementById('platformLine').textContent =
+      `হোস্ট: ${caps.platform} · স্টোরেজ: ${caps.storageBackend} · ভবিষ্যৎ টার্গেট: ${caps.futureDrivers.join(', ')}`;
+
+    function renderTabs() {
+      const host = document.getElementById('tableTabs');
+      host.innerHTML = '';
+      TABLES.forEach(([id, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `tab ${id === activeTable ? 'active' : ''}`;
+        b.textContent = label;
+        b.onclick = () => { activeTable = id; renderTabs(); renderQuery(); };
+        host.appendChild(b);
+      });
+    }
+
+    async function renderStats() {
+      const diag = await CurriculumDB.verifyIntegrity();
+      const s = diag.stats;
+      const cards = [
+        ['কারিকুলাম স্ট্রিম', s.curricula],
+        ['সংস্করণ (2026/2027)', s.editions],
+        ['লোডকৃত বই', s.books],
+        ['মোট নোড / পাতা', `${s.nodes} / ${s.leaves}`],
+        ['ফ্ল্যাগড আইটেম', s.flagged],
+        ['Auto-Library পাঠ', s.customTopics],
+        ['প্রশ্নের ধরন', s.patternItems || 0],
+        ['মূল্যায়ন রেকর্ড', s.lessonRecords]
+      ];
+      const grid = document.getElementById('statsGrid');
+      grid.innerHTML = '';
+      cards.forEach(([k, v]) => {
+        const d = document.createElement('div');
+        d.className = 'stat-card';
+        const sp = document.createElement('span'); sp.textContent = k;
+        const st = document.createElement('strong'); st.textContent = String(v);
+        d.append(sp, st);
+        grid.appendChild(d);
+      });
+    }
+
+    function renderQuery() {
+      const cur = document.getElementById('fCurriculum').value;
+      const cls = document.getElementById('fClass').value ? Number(document.getElementById('fClass').value) : null;
+      const subjRaw = document.getElementById('fSubject').value.trim();
+      const subj = subjRaw ? (CurriculumDB.resolveSubjectKey(subjRaw) || normalizeText(subjRaw)) : '';
+      const search = document.getElementById('fSearch').value;
+      const flaggedOnly = document.getElementById('fFlagged').value === 'flagged';
+
+      const rows = CurriculumDB.query({
+        table: activeTable,
+        search,
+        limit: 250,
+        where: row => {
+          if (cur && row.curriculum && row.curriculum !== cur) return false;
+          if (cls && row.classNo && row.classNo !== cls) return false;
+          if (subj && row.subjectKey && row.subjectKey !== subj) return false;
+          if (flaggedOnly && (!row.flags || !row.flags.length)) return false;
+          return true;
+        }
+      });
+
+      document.getElementById('resultMeta').textContent = `দেখানো হচ্ছে ${rows.length} টি সারি (সর্বোচ্চ ২৫০টি প্রদর্শিত)`;
+      const host = document.getElementById('tableHost');
+      if (!rows.length) {
+        host.innerHTML = '<p style="padding:16px;margin:0;color:var(--muted)">এই ফিল্টারে কোনো সারি পাওয়া যায়নি।</p>';
+        return;
+      }
+
+      const cols = Object.keys(rows[0]).filter(k => !['ancestorIds', 'normalizedTitle'].includes(k)).slice(0, 8);
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const htr = document.createElement('tr');
+      cols.forEach(c => { const th = document.createElement('th'); th.textContent = c; htr.appendChild(th); });
+      thead.appendChild(htr);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        cols.forEach(c => {
+          const td = document.createElement('td');
+          const v = r[c];
+          td.textContent = Array.isArray(v) ? v.join(', ') : (v === null || v === undefined ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      host.innerHTML = '';
+      host.appendChild(table);
+    }
+
+    document.getElementById('btnAddCustom').onclick = async () => {
+      const title = document.getElementById('cTitle').value.trim();
+      if (!title) return;
+      const subs = document.getElementById('cSubs').value.split(',').map(x => x.trim()).filter(Boolean);
+      CurriculumDB.upsertCustomTopic({
+        curriculum: document.getElementById('cCur').value,
+        classNo: Number(document.getElementById('cCls').value || 1),
+        subjectKey: document.getElementById('cSubj').value,
+        title,
+        subtopics: subs,
+        academicYear: 2027
+      });
+      document.getElementById('cTitle').value = '';
+      document.getElementById('cSubs').value = '';
+      activeTable = 'customLibrary';
+      renderTabs();
+      await renderStats();
+      renderQuery();
+    };
+
+    document.getElementById('btnShowSchema').onclick = () => {
+      const box = document.getElementById('sqlBox');
+      box.textContent = CurriculumDB.exportSQLSchema();
+      box.hidden = !box.hidden;
+    };
+
+    document.getElementById('btnRunTests').onclick = async () => {
+      const out = [];
+      const diag = await CurriculumDB.verifyIntegrity();
+      diag.checks.forEach(c => out.push(c));
+
+      // Isolated sandbox DB test (does not pollute real user data)
+      const sandbox = createCurriculumDB({ ephemeral: true });
+      await sandbox.init();
+      sandbox.importUserState({ customAliases: {}, customLibrary: [], lessonRecords: [] });
+      const t1 = sandbox.upsertCustomTopic({ curriculum: 'general', classNo: 8, subjectKey: 'গণিত', title: 'অধ্যায় ৪', subtopics: ['4.1'] });
+      const t2 = sandbox.upsertCustomTopic({ curriculum: 'general', classNo: 8, subjectKey: 'অংক', title: 'অধ্যায়  ৪', subtopics: ['4.2'] });
+      out.push({
+        name: 'Auto-Library duplicate-clash guard & alias merge (গণিত == অংক)',
+        ok: Boolean(t1 && t2 && t1.id === t2.id && t2.usageCount === 2 && t2.subtopics.length === 2),
+        detail: t2 ? `id=${t2.id}, usage=${t2.usageCount}, subs=[${t2.subtopics.join(',')}]` : 'failed'
+      });
+
+      const rec = sandbox.recordEvaluation({
+        studentId: 'test-stu',
+        weekKey: 'w-1',
+        entry: { id: 'e-1', subject: 'আমার বাংলা বই', topic: 'আমার পরিচয়', subtopics: ['1.1'], nodeId: 'ibtedayee-c1-bangla-l1', academic: 5, homework: 4, attention: 5 },
+        curriculum: 'madrasa',
+        classNo: 1,
+        editionYear: 2026
+      });
+      const rec2 = sandbox.recordEvaluation({
+        studentId: 'test-stu',
+        weekKey: 'w-1',
+        entry: { id: 'e-1', subject: 'আমার বাংলা বই', topic: 'আমার পরিচয়', subtopics: ['1.1', '1.2'], nodeId: 'ibtedayee-c1-bangla-l1', academic: 5, homework: 5, attention: 5 },
+        curriculum: 'madrasa',
+        classNo: 1,
+        editionYear: 2026
+      });
+      const reconciled = await sandbox.reconcileEdition('test-stu', 'madrasa', 1, 2026);
+      out.push({
+        name: 'Idempotent re-evaluation & 2026→2027 edition reconciliation safety',
+        ok: Boolean(rec && rec2 && rec.id === rec2.id && rec2.evaluations.length === 2 && reconciled[0]?.status === 'exact-id-match'),
+        detail: `evals=${rec2?.evaluations?.length}, reconcile=${reconciled[0]?.status}`
+      });
+
+      const pat1 = sandbox.upsertPatternItem({ curriculum: 'general', classNo: 9, subjectName: 'ইংরেজি ২য় পত্র', category: 'Grammar', title: 'Right Form of Verbs' });
+      const pat2 = sandbox.upsertPatternItem({ curriculum: 'general', classNo: 9, subjectName: 'English 2nd Paper', category: 'Grammar', title: 'Right Form  of Verbs', subtopics: ['Sheet 1'] });
+      out.push({
+        name: 'Question-Pattern Auto-Library deduplication & 2nd-paper routing',
+        ok: Boolean(pat1 && pat2 && pat1.id === pat2.id && pat2.usageCount === 2 && sandbox.detectPatternPackKey('বাংলা ২য় পত্র') === 'bangla-2nd'),
+        detail: pat2 ? `pack=${pat2.packKey}, usage=${pat2.usageCount}, subs=[${pat2.subtopics.join(',')}]` : 'failed'
+      });
+
+      const host = document.getElementById('testResults');
+      host.innerHTML = '';
+      out.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'test-row';
+        const left = document.createElement('div');
+        const strong = document.createElement('strong'); strong.textContent = item.name;
+        const small = document.createElement('div'); small.style.fontSize = '0.78rem'; small.style.color = 'var(--muted)'; small.textContent = item.detail || '';
+        left.append(strong, small);
+        const badge = document.createElement('span');
+        badge.className = `pill ${item.ok ? 'ok' : 'err'}`;
+        badge.textContent = item.ok ? 'PASS' : 'FAIL';
+        div.append(left, badge);
+        host.appendChild(div);
+      });
+    };
+
+    ['fCurriculum', 'fClass', 'fSubject', 'fSearch', 'fFlagged'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderQuery);
+      document.getElementById(id).addEventListener('change', renderQuery);
+    });
+
+    await CurriculumDB.init();
+    await renderStats();
+    renderTabs();
+    renderQuery();
+  </script>
+</body>
+</html>

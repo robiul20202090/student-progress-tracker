@@ -1,0 +1,1095 @@
+{
+  "dataVersion": "2026-10-r1",
+  "items": [
+    {
+      "class": 1,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c1-quran-tajweed-ch1-s2-l13",
+      "path": [
+        "কুরআন মাজিদ পঠন শিক্ষা",
+        "হরকত, সুকুন ও তানভীন",
+        "যবরযুক্ত হরফের পর সুকুনযুক্ত ৩ ও ৬ এর ব্যবহার"
+      ],
+      "kind": "পাঠ",
+      "number": "১৩তম পাঠ",
+      "title": "যবরযুক্ত হরফের পর সুকুনযুক্ত ৩ ও ৬ এর ব্যবহার",
+      "page": "৩০",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c1-quran-row23-blurry",
+          "note": "Source note: row 23's topic was blurry in the screenshot; written from the visible text (low confidence)."
+        }
+      ]
+    },
+    {
+      "class": 1,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c1-quran-tajweed-p4",
+      "path": [
+        "নমুনা প্রশ্ন"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "নমুনা প্রশ্ন",
+      "page": "৪৩",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 1,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c1-quran-tajweed-p5",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "৪৪",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 1,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c1-aqidah-fiqh-p4",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "২৮",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 1,
+      "book": "arabic",
+      "id": "ibtedayee-c1-arabic-p3",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "৬৬",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 2,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c2-quran-tajweed-ch2-l2",
+      "path": [
+        "তাজভিদ ও লেখা",
+        "সূরাতুন নাস"
+      ],
+      "kind": "পাঠ",
+      "number": "২য় পাঠ",
+      "title": "সূরাতুন নাস",
+      "page": "২৫",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c2-quran-duplicate-suras",
+          "note": "Entries 15 and 19 both read \"সূরাতুন নাস\"; entries 16 and 18 are two spellings of the same sura (probable duplicate)."
+        }
+      ]
+    },
+    {
+      "class": 2,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c2-quran-tajweed-ch2-l3",
+      "path": [
+        "তাজভিদ ও লেখা",
+        "সূরাতুল ফালাক"
+      ],
+      "kind": "পাঠ",
+      "number": "৩য় পাঠ",
+      "title": "সূরাতুল ফালাক",
+      "page": "২৫",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c2-quran-duplicate-suras",
+          "note": "Entries 15 and 19 both read \"সূরাতুন নাস\"; entries 16 and 18 are two spellings of the same sura (probable duplicate)."
+        }
+      ]
+    },
+    {
+      "class": 2,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c2-quran-tajweed-ch2-l5",
+      "path": [
+        "তাজভিদ ও লেখা",
+        "সূরাতুল ফিলাক"
+      ],
+      "kind": "পাঠ",
+      "number": "৫ম পাঠ",
+      "title": "সূরাতুল ফিলাক",
+      "page": "২৬",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c2-quran-duplicate-suras",
+          "note": "Entries 15 and 19 both read \"সূরাতুন নাস\"; entries 16 and 18 are two spellings of the same sura (probable duplicate)."
+        }
+      ]
+    },
+    {
+      "class": 2,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c2-quran-tajweed-ch2-l6",
+      "path": [
+        "তাজভিদ ও লেখা",
+        "সূরাতুন নাস"
+      ],
+      "kind": "পাঠ",
+      "number": "৬ষ্ঠ পাঠ",
+      "title": "সূরাতুন নাস",
+      "page": "২৭",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c2-quran-duplicate-suras",
+          "note": "Entries 15 and 19 both read \"সূরাতুন নাস\"; entries 16 and 18 are two spellings of the same sura (probable duplicate)."
+        }
+      ]
+    },
+    {
+      "class": 2,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c2-quran-tajweed-p4",
+      "path": [
+        "নমুনা প্রশ্ন"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "নমুনা প্রশ্ন",
+      "page": "৪১",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 2,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c2-quran-tajweed-p5",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "৪৩",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 2,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c2-aqidah-fiqh-g3",
+      "path": [
+        "কিয়ামত ও আখিরাত"
+      ],
+      "kind": null,
+      "number": "তৃতীয়",
+      "title": "কিয়ামত ও আখিরাত",
+      "page": null,
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c2-aqidah-section3-wrong-heading",
+          "note": "Third section is headed \"কিয়ামত ও আখিরাত\" but every row under it is about তাহারাত/অজু — probable wrong heading."
+        }
+      ]
+    },
+    {
+      "class": 2,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c2-aqidah-fiqh-g3-l3",
+      "path": [
+        "কিয়ামত ও আখিরাত",
+        "পবিত্রতা ও পবিত্রতা"
+      ],
+      "kind": "পাঠ",
+      "number": "পাঠ-৩",
+      "title": "পবিত্রতা ও পবিত্রতা",
+      "page": "১৪",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c2-aqidah-duplicated-word",
+          "note": "Title repeats a word (\"পবিত্রতা ও পবিত্রতা\") — probable transcription slip."
+        }
+      ]
+    },
+    {
+      "class": 2,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c2-aqidah-fiqh-g5-p4",
+      "path": [
+        "সালাত",
+        "আল্লাহর ও দোয়া"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "আল্লাহর ও দোয়া",
+      "page": null,
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c2-aqidah-sala-row-incomplete",
+          "note": "In the সালাত section: a row with no lesson number and no page, titled \"আল্লাহর ও দোয়া\" — looks incomplete."
+        }
+      ]
+    },
+    {
+      "class": 2,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c2-aqidah-fiqh-p8",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "৩৫",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 2,
+      "book": "arabic",
+      "id": "ibtedayee-c2-arabic-p1-p1",
+      "path": [
+        "প্রথম অধ্যায়/সেমিস্টার",
+        "—"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الأول",
+      "title": "—",
+      "page": "১",
+      "flags": [
+        "empty-title"
+      ]
+    },
+    {
+      "class": 2,
+      "book": "arabic",
+      "id": "ibtedayee-c2-arabic-p3",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "৯৮",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 3,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c3-quran-tajweed-s1-n3",
+      "path": [
+        "প্রথম পরিচ্ছেদ",
+        "বিভিন্ন কলাম/মাখরাজ সম্পর্কিত বিধান"
+      ],
+      "kind": null,
+      "number": "৩",
+      "title": "বিভিন্ন কলাম/মাখরাজ সম্পর্কিত বিধান",
+      "page": "৫",
+      "flags": [
+        "uncertain"
+      ],
+      "flagNote": "uncertain"
+    },
+    {
+      "class": 3,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c3-quran-tajweed-s2-n32",
+      "path": [
+        "দ্বিতীয় পরিচ্ছেদ",
+        "কুরআন মাজিদ পরিচিতি"
+      ],
+      "kind": null,
+      "number": "৩২",
+      "title": "কুরআন মাজিদ পরিচিতি",
+      "page": "৩১",
+      "flags": [
+        "uncertain",
+        "page-order"
+      ],
+      "flagNote": "uncertain placement/title",
+      "reasons": [
+        "page ৩১ is lower than the previous leaf's page ৩৮"
+      ]
+    },
+    {
+      "class": 3,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l1",
+      "path": [
+        "আকাইদ",
+        "প্রথম",
+        "আকাইদ"
+      ],
+      "kind": "পাঠ",
+      "number": "পাঠ-১",
+      "title": "আকাইদ",
+      "page": "১",
+      "flags": [
+        "duplicate-number",
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-aqidah-duplicate-lessons",
+          "note": "In the first section পাঠ-১, পাঠ-২ and পাঠ-৩ each appear twice with different topics (6 nodes; ids carry -b suffixes)."
+        }
+      ]
+    },
+    {
+      "class": 3,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l1-b",
+      "path": [
+        "আকাইদ",
+        "প্রথম",
+        "তাওহিদ"
+      ],
+      "kind": "পাঠ",
+      "number": "পাঠ-১",
+      "title": "তাওহিদ",
+      "page": "২",
+      "flags": [
+        "duplicate-number",
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-aqidah-duplicate-lessons",
+          "note": "In the first section পাঠ-১, পাঠ-২ and পাঠ-৩ each appear twice with different topics (6 nodes; ids carry -b suffixes)."
+        }
+      ]
+    },
+    {
+      "class": 3,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l2",
+      "path": [
+        "আকাইদ",
+        "প্রথম",
+        "কালিমা তাইয়্যিবা"
+      ],
+      "kind": "পাঠ",
+      "number": "পাঠ-২",
+      "title": "কালিমা তাইয়্যিবা",
+      "page": "২",
+      "flags": [
+        "duplicate-number",
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-aqidah-duplicate-lessons",
+          "note": "In the first section পাঠ-১, পাঠ-২ and পাঠ-৩ each appear twice with different topics (6 nodes; ids carry -b suffixes)."
+        }
+      ]
+    },
+    {
+      "class": 3,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l2-b",
+      "path": [
+        "আকাইদ",
+        "প্রথম",
+        "শাহাদাত"
+      ],
+      "kind": "পাঠ",
+      "number": "পাঠ-২",
+      "title": "শাহাদাত",
+      "page": "৩",
+      "flags": [
+        "duplicate-number",
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-aqidah-duplicate-lessons",
+          "note": "In the first section পাঠ-১, পাঠ-২ and পাঠ-৩ each appear twice with different topics (6 nodes; ids carry -b suffixes)."
+        }
+      ]
+    },
+    {
+      "class": 3,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l3",
+      "path": [
+        "আকাইদ",
+        "প্রথম",
+        "ঈমান"
+      ],
+      "kind": "পাঠ",
+      "number": "পাঠ-৩",
+      "title": "ঈমান",
+      "page": "৪",
+      "flags": [
+        "duplicate-number",
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-aqidah-duplicate-lessons",
+          "note": "In the first section পাঠ-১, পাঠ-২ and পাঠ-৩ each appear twice with different topics (6 nodes; ids carry -b suffixes)."
+        }
+      ]
+    },
+    {
+      "class": 3,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l3-b",
+      "path": [
+        "আকাইদ",
+        "প্রথম",
+        "আকাইদুল ঈমান"
+      ],
+      "kind": "পাঠ",
+      "number": "পাঠ-৩",
+      "title": "আকাইদুল ঈমান",
+      "page": "৪",
+      "flags": [
+        "duplicate-number",
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-aqidah-duplicate-lessons",
+          "note": "In the first section পাঠ-১, পাঠ-২ and পাঠ-৩ each appear twice with different topics (6 nodes; ids carry -b suffixes)."
+        }
+      ]
+    },
+    {
+      "class": 3,
+      "book": "arabic",
+      "id": "ibtedayee-c3-arabic-p2-p1",
+      "path": [
+        "الفصل الدراسي الثاني",
+        "أسرتي"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الحادي عشر",
+      "title": "أسرتي",
+      "page": "٤٨",
+      "flags": [
+        "page-order"
+      ],
+      "reasons": [
+        "page ٤٨ is lower than the previous leaf's page ٨٤"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-arabic-semester-jump",
+          "note": "Page drops from 84 (end of semester 1) to 48 (start of semester 2); this may be genuine separate pagination, not an error."
+        }
+      ]
+    },
+    {
+      "class": 3,
+      "book": "arabic",
+      "id": "ibtedayee-c3-arabic-p2-p8",
+      "path": [
+        "الفصل الدراسي الثاني",
+        "الإسلام والثقافة"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الثامن عشر",
+      "title": "الإسلام والثقافة",
+      "page": "٩٥",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-arabic-sem2-page-order",
+          "note": "Second-semester pages run …65, 66, 67, 95, 93, 94 — probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 3,
+      "book": "arabic",
+      "id": "ibtedayee-c3-arabic-p2-p9",
+      "path": [
+        "الفصل الدراسي الثاني",
+        "في حديقة الحيوانات"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس التاسع عشر",
+      "title": "في حديقة الحيوانات",
+      "page": "٩٣",
+      "flags": [
+        "page-order",
+        "needs-photo-check"
+      ],
+      "reasons": [
+        "page ٩٣ is lower than the previous leaf's page ٩٥"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-arabic-sem2-page-order",
+          "note": "Second-semester pages run …65, 66, 67, 95, 93, 94 — probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 3,
+      "book": "arabic",
+      "id": "ibtedayee-c3-arabic-p2-p10",
+      "path": [
+        "الفصل الدراسي الثاني",
+        "المفردات الهامة"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس العشرون",
+      "title": "المفردات الهامة",
+      "page": "٩٤",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c3-arabic-sem2-page-order",
+          "note": "Second-semester pages run …65, 66, 67, 95, 93, 94 — probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 4,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c4-aqidah-fiqh-p2-p4-p1-l1",
+      "path": [
+        "ফিকহ",
+        "আখলাক ও দোয়া",
+        "আখলাক",
+        "আখলাকে হামানাহ"
+      ],
+      "kind": "পাঠ",
+      "number": "পাঠ-১",
+      "title": "আখলাকে হামানাহ",
+      "page": "৪৮",
+      "flags": [
+        "uncertain"
+      ],
+      "flagNote": "uncertain"
+    },
+    {
+      "class": 4,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c4-aqidah-fiqh-p3",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "৬৩",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 4,
+      "book": "arabic",
+      "id": "ibtedayee-c4-arabic-p1-p1",
+      "path": [
+        "الفصل الدراسي الأول",
+        "أَحِبُّ الله"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الأول",
+      "title": "أَحِبُّ الله",
+      "page": "٥",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c4-arabic-sem1-pages",
+          "note": "Semester 1 pages read 5, 55, 62, 26, 51, 59, 68 — badly out of order; probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 4,
+      "book": "arabic",
+      "id": "ibtedayee-c4-arabic-p1-p2",
+      "path": [
+        "الفصل الدراسي الأول",
+        "الدُّعَاء"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الثاني",
+      "title": "الدُّعَاء",
+      "page": "٥٥",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c4-arabic-sem1-pages",
+          "note": "Semester 1 pages read 5, 55, 62, 26, 51, 59, 68 — badly out of order; probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 4,
+      "book": "arabic",
+      "id": "ibtedayee-c4-arabic-p1-p3",
+      "path": [
+        "الفصل الدراسي الأول",
+        "الشُّمْسُ لا تَنَامُ"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الثالث",
+      "title": "الشُّمْسُ لا تَنَامُ",
+      "page": "٦٢",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c4-arabic-sem1-pages",
+          "note": "Semester 1 pages read 5, 55, 62, 26, 51, 59, 68 — badly out of order; probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 4,
+      "book": "arabic",
+      "id": "ibtedayee-c4-arabic-p1-p4",
+      "path": [
+        "الفصل الدراسي الأول",
+        "آدَابُ الطَّعَام"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الرابع",
+      "title": "آدَابُ الطَّعَام",
+      "page": "٢٦",
+      "flags": [
+        "page-order",
+        "needs-photo-check"
+      ],
+      "reasons": [
+        "page ٢٦ is lower than the previous leaf's page ٦٢"
+      ],
+      "knownIssues": [
+        {
+          "id": "c4-arabic-sem1-pages",
+          "note": "Semester 1 pages read 5, 55, 62, 26, 51, 59, 68 — badly out of order; probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 4,
+      "book": "arabic",
+      "id": "ibtedayee-c4-arabic-p1-p5",
+      "path": [
+        "الفصل الدراسي الأول",
+        "نِعْمَةُ الرَّسُولِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الخامس",
+      "title": "نِعْمَةُ الرَّسُولِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -",
+      "page": "٥١",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c4-arabic-sem1-pages",
+          "note": "Semester 1 pages read 5, 55, 62, 26, 51, 59, 68 — badly out of order; probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 4,
+      "book": "arabic",
+      "id": "ibtedayee-c4-arabic-p1-p6",
+      "path": [
+        "الفصل الدراسي الأول",
+        "هَوَايَةُ مَرْيَم"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس السادس",
+      "title": "هَوَايَةُ مَرْيَم",
+      "page": "٥٩",
+      "flags": [
+        "needs-photo-check"
+      ],
+      "knownIssues": [
+        {
+          "id": "c4-arabic-sem1-pages",
+          "note": "Semester 1 pages read 5, 55, 62, 26, 51, 59, 68 — badly out of order; probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 4,
+      "book": "arabic",
+      "id": "ibtedayee-c4-arabic-p1-p7",
+      "path": [
+        "الفصل الدراسي الأول",
+        "الأَلْفَاظُ الهَامَّة"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس السابع",
+      "title": "الأَلْفَاظُ الهَامَّة",
+      "page": "٦٨",
+      "flags": [
+        "uncertain",
+        "needs-photo-check"
+      ],
+      "flagNote": "uncertain",
+      "knownIssues": [
+        {
+          "id": "c4-arabic-sem1-pages",
+          "note": "Semester 1 pages read 5, 55, 62, 26, 51, 59, 68 — badly out of order; probable digit misreads."
+        }
+      ]
+    },
+    {
+      "class": 4,
+      "book": "arabic",
+      "id": "ibtedayee-c4-arabic-p2-p6",
+      "path": [
+        "الفصل الدراسي الثاني",
+        "التَّرْجَمَةُ لِلْمَدْرَسَة"
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الثالث عشر",
+      "title": "التَّرْجَمَةُ لِلْمَدْرَسَة",
+      "page": "٩٥",
+      "flags": [
+        "uncertain",
+        "page-order"
+      ],
+      "flagNote": "uncertain",
+      "reasons": [
+        "page ٩٥ is lower than the previous leaf's page ٩٦"
+      ]
+    },
+    {
+      "class": 4,
+      "book": "arabic",
+      "id": "ibtedayee-c4-arabic-p3",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "٩٨",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 5,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c5-quran-tajweed-p5",
+      "path": [
+        "নমুনা প্রশ্ন"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "নমুনা প্রশ্ন",
+      "page": "৯১",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 5,
+      "book": "quran-tajweed",
+      "id": "ibtedayee-c5-quran-tajweed-p6",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "৯২",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 5,
+      "book": "aqidah-fiqh",
+      "id": "ibtedayee-c5-aqidah-fiqh-p4",
+      "path": [
+        "শিক্ষক নির্দেশিকা"
+      ],
+      "kind": null,
+      "number": null,
+      "title": "শিক্ষক নির্দেশিকা",
+      "page": "৮৪",
+      "flags": [
+        "unclassified-kind"
+      ]
+    },
+    {
+      "class": 5,
+      "book": "arabic",
+      "id": "ibtedayee-c5-arabic-p2-p11",
+      "path": [
+        "قواعد اللغة العربية",
+        "الفعل المضارع المنصوب بلن ومجموعة من..."
+      ],
+      "kind": "الدرس",
+      "number": "الدرس الحادي عشر",
+      "title": "الفعل المضارع المنصوب بلن ومجموعة من...",
+      "page": "١٣٥",
+      "flags": [
+        "truncated"
+      ],
+      "knownIssues": [
+        {
+          "id": "c5-truncated-entry",
+          "note": "One entry is cut off with \"...\" in the source (kept, flagged truncated)."
+        }
+      ]
+    }
+  ],
+  "knownIssues": [
+    {
+      "id": "c1-quran-row23-blurry",
+      "class": 1,
+      "book": "quran-tajweed",
+      "matched": 1,
+      "flagged": true,
+      "note": "Source note: row 23's topic was blurry in the screenshot; written from the visible text (low confidence).",
+      "nodeIds": [
+        "ibtedayee-c1-quran-tajweed-ch1-s2-l13"
+      ]
+    },
+    {
+      "id": "c2-aqidah-section3-wrong-heading",
+      "class": 2,
+      "book": "aqidah-fiqh",
+      "matched": 1,
+      "flagged": true,
+      "note": "Third section is headed \"কিয়ামত ও আখিরাত\" but every row under it is about তাহারাত/অজু — probable wrong heading.",
+      "nodeIds": [
+        "ibtedayee-c2-aqidah-fiqh-g3"
+      ]
+    },
+    {
+      "id": "c2-aqidah-duplicated-word",
+      "class": 2,
+      "book": "aqidah-fiqh",
+      "matched": 1,
+      "flagged": true,
+      "note": "Title repeats a word (\"পবিত্রতা ও পবিত্রতা\") — probable transcription slip.",
+      "nodeIds": [
+        "ibtedayee-c2-aqidah-fiqh-g3-l3"
+      ]
+    },
+    {
+      "id": "c2-aqidah-sala-row-incomplete",
+      "class": 2,
+      "book": "aqidah-fiqh",
+      "matched": 1,
+      "flagged": true,
+      "note": "In the সালাত section: a row with no lesson number and no page, titled \"আল্লাহর ও দোয়া\" — looks incomplete.",
+      "nodeIds": [
+        "ibtedayee-c2-aqidah-fiqh-g5-p4"
+      ]
+    },
+    {
+      "id": "c2-quran-duplicate-suras",
+      "class": 2,
+      "book": "quran-tajweed",
+      "matched": 4,
+      "flagged": true,
+      "note": "Entries 15 and 19 both read \"সূরাতুন নাস\"; entries 16 and 18 are two spellings of the same sura (probable duplicate).",
+      "nodeIds": [
+        "ibtedayee-c2-quran-tajweed-ch2-l2",
+        "ibtedayee-c2-quran-tajweed-ch2-l3",
+        "ibtedayee-c2-quran-tajweed-ch2-l5",
+        "ibtedayee-c2-quran-tajweed-ch2-l6"
+      ]
+    },
+    {
+      "id": "c2-no-structure-lines",
+      "class": 2,
+      "book": "*",
+      "matched": 0,
+      "note": "Class 2 source has no structure lines and no inline marks; the `structure` string of each Class 2 book is derived by the converter (and says so).",
+      "nodeIds": []
+    },
+    {
+      "id": "c3-aqidah-duplicate-lessons",
+      "class": 3,
+      "book": "aqidah-fiqh",
+      "matched": 6,
+      "flagged": true,
+      "note": "In the first section পাঠ-১, পাঠ-২ and পাঠ-৩ each appear twice with different topics (6 nodes; ids carry -b suffixes).",
+      "nodeIds": [
+        "ibtedayee-c3-aqidah-fiqh-p1-g1-l1",
+        "ibtedayee-c3-aqidah-fiqh-p1-g1-l1-b",
+        "ibtedayee-c3-aqidah-fiqh-p1-g1-l2",
+        "ibtedayee-c3-aqidah-fiqh-p1-g1-l2-b",
+        "ibtedayee-c3-aqidah-fiqh-p1-g1-l3",
+        "ibtedayee-c3-aqidah-fiqh-p1-g1-l3-b"
+      ]
+    },
+    {
+      "id": "c3-arabic-sem2-page-order",
+      "class": 3,
+      "book": "arabic",
+      "matched": 3,
+      "flagged": true,
+      "note": "Second-semester pages run …65, 66, 67, 95, 93, 94 — probable digit misreads.",
+      "nodeIds": [
+        "ibtedayee-c3-arabic-p2-p8",
+        "ibtedayee-c3-arabic-p2-p9",
+        "ibtedayee-c3-arabic-p2-p10"
+      ]
+    },
+    {
+      "id": "c3-arabic-semester-jump",
+      "class": 3,
+      "book": "arabic",
+      "matched": 1,
+      "flagged": false,
+      "note": "Page drops from 84 (end of semester 1) to 48 (start of semester 2); this may be genuine separate pagination, not an error.",
+      "nodeIds": [
+        "ibtedayee-c3-arabic-p2-p1"
+      ]
+    },
+    {
+      "id": "c4-arabic-sem1-pages",
+      "class": 4,
+      "book": "arabic",
+      "matched": 7,
+      "flagged": true,
+      "note": "Semester 1 pages read 5, 55, 62, 26, 51, 59, 68 — badly out of order; probable digit misreads.",
+      "nodeIds": [
+        "ibtedayee-c4-arabic-p1-p1",
+        "ibtedayee-c4-arabic-p1-p2",
+        "ibtedayee-c4-arabic-p1-p3",
+        "ibtedayee-c4-arabic-p1-p4",
+        "ibtedayee-c4-arabic-p1-p5",
+        "ibtedayee-c4-arabic-p1-p6",
+        "ibtedayee-c4-arabic-p1-p7"
+      ]
+    },
+    {
+      "id": "c4-english-units-only",
+      "class": 4,
+      "book": "english",
+      "matched": 0,
+      "note": "The Class 4 English book lists units only, with no lessons — that is how the book prints it, not an error.",
+      "nodeIds": []
+    },
+    {
+      "id": "c5-truncated-entry",
+      "class": 5,
+      "book": "arabic",
+      "matched": 1,
+      "flagged": false,
+      "note": "One entry is cut off with \"...\" in the source (kept, flagged truncated).",
+      "nodeIds": [
+        "ibtedayee-c5-arabic-p2-p11"
+      ]
+    },
+    {
+      "id": "c5-fiqh-heading-level",
+      "class": 5,
+      "book": "aqidah-fiqh",
+      "matched": 0,
+      "note": "The \"# ফিকহ\" heading is level 1 where its sibling is level 2 (formatting only); the converter treats it as level 2.",
+      "nodeIds": []
+    }
+  ],
+  "notes": [
+    {
+      "class": 1,
+      "book": "aqidah-fiqh",
+      "note": "depth-vs-structure-line: class 1 aqidah-fiqh: structure line implies 2 level(s) but the data nests 3"
+    },
+    {
+      "class": 2,
+      "book": "bangla",
+      "note": "structure string derived because the source has no structure line"
+    },
+    {
+      "class": 2,
+      "book": "english",
+      "note": "structure string derived because the source has no structure line"
+    },
+    {
+      "class": 2,
+      "book": "math",
+      "note": "structure string derived because the source has no structure line"
+    },
+    {
+      "class": 2,
+      "book": "quran-tajweed",
+      "note": "structure string derived because the source has no structure line"
+    },
+    {
+      "class": 2,
+      "book": "aqidah-fiqh",
+      "note": "structure string derived because the source has no structure line"
+    },
+    {
+      "class": 2,
+      "book": "arabic",
+      "note": "structure string derived because the source has no structure line"
+    },
+    {
+      "class": 3,
+      "book": "aqidah-fiqh",
+      "note": "depth-vs-structure-line: class 3 aqidah-fiqh: structure line implies 2 level(s) but the data nests 3"
+    },
+    {
+      "class": 4,
+      "book": "aqidah-fiqh",
+      "note": "depth-vs-structure-line: class 4 aqidah-fiqh: structure line implies 3 level(s) but the data nests 4"
+    },
+    {
+      "class": 5,
+      "book": "aqidah-fiqh",
+      "note": "unnumbered level-1 heading \"ফিকহ\" treated as level 2 (formatting only)"
+    }
+  ]
+}

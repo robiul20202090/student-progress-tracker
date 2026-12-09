@@ -1,0 +1,20 @@
+/* Design tokens. Light = the old palette. Dark is new (the old workspace had no dark styles at all).
+   Every colour used by the shell comes from here, so dark mode is a token swap, not an override layer. */
+:root {
+  color-scheme: light;
+  --paper: #fffdf7; --paper-deep: #f5f0e3; --surface: #ffffff; --ink: #123331; --muted: #5d6b68;
+  --line: #d9ded5; --stone: #dfe3dd;
+  --teal: #075c57; --teal-2: #0b746c; --on-teal: #ffffff; --leaf: #1f8a50; --amber: #b86e00; --red: #c93a31;
+  --ring-track: #e6ece5; --focus: #0b746c;
+  --warn-bg: #fff3d6; --warn-ink: #5a3b00; --info-bg: #e5f2f0; --info-ink: #0b3f3b; --test-bg: #fff0f0; --test-ink: #6a1a16;
+  --shadow: 0 14px 34px #12333114; --radius: 18px;
+  --font-body: 'Hind Siliguri', 'DM Sans', system-ui, sans-serif; --font-head: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --paper: #0e1a18; --paper-deep: #0a1412; --surface: #152724; --ink: #e8f2ee; --muted: #9db3ad; --line: #28413c; --stone: #1f322e;
+    --teal: #4fc3b6; --teal-2: #6ad3c7; --on-teal: #06201d; --leaf: #53c68a; --amber: #f0b24a; --red: #f2766d; --ring-track: #2a403b; --focus: #6ad3c7;
+    --warn-bg: #3a2c0a; --warn-ink: #ffe3a3; --info-bg: #12302d; --info-ink: #bfe9e3; --test-bg: #3a1614; --test-ink: #ffd0cb; --shadow: 0 14px 34px #00000066; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --paper: #0e1a18; --paper-deep: #0a1412; --surface: #152724; --ink: #e8f2ee; --muted: #9db3ad; --line: #28413c; --stone: #1f322e;
+  --teal: #4fc3b6; --teal-2: #6ad3c7; --on-teal: #06201d; --leaf: #53c68a; --amber: #f0b24a; --red: #f2766d; --ring-track: #2a403b; --focus: #6ad3c7;
+  --warn-bg: #3a2c0a; --warn-ink: #ffe3a3; --info-bg: #12302d; --info-ink: #bfe9e3; --test-bg: #3a1614; --test-ink: #ffd0cb; --shadow: 0 14px 34px #00000066; }

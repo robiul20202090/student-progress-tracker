@@ -1,0 +1,87 @@
+/* Release 2 - phone fixes for the batch workspace.
+   Monthly fee rows were wider than the screen (about 480px on a 390px phone): grid columns "1fr 1fr" cannot shrink
+   below the natural width of the text boxes inside them. Let the columns and the boxes shrink, and give the private
+   note the full row width. Large screens are untouched. */
+.fee-list > *, .fee-row > * { min-width: 0; }
+.fee-row input, .fee-row select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+@media (max-width: 850px) {
+  .fee-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .fee-row input[data-fee-note] { grid-column: 1 / -1; }
+  .fee-student strong, .fee-student small, .fee-change-date { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .fee-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Student card Old / New / Compare strip + 30-day Trash modal */
+.student-compare-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.student-compare-strip .mini-add { flex: 1 1 82px; text-align: center; }
+.student-footer-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.student-footer-actions .avatar-change { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border: 1px solid #d5e2df; border-radius: 999px; background: #f6fbfa; color: var(--teal); text-decoration: none; font-weight: 700; font-size: 11px; line-height: 1.2; transition: background-color 0.15s ease, border-color 0.15s ease; }
+.student-footer-actions .avatar-change:hover { background: #e8f4f2; border-color: var(--teal); }
+.student-footer-actions .danger-link { color: #a14137 !important; border-color: #ecc9c4; background: #fff7f6; }
+.student-footer-actions .danger-link:hover { background: #fdecea; border-color: #c96d62; }
+.danger-link { color: #a14137 !important; }
+.trash-list { display: grid; gap: 8px; max-height: 360px; overflow-y: auto; margin: 12px 0; }
+.trash-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.trash-row strong { display: block; font-size: 14px; }
+.trash-row small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.trash-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Root fallback variables so shared Curriculum Picker renders crisp inside index.html */
+:root {
+  --surface: #fff;
+  --paper-deep: #f2ece0;
+  --teal-2: #1b7874;
+  --on-teal: #fff;
+  --info-bg: #ebf6f3;
+  --leaf: #2f7d4f;
+  --radius: 16px;
+  --font-body: "Hind Siliguri", system-ui, sans-serif;
+  --font-head: "Noto Serif Bengali", "Hind Siliguri", serif;
+}
+
+/* Batch Monthly Class Sheet Book Picker, Syllabus Pill & Roster Actions */
+.batch-topic-cell { display: grid; gap: 5px; min-width: 0; }
+.batch-topic-cell input { width: 100%; min-width: 0; }
+.batch-topic-actions { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.batch-topic-actions .mini-add { padding: 3px 7px; font-size: 11px; }
+.batch-done-btn.done { background: #2f7d4f; color: #fff; border-color: #2f7d4f; }
+.batch-subtopic-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.batch-subtopic-chips span { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: #e8f4f0; color: var(--teal); font-weight: 700; }
+.batch-pat-tag { font-size: 11px; }
+.member-actions { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+.batch-syllabus-card { grid-column: 1 / -1; }
+.batch-syllabus-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.batch-done-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: #edf7f2; border: 1px solid #c9e1d5; font-size: 12px; }
+.batch-done-pill button { border: 0; background: transparent; color: #a14137; font-weight: 800; padding: 0 2px; line-height: 1; }
+
+/* Guardian Enhanced Cards, Exam Bars, Book/Pattern Badges & Local Preview Banner */
+.guardian-actions-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.guardian-preview-ribbon { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; margin-bottom: 14px; border-radius: 12px; background: #fff6df; border: 1px solid #efd28b; color: #6c4d10; font-size: 13px; font-weight: 700; }
+.guardian-track-badge { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700; margin-right: 4px; }
+.guardian-track-badge.book { background: #e6f4f0; color: #0f5b5a; }
+.guardian-track-badge.pattern { background: #fff1dc; color: #9c5b08; }
+.guardian-split-hint { font-weight: 600; color: #5b726e; font-size: 11.5px; }
+.guardian-track-bars { display: grid; gap: 6px; margin-top: 8px; font-size: 11.5px; }
+.guardian-track-bars span { display: block; color: #47635e; font-weight: 700; }
+.guardian-track-bars i { display: block; height: 7px; border-radius: 999px; background: #e7efea; overflow: hidden; margin-top: 2px; }
+.guardian-track-bars b { display: block; height: 100%; border-radius: 999px; background: #0f5b5a; }
+.guardian-track-bars b.pat { background: #d59a28; }
+.guardian-subtopic-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.guardian-subtopic-chips span { padding: 2px 7px; border-radius: 999px; background: #eef6f3; color: #0f5b5a; font-size: 11px; font-weight: 700; }
+.guardian-exam-summary-pill { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px 10px; margin: 10px 0 8px; border-radius: 10px; background: #eef7f4; font-size: 13px; }
+.guardian-exam-chart { display: grid; gap: 6px; margin: 8px 0 12px; }
+.guardian-exam-bar-row { display: grid; grid-template-columns: minmax(100px, 140px) 1fr 44px; gap: 8px; align-items: center; font-size: 12px; }
+.guardian-exam-bar-row > div { height: 9px; border-radius: 999px; background: #e7efea; overflow: hidden; }
+.guardian-exam-bar-row > div i { display: block; height: 100%; border-radius: 999px; }
+.guardian-exam-scope { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: #f8fbf9; border: 1px solid #dce8e3; font-size: 12px; }
+.guardian-exam-scope > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.guardian-exam-scope span { padding: 2px 8px; border-radius: 999px; background: #fff; border: 1px solid #d5e2dd; }
+
+@media print {
+  body.batch-print-blank .batch-topic-actions,
+  body.batch-print-blank .batch-subtopic-chips,
+  body.batch-print-complete .batch-topic-actions { display: none !important; }
+}
+

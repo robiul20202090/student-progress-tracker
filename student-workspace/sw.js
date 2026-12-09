@@ -1,8 +1,8 @@
-const CACHE_NAME = 'scholastic-ledger-workspace-v14-guardian-cloud-trust';
-const APP_SHELL = ['./', './index.html', './manifest.json', './brand-logo.png'];
+const CACHE_NAME = 'scholastic-ledger-workspace-v16-release3-curriculum-picker';
+const APP_SHELL = ['./', './index.html', './manifest.json', './brand-logo.png', './phone-fix.css?v=release2-1', './curriculum-picker.css?v=release3-picker-1', './curriculum-picker.js?v=release3-picker-1'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => Promise.all(APP_SHELL.map((url) => cache.add(new Request(url, { cache: 'reload' }))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

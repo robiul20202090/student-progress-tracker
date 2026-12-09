@@ -1,9 +1,13 @@
-const CACHE_NAME = 'student-progress-offline-v31-release1-fresh-install';
+const CACHE_NAME = 'student-progress-offline-v39-batch-guardian';
 const ROOT = './';
 const APP_SHELL = [
-  ROOT, './index.html', './manifest.json?v=mobile-final-2', './brand-logo.png', './pwa-icon-192-v2.png', './pwa-icon-512-v2.png', './pwa-icon-maskable-512-v2.png',
-  './styles/approved.css', './styles/batch-workspace.css?v=batch-production-16', './styles/batch-correction.css?v=8', './styles/avatar-correction.css?v=2', './styles/form-correction.css?v=1', './styles/online-guardian.css?v=guardian-v3', './styles/guardian-donut-fix.css?v=guardian-production-1', './styles/mobile-corrections.css?v=1', './styles/contact-footer.css?v=mobile-final-2', './styles/mobile-header-correction.css?v=cloud-status-icon-1',
-  './scripts/entry-pwa.js?v=guardian-invite-fix-1', './scripts/dashboard-v5.js?v=fee-redirect-fix-1', './scripts/backup-wire.js?v=5.1.0', './scripts/modal-close-fix.js?v=1', './scripts/batch-workspace.js?v=fee-redirect-fix-1', './scripts/locale.js?v=locale-production-3', './assets/avatars/catalog.js?v=avatar-catalog-3',
+  ROOT, './index.html', './compare.html', './data-explorer.html', './manifest.json?v=mobile-final-2', './brand-logo.png', './pwa-icon-192-v2.png', './pwa-icon-512-v2.png', './pwa-icon-maskable-512-v2.png',
+  './styles/approved.css', './student-workspace-next/styles/curriculum-picker.css?v=stage2-2', './styles/phone-fixes.css?v=v34-3', './styles/batch-workspace.css?v=batch-production-16', './styles/batch-correction.css?v=8', './styles/avatar-correction.css?v=2', './styles/form-correction.css?v=1', './styles/online-guardian.css?v=guardian-v3', './styles/guardian-donut-fix.css?v=guardian-production-1', './styles/mobile-corrections.css?v=1', './styles/contact-footer.css?v=mobile-final-2', './styles/mobile-header-correction.css?v=cloud-status-icon-1',
+  './scripts/entry-pwa.js?v=guardian-invite-fix-1', './scripts/dashboard-v5.js?v=v34-3', './scripts/backup-wire.js?v=5.1.0', './scripts/modal-close-fix.js?v=1', './scripts/batch-workspace.js?v=v34-3', './scripts/locale.js?v=v34-3', './assets/avatars/catalog.js?v=avatar-catalog-3',
+  './js/platform-adapter.js', './js/curriculum-db.js', './js/guardian-report-html.js', './data/curriculum/index.json',
+  './student-workspace-next/index.html', './student-workspace-next/styles/tokens.css', './student-workspace-next/styles/tokens.css?v=stage2-2', './student-workspace-next/styles/shell.css?v=stage2-3', './student-workspace-next/styles/weekly-report.css?v=stage2-3', './student-workspace-next/styles/curriculum-picker.css?v=stage2-2', './student-workspace-next/styles/workspace-modules.css?v=stage2-3',
+  './student-workspace-next/js/constants.js?v=stage1-1', './student-workspace-next/js/i18n.js?v=stage2-3', './student-workspace-next/js/logic.js?v=stage2-3', './student-workspace-next/js/model.js?v=stage2-3', './student-workspace-next/js/migration.js?v=stage2-3', './student-workspace-next/js/storage.js?v=stage2-3', './student-workspace-next/js/checklist-sync.js?v=stage2-3', './student-workspace-next/js/routine-modal.js?v=stage2-3', './student-workspace-next/js/curriculum-picker.js?v=stage2-3', './student-workspace-next/js/weekly-report.js?v=stage2-3', './student-workspace-next/js/checklist-panel.js?v=stage2-3', './student-workspace-next/js/progress-panel.js?v=stage2-3', './student-workspace-next/js/exam-panel.js?v=stage2-3', './student-workspace-next/js/ui.js?v=stage2-4', './student-workspace-next/js/main.js?v=stage2-4',
+  './data/curriculum/ibtedayee/class-1.json', './data/curriculum/ibtedayee/class-2.json', './data/curriculum/ibtedayee/class-3.json', './data/curriculum/ibtedayee/class-4.json', './data/curriculum/ibtedayee/class-5.json',
   './student-workspace/index.html', './student-workspace/manifest.json', './student-workspace/brand-logo.png', './student-workspace/icon.svg', './student-workspace/workspace-i18n.js', './student-workspace/assets/index-D2ANdwIU.js', './student-workspace/assets/index-D_Dn3Xft.css'
 ].concat(
   Array.from({ length: 33 }, (_, index) => `./assets/avatars/male-${String(index + 1).padStart(2, '0')}.webp`),
@@ -31,6 +35,18 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin !== self.location.origin) return;
+  if (requestUrl.pathname.includes('/student-workspace-next/')) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' }).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return response;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
   if (requestUrl.pathname.endsWith('/scripts/online-firebase.js')) {
     event.respondWith(fetch(event.request, { cache: 'no-store' }));
     return;

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>তুলনা: পুরোনো বনাম নতুন · শিক্ষার্থীর অগ্রগতি</title>
+  <link rel="icon" href="brand-logo.png" type="image/png" />
+  <link rel="stylesheet" href="./student-workspace-next/styles/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: var(--font-body); background: var(--paper-deep); color: var(--ink); }
+    .shell { height: 100%; display: flex; flex-direction: column; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .bar-left, .bar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .bar h1 { margin: 0; font-family: var(--font-head); font-size: 1.05rem; color: var(--teal); }
+    .btn, select { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 9px; padding: 6px 11px; font: 600 0.84rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; }
+    .btn.active, .btn.primary { background: var(--teal); color: var(--on-teal); border-color: var(--teal); }
+    .notice { padding: 6px 14px; background: var(--info-bg); color: var(--info-ink); font-size: 0.8rem; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+    .pane { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+    .pane-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 0.84rem; font-weight: 700; }
+    .pane-head span { color: var(--teal); }
+    .pane-body { flex: 1; min-height: 0; display: flex; justify-content: center; background: var(--paper-deep); overflow: auto; }
+    iframe { width: 100%; height: 100%; border: 0; background: var(--surface); transition: width 0.2s ease; }
+    .stage.phone-sim iframe { width: 390px; max-width: 100%; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    .mobile-switch { display: none; }
+    @media (max-width: 960px) {
+      .stage { grid-template-columns: 1fr; padding: 6px; }
+      .pane[data-hidden="true"] { display: none; }
+      .mobile-switch { display: inline-flex; gap: 4px; }
+      .desktop-only { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <div class="bar-left">
+        <a class="btn" href="./">← ড্যাশবোর্ড</a>
+        <h1>⚖️ পুরোনো বনাম নতুন</h1>
+        <select id="studentPicker" aria-label="শিক্ষার্থী নির্বাচন"></select>
+      </div>
+      <div class="bar-right">
+        <div class="mobile-switch" role="group" aria-label="ভিউ বদলান">
+          <button type="button" class="btn active" id="tabNew">📱 নতুন</button>
+          <button type="button" class="btn" id="tabOld">📄 পুরোনো</button>
+        </div>
+        <button type="button" class="btn desktop-only" id="btnPhoneSim">📱 ৩৯০px ফোন প্রস্থ</button>
+        <button type="button" class="btn" id="btnSyncOldToNew">🔄 পুরোনো → নতুন সিঙ্ক</button>
+        <a class="btn" href="./data-explorer.html">🗄️ ডেটা ল্যাব</a>
+      </div>
+    </header>
+    <div class="notice">
+      <span>নিরাপদ তুলনা: "নতুন" অংশটি আলাদা <code>v2</code> স্যান্ডবক্সে চলে, তাই আপনার মূল পুরোনো (<code>v1</code>) ডেটা ১০০% নিরাপদ থাকে।</span>
+      <span id="statusHint"></span>
+    </div>
+    <main class="stage" id="stage">
+      <section class="pane" id="paneOld">
+        <div class="pane-head">
+          <span>📄 পুরোনো (Classic React Workspace · v1)</span>
+          <a id="openOldFull" class="btn" target="_blank" rel="noopener">আলাদা ট্যাবে ↗</a>
+        </div>
+        <div class="pane-body"><iframe id="frameOld" title="পুরোনো কর্মক্ষেত্র"></iframe></div>
+      </section>
+      <section class="pane" id="paneNew">
+        <div class="pane-head">
+          <span>📱 নতুন (Rebuilt Mobile + Relational DB · v2)</span>
+          <a id="openNewFull" class="btn" target="_blank" rel="noopener">আলাদা ট্যাবে ↗</a>
+        </div>
+        <div class="pane-body"><iframe id="frameNew" title="নতুন কর্মক্ষেত্র"></iframe></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const picker = document.getElementById('studentPicker');
+    const stage = document.getElementById('stage');
+    const frameOld = document.getElementById('frameOld');
+    const frameNew = document.getElementById('frameNew');
+    const paneOld = document.getElementById('paneOld');
+    const paneNew = document.getElementById('paneNew');
+    const tabNew = document.getElementById('tabNew');
+    const tabOld = document.getElementById('tabOld');
+    const statusHint = document.getElementById('statusHint');
+
+    function loadDashboardStudents() {
+      try {
+        const d = JSON.parse(localStorage.getItem('spt-dashboard-v5-data') || '{}');
+        return Array.isArray(d.students) ? d.students : [];
+      } catch { return []; }
+    }
+
+    function buildQueryFor(student) {
+      const q = new URLSearchParams();
+      q.set('student', student.id);
+      q.set('name', student.name || 'নমুনা শিক্ষার্থী');
+      q.set('grade', student.grade || '1');
+      q.set('curriculum', student.curriculum || 'madrasa');
+      q.set('school', student.school || 'বিদ্যালয়ের তথ্য যোগ করুন');
+      q.set('teacher', student.teacherName || 'শিক্ষক');
+      if (student.avatarId) q.set('avatar', `assets/avatars/${student.avatarId}.webp`);
+      return q.toString();
+    }
+
+    const students = loadDashboardStudents();
+    const list = students.length
+      ? students
+      : [{ id: 'demo-compare-student', name: 'নমুনা শিক্ষার্থী (টেস্ট)', grade: '1', curriculum: 'madrasa', school: 'নমুনা মাদরাসা', teacherName: 'শিক্ষক' }];
+
+    list.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = `${s.name} (শ্রেণি ${s.grade || '১'})`;
+      picker.appendChild(opt);
+    });
+
+    const initialId = params.get('student');
+    if (initialId && list.some(s => s.id === initialId)) {
+      picker.value = initialId;
+    }
+
+    let currentStudent = list.find(s => s.id === picker.value) || list[0];
+
+    function loadFrames(student) {
+      currentStudent = student;
+      const qs = buildQueryFor(student);
+      const oldUrl = `./student-workspace/?${qs}`;
+      const newUrl = `./student-workspace-next/?${qs}`;
+      frameOld.src = oldUrl;
+      frameNew.src = newUrl;
+      document.getElementById('openOldFull').href = oldUrl;
+      document.getElementById('openNewFull').href = newUrl;
+      statusHint.textContent = `সক্রিয় শিক্ষার্থী: ${student.name}`;
+    }
+
+    picker.onchange = () => {
+      const found = list.find(s => s.id === picker.value);
+      if (found) loadFrames(found);
+    };
+
+    document.getElementById('btnPhoneSim').onclick = function () {
+      stage.classList.toggle('phone-sim');
+      this.classList.toggle('active');
+    };
+
+    function setMobilePane(which) {
+      const showNew = which === 'new';
+      paneNew.dataset.hidden = showNew ? 'false' : 'true';
+      paneOld.dataset.hidden = showNew ? 'true' : 'false';
+      tabNew.classList.toggle('active', showNew);
+      tabOld.classList.toggle('active', !showNew);
+    }
+    tabNew.onclick = () => setMobilePane('new');
+    tabOld.onclick = () => setMobilePane('old');
+    setMobilePane('new');
+
+    document.getElementById('btnSyncOldToNew').onclick = () => {
+      const v1Key = `scholastic-ledger.workspace.${currentStudent.id}.v1`;
+      const v2Key = `scholastic-ledger.workspace-next.${currentStudent.id}.v2`;
+      if (!confirm(`"${currentStudent.name}"-এর পুরোনো (v1) ডেটা নতুন (v2) কপিতে রিফ্রেশ করবেন? পুরোনো ডেটা নিরাপদ থাকবে এবং নতুন কপির একটি .bak ব্যাকআপ রাখা হবে।`)) return;
+      try { frameNew.contentWindow?.__sptNext?.store?.flush?.(); } catch { /* ignore */ }
+      const prev = localStorage.getItem(v2Key);
+      if (prev !== null) localStorage.setItem(`${v2Key}.bak`, prev);
+      localStorage.removeItem(v2Key);
+      if (!localStorage.getItem(v1Key)) {
+        statusHint.textContent = 'পুরোনো কপিতে এখনও ডেটা নেই; নতুন কপি ফ্রেশ খোলা হয়েছে।';
+      } else {
+        statusHint.textContent = 'পুরোনো (v1) থেকে নতুন (v2) সিঙ্ক সম্পন্ন!';
+      }
+      try {
+        frameNew.contentWindow.location.reload();
+      } catch {
+        frameNew.src = `./student-workspace-next/?${buildQueryFor(currentStudent)}`;
+      }
+    };
+
+    loadFrames(currentStudent);
+  </script>
+</body>
+</html>
