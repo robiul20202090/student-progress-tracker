@@ -9,6 +9,15 @@ import { createChecklistPanel } from './checklist-panel.js?v=stage2-3';
 import { createProgressPanel } from './progress-panel.js?v=stage2-3';
 import { createExamPanel } from './exam-panel.js?v=stage2-3';
 import { downloadOfflineGuardianHtml } from '../../js/guardian-report-html.js';
+import { getCapabilities } from '../../js/platform-adapter.js';
+import {
+  applyThemeAndPalette,
+  cycleThemeMode,
+  getPalette,
+  getThemeMode,
+  setPalette,
+  setThemeMode
+} from '../../js/theme-controller.js';
 
 export const VIEWS = ['weekly', 'checklist', 'progress', 'exams'];
 
@@ -51,15 +60,14 @@ export function safeAvatar(value) {
   try { const u = new URL(v, location.href); return u.origin === location.origin ? u.href : ''; } catch { return ''; }
 }
 
-/* ---------- theme ---------- */
-export const getTheme = () => { try { const v = localStorage.getItem(KEYS.theme); return v === 'light' || v === 'dark' ? v : 'auto'; } catch { return 'auto'; } };
-export function applyTheme(mode = getTheme()) {
-  if (mode === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', mode);
+/* ---------- theme & palette ---------- */
+export const getTheme = () => getThemeMode();
+export function applyTheme(mode = getThemeMode()) {
+  if (mode !== getThemeMode()) setThemeMode(mode);
+  else applyThemeAndPalette();
 }
 export function cycleTheme() {
-  const next = { auto: 'light', light: 'dark', dark: 'auto' }[getTheme()];
-  try { if (next === 'auto') localStorage.removeItem(KEYS.theme); else localStorage.setItem(KEYS.theme, next); } catch { /* ignore */ }
-  applyTheme(next); return next;
+  return cycleThemeMode();
 }
 
 /* ---------- small components ---------- */
@@ -128,16 +136,25 @@ function diagnostics(store, id, rerender) {
 export function renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }) {
   root.replaceChildren();
   const theme = getTheme();
+  const palette = getPalette();
+  const caps = getCapabilities();
   const initial = [...(identity.name.trim() || '?')][0];
   const cloudSlot = h('div', { id: 'wsCloudSlot', class: 'ws-cloud-slot' });
+  const compareLinks = caps.isNativeApp ? [] : [
+    h('a', { class: 'chip web-compare-only', href: '../compare.html' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('পুরোনো ও নতুন একসাথে তুলনা করুন', 'Compare old & new side by side'), text: bi('⚖️ তুলনা', '⚖️ Compare') }),
+    h('a', { class: 'chip web-compare-only', href: '../student-workspace/' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('ক্লাসিক React ওয়ার্কস্পেসে যান', 'Open Classic React workspace'), text: bi('🔙 পুরোনো', '🔙 Classic') })
+  ];
+  const paletteToggle = h('div', { class: 'ws-palette', role: 'group', 'aria-label': bi('রঙের থিম', 'Color palette') },
+    h('button', { type: 'button', class: palette === 'warm-teal' ? 'on' : '', onclick: () => { setPalette('warm-teal'); renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }); }, text: bi('টিল', 'Teal') }),
+    h('button', { type: 'button', class: palette === 'cool-indigo' ? 'on' : '', onclick: () => { setPalette('cool-indigo'); renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }); }, text: bi('ইন্ডিগো', 'Indigo') }));
   const header = h('header', { class: 'ws-header' },
     h('div', { class: 'topline' },
       h('button', { class: 'back', type: 'button', id: 'back', onclick: () => (identity.back ? (location.href = identity.back) : history.back()) }, '←', h('span', { text: ' ' + t('nav.back') })),
       h('span', { class: 'autosave', id: 'autosave', role: 'status', 'aria-live': 'polite' }),
       cloudSlot,
       h('div', { class: 'controls' },
-        h('a', { class: 'chip', href: '../compare.html' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('পুরোনো ও নতুন একসাথে তুলনা করুন', 'Compare old & new side by side'), text: bi('⚖️ তুলনা', '⚖️ Compare') }),
-        h('a', { class: 'chip', href: '../student-workspace/' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('ক্লাসিক React ওয়ার্কস্পেসে যান', 'Open Classic React workspace'), text: bi('🔙 পুরোনো', '🔙 Classic') }),
+        ...compareLinks,
+        paletteToggle,
         h('button', { class: 'chip', type: 'button', id: 'theme', onclick: onTheme, 'aria-label': t('theme.label', { mode: t('theme.' + theme) }), text: theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐' }),
         h('div', { class: 'lang', role: 'group', 'aria-label': 'Language' },
           h('button', { type: 'button', class: getLang() === 'bn' ? 'on' : '', 'data-lang': 'bn', onclick: () => onLang('bn'), text: 'বাংলা' }),
@@ -193,13 +210,12 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
       })));
 
   const banners = h('div', { id: 'banners' });
-  const test = h('div', { class: 'test-banner', id: 'test-banner' }, h('b', { text: t('test.badge') }), h('span', { text: ' ' + t('test.banner') }));
   const tabs = h('nav', { class: 'tabs', 'aria-label': 'Workspace sections' }, VIEWS.map(v =>
     h('button', { type: 'button', class: v === view ? 'tab on' : 'tab', 'data-view': v, 'aria-current': v === view ? 'page' : null, onclick: () => onView(v), text: t('tab.' + v) })));
   const main = h('main', { class: 'main', id: 'panel' },
     h('h2', { text: t('tab.' + view) }),
     h('section', { class: 'card', id: `panel-${view}` }, safePanel(view, store, identity)));
-  root.append(header, test, banners, tabs, main);
+  root.append(header, banners, tabs, main);
   if (store.record) root.append(diagnostics(store, identity.id, () => onView(view)));
   mountWorkspaceCloudBadge(cloudSlot);
   paintStatus(store);

@@ -1,0 +1,144 @@
+/**
+ * Native Capacitor Android Bridge:
+ * - Zero overhead when running on web / localhost / GitHub Pages.
+ * - Wires native File Export + Share Sheet, System Print, StatusBar palette sync,
+ *   Hardware Back Button navigation, and native Google Sign-In adapter.
+ */
+import { getCapabilities } from './platform-adapter.js';
+import { getPalette, getThemeMode } from './theme-controller.js';
+
+function plugins() {
+  return globalThis.Capacitor?.Plugins || {};
+}
+
+function syncStatusBar() {
+  const { StatusBar } = plugins();
+  if (!StatusBar) return;
+  try {
+    const pal = getPalette();
+    const mode = getThemeMode();
+    const dark = mode === 'dark' || (mode === 'auto' && globalThis.matchMedia?.('(prefers-color-scheme: dark)')?.matches);
+    const bg = pal === 'cool-indigo'
+      ? (dark ? '#0f1629' : '#f8faff')
+      : (dark ? '#0e1a18' : '#fffdf7');
+    StatusBar.setBackgroundColor?.({ color: bg }).catch?.(() => {});
+    StatusBar.setStyle?.({ style: dark ? 'DARK' : 'LIGHT' }).catch?.(() => {});
+  } catch { /* ignore status bar error */ }
+}
+
+function initExportBridge() {
+  const { Filesystem, Share } = plugins();
+  if (!Filesystem || !Share) return;
+  globalThis.SPTNativeExport = async ({ filename, content }) => {
+    const safeName = String(filename || 'export.txt').replace(/[^a-zA-Z0-9._-]+/g, '_');
+    try {
+      await Filesystem.writeFile({
+        path: safeName,
+        data: String(content ?? ''),
+        directory: 'CACHE',
+        encoding: 'utf8',
+        recursive: true
+      });
+      const uriRes = await Filesystem.getUri({ path: safeName, directory: 'CACHE' });
+      await Share.share({
+        title: safeName,
+        url: uriRes.uri,
+        dialogTitle: 'ফাইল শেয়ার বা সংরক্ষণ করুন'
+      });
+      return { ok: true, filename: safeName };
+    } catch (err) {
+      if (String(err?.message || '').toLowerCase().includes('cancel')) {
+        return { ok: false, cancelled: true };
+      }
+      console.error('Native share/export failed', err);
+      return { ok: false, error: String(err?.message || err) };
+    }
+  };
+}
+
+function initPrintBridge() {
+  if (typeof globalThis.SPTAndroidBridge?.printPage === 'function') {
+    globalThis.print = () => {
+      try {
+        globalThis.SPTAndroidBridge.printPage(document.title || 'Student Progress');
+      } catch (err) {
+        console.warn('Native print failed', err);
+      }
+    };
+  }
+}
+
+function initGoogleAuthBridge() {
+  const { FirebaseAuthentication } = plugins();
+  if (!FirebaseAuthentication?.signInWithGoogle) return;
+  globalThis.SPTNativeGoogleAuth = async () => {
+    const result = await FirebaseAuthentication.signInWithGoogle();
+    return {
+      idToken: result?.credential?.idToken || '',
+      accessToken: result?.credential?.accessToken || '',
+      user: result?.user || null
+    };
+  };
+}
+
+function initBackButton() {
+  const { App } = plugins();
+  if (!App?.addListener) return;
+  let lastBackAt = 0;
+  App.addListener('backButton', ({ canGoBack }) => {
+    const openDialog = document.querySelector('dialog[open]');
+    if (openDialog) {
+      openDialog.close?.();
+      return;
+    }
+    const moreMenu = document.getElementById('headerMoreMenu');
+    if (moreMenu && !moreMenu.hidden) {
+      moreMenu.hidden = true;
+      return;
+    }
+    const portalBack = document.querySelector('.guardian-portal [data-back-children], .guardian-portal [data-back-hub]');
+    if (portalBack) {
+      portalBack.click();
+      return;
+    }
+    if (location.pathname.includes('/student-workspace-next/')) {
+      const backBtn = document.getElementById('back');
+      if (backBtn) { backBtn.click(); return; }
+      if (canGoBack) { history.back(); return; }
+      location.href = '../index.html';
+      return;
+    }
+    const batchBack = document.querySelector('[data-batch-action="back"]');
+    if (batchBack) {
+      batchBack.click();
+      return;
+    }
+    const mainEl = document.getElementById('appMain');
+    if (mainEl && !mainEl.classList.contains('view-dashboard')) {
+      const dashBtn = document.querySelector('[data-view="dashboard"]');
+      if (dashBtn) { dashBtn.click(); return; }
+    }
+    const now = Date.now();
+    if (now - lastBackAt < 1800) {
+      App.exitApp?.();
+    } else {
+      lastBackAt = now;
+      globalThis.SPTDashboard?.toast?.('অ্যাপ বন্ধ করতে আরেকবার ব্যাক চাপুন।');
+    }
+  });
+}
+
+if (typeof document !== 'undefined') {
+  const caps = getCapabilities();
+  if (caps.isNativeApp) {
+    document.documentElement.setAttribute('data-native-app', 'true');
+    syncStatusBar();
+    initExportBridge();
+    initPrintBridge();
+    initGoogleAuthBridge();
+    initBackButton();
+    globalThis.addEventListener('spt-theme-changed', syncStatusBar);
+    globalThis.Capacitor?.Plugins?.SplashScreen?.hide?.().catch?.(() => {});
+  }
+}
+

@@ -6,6 +6,8 @@
  *   - student-workspace-next/js/ui.js (Workspace header Offline HTML & Local Preview buttons)
  */
 
+import { saveExportFile } from './platform-adapter.js';
+
 const DASHBOARD_KEY = 'spt-dashboard-v5-data';
 const WORKSPACE_V1_PREFIX = 'scholastic-ledger.workspace.';
 const WORKSPACE_V2_PREFIX = 'scholastic-ledger.workspace-next.';
@@ -285,6 +287,92 @@ export function renderProgressHtml(snapshot, lang, noDataLabel) {
   }).join('')}</section>`;
 }
 
+export function computeGuardianScorecard(snapshot) {
+  const list = snapshot?.workspace?.checklist || [];
+  let bookDone = 0, bookTotal = 0, patDone = 0, patTotal = 0;
+  list.forEach(subject => {
+    (subject.topics || []).forEach(topic => {
+      const next = topicSummary(topic);
+      if (topic.track === 'pattern') { patDone += next.done; patTotal += next.total; }
+      else { bookDone += next.done; bookTotal += next.total; }
+    });
+  });
+  const allDone = bookDone + patDone;
+  const allTotal = bookTotal + patTotal;
+  const overallPct = allTotal ? Math.round((allDone / allTotal) * 100) : 0;
+  const bookPct = bookTotal ? Math.round((bookDone / bookTotal) * 100) : null;
+  const patternPct = patTotal ? Math.round((patDone / patTotal) * 100) : null;
+
+  const exams = snapshot?.workspace?.exams || [];
+  const examScores = exams.map(ex => {
+    const subs = ex.subjects || [];
+    const obt = subs.reduce((s, x) => s + (Number(x.obtained) || 0), 0);
+    const ful = subs.reduce((s, x) => s + (Number(x.full) || 0), 0);
+    return ful > 0 ? { title: ex.title || '', pct: Math.round((obt / ful) * 100) } : null;
+  }).filter(Boolean);
+  const examAvgPct = examScores.length
+    ? Math.round(examScores.reduce((sum, item) => sum + item.pct, 0) / examScores.length)
+    : null;
+  const alertCount = (snapshot?.updates || []).length;
+  return {
+    overallPct,
+    allDone,
+    allTotal,
+    bookPct,
+    bookDone,
+    bookTotal,
+    patternPct,
+    patDone,
+    patTotal,
+    examAvgPct,
+    examCount: examScores.length,
+    latestExamTitle: examScores[examScores.length - 1]?.title || '',
+    alertCount
+  };
+}
+
+export function renderScorecardHtml(snapshot, lang = 'bn') {
+  const en = lang === 'en';
+  const sc = computeGuardianScorecard(snapshot);
+  const splitValue = sc.bookTotal || sc.patTotal
+    ? `${sc.bookPct ?? 0}% / ${sc.patternPct ?? 0}%`
+    : '—';
+  const splitDetail = sc.bookTotal || sc.patTotal
+    ? `${en ? 'Book' : 'বই'} ${sc.bookDone}/${sc.bookTotal} · ${en ? 'Pattern' : 'ধরন'} ${sc.patDone}/${sc.patTotal}`
+    : (en ? 'No topics yet' : 'টপিক যোগ হয়নি');
+  return `<section class="guardian-scorecard" aria-label="${en ? 'Summary scorecard' : 'সারসংক্ষেপ স্কোরকার্ড'}">
+    <article class="guardian-scorecard-item"><small>${en ? 'Overall progress' : 'সামগ্রিক অগ্রগতি'}</small><strong>${sc.overallPct}%</strong><span>${sc.allDone}/${sc.allTotal} ${en ? 'steps' : 'ধাপ'}</span></article>
+    <article class="guardian-scorecard-item"><small>${en ? 'Book vs Pattern' : 'বই বনাম প্যাটার্ন'}</small><strong>${splitValue}</strong><span>${guardianSafe(splitDetail)}</span></article>
+    <article class="guardian-scorecard-item"><small>${en ? 'Exam average' : 'গড় পরীক্ষা'}</small><strong>${sc.examAvgPct !== null ? `${sc.examAvgPct}%` : '—'}</strong><span>${sc.examCount ? `${sc.examCount} ${en ? 'exams' : 'টি পরীক্ষা'}` : (en ? 'No exams yet' : 'পরীক্ষা নেই')}</span></article>
+    <article class="guardian-scorecard-item"><small>${en ? 'Alerts' : 'সতর্কবার্তা'}</small><strong>${sc.alertCount}</strong><span>${sc.alertCount ? (en ? 'Attention needed' : 'নজর দেওয়া প্রয়োজন') : (en ? 'All clear' : 'সব স্বাভাবিক')}</span></article>
+  </section>`;
+}
+
+export function parseOfflineGuardianHtml(htmlText) {
+  if (typeof htmlText !== 'string' || !htmlText.trim()) return null;
+  let jsonText = '';
+  if (typeof DOMParser !== 'undefined') {
+    try {
+      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      jsonText = doc.getElementById('spt-snapshot-json')?.textContent || '';
+    } catch { /* fallback below */ }
+  }
+  if (!jsonText) {
+    const tagMatch = htmlText.match(/<script[^>]*id=["']spt-snapshot-json["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (tagMatch) jsonText = tagMatch[1];
+  }
+  if (!jsonText) {
+    const legacyMatch = htmlText.match(/const\s+SNAP\s*=\s*(\{[\s\S]*?\});\s*\r?\n\s*let\s+lang\s*=/);
+    if (legacyMatch) jsonText = legacyMatch[1];
+  }
+  if (!jsonText) return null;
+  try {
+    const parsed = JSON.parse(jsonText.replace(/<\\\/script/gi, '</script'));
+    if (parsed && typeof parsed === 'object' && parsed.student && parsed.workspace) return parsed;
+  } catch { /* ignore invalid snapshot JSON */ }
+  return null;
+}
+
 export function renderExamsHtml(snapshot, lang, noDataLabel) {
   const exams = snapshot.workspace?.exams || [];
   if (!exams.length) return `<p class="guardian-empty">${guardianSafe(noDataLabel)}</p>`;
@@ -293,7 +381,7 @@ export function renderExamsHtml(snapshot, lang, noDataLabel) {
     const obtained = subs.reduce((s, x) => s + (Number(x.obtained) || 0), 0);
     const full = subs.reduce((s, x) => s + (Number(x.full) || 0), 0);
     const pct = full ? Math.round((obtained / full) * 100) : 0;
-    const toneColor = pct >= 80 ? '#328b5a' : pct >= 60 ? '#0f5b5a' : pct >= 40 ? '#d59a28' : '#c94a43';
+    const toneColor = pct >= 80 ? 'var(--leaf, #328b5a)' : pct >= 60 ? 'var(--teal, #0f5b5a)' : pct >= 40 ? 'var(--amber, #d59a28)' : 'var(--red, #c94a43)';
     const verdict = examBandLabel(pct, subs.length > 0 && full > 0, lang);
     const scope = (exam.scopeNodes || []).length
       ? `<div class="guardian-exam-scope"><strong>${lang === 'en' ? 'Syllabus covered:' : 'পরীক্ষার সিলেবাস:'}</strong><div>${exam.scopeNodes.map(sn => `<span>${sn.track === 'pattern' ? '🎯' : '📖'} ${guardianSafe(displayBuiltIn(sn.subjectName, lang))}: ${guardianSafe(sn.title)}</span>`).join('')}</div></div>`
@@ -301,7 +389,7 @@ export function renderExamsHtml(snapshot, lang, noDataLabel) {
     const bars = subs.length
       ? `<div class="guardian-exam-chart">${subs.map(s => {
           const sf = Number(s.full) || 0, so = Number(s.obtained) || 0, sp = sf ? Math.min(100, Math.round((so / sf) * 100)) : 0;
-          const sc = sp >= 80 ? '#328b5a' : sp >= 60 ? '#0f5b5a' : sp >= 40 ? '#d59a28' : '#c94a43';
+          const sc = sp >= 80 ? 'var(--leaf, #328b5a)' : sp >= 60 ? 'var(--teal, #0f5b5a)' : sp >= 40 ? 'var(--amber, #d59a28)' : 'var(--red, #c94a43)';
           return `<div class="guardian-exam-bar-row"><span>${guardianSafe(displayBuiltIn(s.name, lang))}</span><div><i style="width:${sp}%;background:${sc}"></i></div><b>${sf ? `${sp}%` : '—'}</b></div>`;
         }).join('')}</div>`
       : '';
@@ -350,36 +438,45 @@ export function renderWeeklyHtml(snapshot, monthId, weekKey, lang, weekWord, noD
 /**
  * Generates a complete self-contained offline read-only HTML file for parents (WhatsApp / LocalSend safe).
  */
-export function generateOfflineGuardianHtml(snapshot, initialLang = 'bn') {
+export function generateOfflineGuardianHtml(snapshot, initialLang = 'bn', palette = globalThis.SPTTheme?.getPalette?.() || 'warm-teal') {
   const safeData = JSON.stringify(snapshot).replace(/<\/script/gi, '<\\/script');
+  const resolvedPalette = palette === 'cool-indigo' ? 'cool-indigo' : 'warm-teal';
   const title = `${snapshot.student?.name || 'শিক্ষার্থী'} · অভিভাবক অগ্রগতি রিপোর্ট`;
   return `<!doctype html>
-<html lang="${initialLang === 'en' ? 'en' : 'bn'}">
+<html lang="${initialLang === 'en' ? 'en' : 'bn'}" data-palette="${guardianSafe(resolvedPalette)}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>${guardianSafe(title)}</title>
 <style>
-  :root{--bg:#f7f3ea;--card:#fff;--ink:#143836;--muted:#5b736f;--teal:#0f5b5a;--line:#dce6e1}
+  :root{--bg:#faf6ed;--card:#ffffff;--paper:#fffdf7;--ink:#123331;--muted:#5d6b68;--teal:#0f5b5a;--soft:#e6f3ef;--line:#e2dbd0}
+  :root[data-palette="cool-indigo"]{--bg:#f4f7fb;--card:#ffffff;--paper:#f8faff;--ink:#161e36;--muted:#5c6985;--teal:#3730a3;--soft:#eef2ff;--line:#dbe2ef}
   *{box-sizing:border-box} body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hind Siliguri",sans-serif;line-height:1.5}
-  .wrap{max-width:780px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 30px #00000014}
+  .wrap{max-width:800px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 30px #00000014}
   .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}
   .kicker{margin:0;color:var(--teal);font-size:12px;font-weight:700} h1{margin:2px 0;font-size:22px} .muted{color:var(--muted);font-size:13px;margin:0}
-  .ro{margin:12px 0;padding:8px 10px;border-left:4px solid var(--teal);background:#eef7f4;border-radius:8px;font-size:12.5px}
+  .ro{margin:12px 0;padding:8px 10px;border-left:4px solid var(--teal);background:var(--soft);border-radius:8px;font-size:12.5px}
+  .scorecard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+  @media(max-width:640px){.scorecard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .sc-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .sc-card small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+  .sc-card strong{display:block;margin-top:3px;font-size:19px;color:var(--teal)}
+  .sc-card span{display:block;font-size:11.5px;color:var(--muted)}
   .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
-  .tab{border:1px solid var(--line);background:#fff;color:var(--teal);border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
+  .tab{border:1px solid var(--line);background:var(--card);color:var(--teal);border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
   .tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
-  .box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fcfdfb}
+  .box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--paper)}
   .scroll{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
   th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} th{color:var(--teal)}
-  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#e6f2ef;color:var(--teal);margin:2px}
-  .bar{height:9px;background:#e6ece9;border-radius:999px;overflow:hidden;margin-top:4px} .bar i{display:block;height:100%;background:var(--teal)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--soft);color:var(--teal);margin:2px}
+  .bar{height:9px;background:#e6ece9;border-radius:999px;overflow:hidden;margin-top:5px} .bar i{display:block;height:100%;background:var(--teal)}
   .alert{border:1px solid #eab3ad;border-left:4px solid #bd3d3d;background:#fff5f4;border-radius:10px;padding:10px;margin:8px 0}
-  select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+  select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
 <main class="wrap" id="app"></main>
+<script type="application/json" id="spt-snapshot-json">${safeData}</script>
 <script>
 const SNAP = ${safeData};
 let lang = ${JSON.stringify(initialLang === 'en' ? 'en' : 'bn')};
@@ -393,11 +490,36 @@ const tCount = t => {
   const sub = (t.subtopics || []).reduce((a, c) => { const x = walk(c); return { done: a.done + x.done, total: a.total + x.total }; }, { done: 0, total: 0 });
   return { done: sub.done + (t.boxes || []).filter(b => b.done).length + (t.done ? 1 : 0), total: sub.total + (t.boxes || []).length + 1 };
 };
+function calcScorecard() {
+  let bD = 0, bT = 0, pD = 0, pT = 0;
+  (SNAP.workspace?.checklist || []).forEach(s => (s.topics || []).forEach(t => {
+    const c = tCount(t);
+    if (t.track === 'pattern') { pD += c.done; pT += c.total; } else { bD += c.done; bT += c.total; }
+  }));
+  const allD = bD + pD, allT = bT + pT;
+  const ov = allT ? Math.round((allD / allT) * 100) : 0;
+  const exScores = (SNAP.workspace?.exams || []).map(ex => {
+    const subs = ex.subjects || [];
+    const obt = subs.reduce((a, s) => a + (Number(s.obtained) || 0), 0);
+    const ful = subs.reduce((a, s) => a + (Number(s.full) || 0), 0);
+    return ful > 0 ? Math.round((obt / ful) * 100) : null;
+  }).filter(v => v !== null);
+  const exAvg = exScores.length ? Math.round(exScores.reduce((a, b) => a + b, 0) / exScores.length) : null;
+  return { ov, allD, allT, bD, bT, pD, pT, exAvg, exCount: exScores.length, alerts: (SNAP.updates || []).length };
+}
 function render() {
   const months = SNAP.workspace?.months || [];
   const month = months.find(m => m.id === monthId) || months[0];
   if (month && (!weekKey || !(month.weeks || []).includes(weekKey))) weekKey = month.weeks?.[month.weeks.length - 1] || '';
   const st = SNAP.student || {};
+  const sc = calcScorecard();
+  const splitStr = (sc.bT || sc.pT) ? (sc.bT ? Math.round((sc.bD / sc.bT) * 100) : 0) + '% / ' + (sc.pT ? Math.round((sc.pD / sc.pT) * 100) : 0) + '%' : '—';
+  const scorecardHtml = '<section class="scorecard">' +
+    '<div class="sc-card"><small>' + L('সামগ্রিক অগ্রগতি', 'Overall progress') + '</small><strong>' + sc.ov + '%</strong><span>' + sc.allD + '/' + sc.allT + ' ' + L('ধাপ', 'steps') + '</span></div>' +
+    '<div class="sc-card"><small>' + L('বই বনাম প্যাটার্ন', 'Book vs Pattern') + '</small><strong>' + splitStr + '</strong><span>' + L('বই ', 'Book ') + sc.bD + '/' + sc.bT + ' · ' + L('ধরন ', 'Pattern ') + sc.pD + '/' + sc.pT + '</span></div>' +
+    '<div class="sc-card"><small>' + L('গড় পরীক্ষা', 'Exam average') + '</small><strong>' + (sc.exAvg !== null ? sc.exAvg + '%' : '—') + '</strong><span>' + (sc.exCount ? sc.exCount + L(' টি পরীক্ষা', ' exams') : L('পরীক্ষা নেই', 'No exams')) + '</span></div>' +
+    '<div class="sc-card"><small>' + L('সতর্কবার্তা', 'Alerts') + '</small><strong>' + sc.alerts + '</strong><span>' + (sc.alerts ? L('নজর দেওয়া প্রয়োজন', 'Attention needed') : L('সব স্বাভাবিক', 'All clear')) + '</span></div>' +
+  '</section>';
   const alerts = (SNAP.updates || []).map(u => '<div class="alert"><strong>' + esc(u.day) + ' · ' + esc(u.subject) + '</strong><div>' + (u.tags || []).map(x => '<span class="pill">' + esc(x) + '</span>').join('') + '</div>' + (u.note ? '<p class="muted">' + esc(u.note) + '</p>' : '') + '</div>').join('');
   let body = '';
   if (tab === 'weekly') {
@@ -405,7 +527,7 @@ function render() {
     const dayBuckets = new Map(['শনিবার','রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার'].map(d => [d, []]));
     entries.forEach(e => { if (!dayBuckets.has(e.day || '')) dayBuckets.set(e.day || '', []); dayBuckets.get(e.day || '').push(e); });
     const rowsHtml = [...dayBuckets.values()].filter(g => g.length).map(group =>
-      group.map((e, idx) => '<tr>' + (idx === 0 ? '<td rowspan="' + group.length + '" style="vertical-align:middle;font-weight:700">' + esc(e.day) + '</td>' : '') + '<td>' + esc(e.subject) + '</td><td>' + esc(e.topic || '—') + (e.subtopics || []).map(s => ' <span class="pill">' + esc(s) + '</span>').join('') + '</td><td>' + [e.academic ?? '—', e.homework ?? '—', e.attention ?? '—'].join(' / ') + '</td></tr>').join('')
+      group.map((e, idx) => '<tr>' + (idx === 0 ? '<td rowspan="' + group.length + '" style="vertical-align:middle;font-weight:700">' + esc(e.day) + '</td>' : '') + '<td>' + esc(e.subject) + '</td><td>' + esc(e.topic || '—') + (e.subtopics || []).map(s => ' <span class="pill">' + esc(s) + '</span>').join('') + '</td><td>' + [esc(e.academic ?? '—'), esc(e.homework ?? '—'), esc(e.attention ?? '—')].join(' / ') + '</td></tr>').join('')
     ).join('');
     body = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
       '<select id="mSel">' + months.map(m => '<option value="' + esc(m.id) + '" ' + (m.id === month?.id ? 'selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select>' +
@@ -428,7 +550,7 @@ function render() {
       const obt = (ex.subjects || []).reduce((a, s) => a + (Number(s.obtained) || 0), 0);
       const ful = (ex.subjects || []).reduce((a, s) => a + (Number(s.full) || 0), 0);
       const pct = ful ? Math.round((obt / ful) * 100) : 0;
-      return '<div class="box"><strong>' + esc(ex.title) + ' (' + esc(ex.date || '') + ') — ' + obt + '/' + (ful || '—') + ' (' + pct + '%)</strong>' +
+      return '<div class="box"><strong>' + esc(ex.title) + ' (' + esc(ex.date || '') + ') — ' + obt + '/' + (ful || '—') + ' (' + pct + '%)</strong><div class="bar"><i style="width:' + pct + '%"></i></div>' +
         (ex.subjects || []).map(s => '<div style="margin-top:4px;font-size:13px">' + esc(s.name) + ': ' + esc(s.obtained || '—') + '/' + esc(s.full || '—') + '</div>').join('') + '</div>';
     }).join('') || '<p class="muted">' + L('কোনো পরীক্ষা নেই।', 'No exams yet.') + '</p>';
   }
@@ -436,6 +558,7 @@ function render() {
   appEl.innerHTML =
     '<header class="head"><div><p class="kicker">' + L('অফলাইন অভিভাবক রিপোর্ট (শুধু দেখার জন্য)', 'Offline Guardian Report (View Only)') + '</p><h1>' + esc(st.name || '—') + '</h1><p class="muted">' + esc([st.school, st.grade].filter(Boolean).join(' · ')) + '</p></div><div><button class="tab" id="langBtn">' + (lang === 'bn' ? 'EN' : 'বাংলা') + '</button></div></header>' +
     '<div class="ro">' + L('এই কপিতে কোনো শিক্ষক নোট বা সম্পাদনা নিয়ন্ত্রণ নেই।', 'Read-only snapshot with no teacher notes or edit controls.') + '</div>' +
+    scorecardHtml +
     (alerts ? '<h3>' + L('অভিভাবকের জন্য সতর্কতা', 'Guardian Alerts') + '</h3>' + alerts : '') +
     '<nav class="tabs">' + [['weekly', L('সাপ্তাহিক রিপোর্ট', 'Weekly')], ['routine', L('রুটিন', 'Routine')], ['checklist', L('চেকলিস্ট', 'Checklist')], ['progress', L('অগ্রগতি', 'Progress')], ['exams', L('পরীক্ষা', 'Exams')]].map(([id, lb]) => '<button class="tab ' + (tab === id ? 'active' : '') + '" data-tab="' + id + '">' + lb + '</button>').join('') + '</nav>' + body;
   appEl.querySelector('#langBtn').onclick = () => { lang = (lang === 'bn' ? 'en' : 'bn'); render(); };
@@ -453,14 +576,7 @@ export function downloadOfflineGuardianHtml(studentId, lang = 'bn') {
   const snap = buildGuardianSnapshot(studentId);
   if (!snap) return false;
   const html = generateOfflineGuardianHtml(snap, lang);
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `guardian-report-${studentId}-${new Date().toISOString().slice(0, 10)}.html`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  saveExportFile(`guardian-report-${studentId}-${new Date().toISOString().slice(0, 10)}.html`, html, 'text/html;charset=utf-8');
   return true;
 }
 

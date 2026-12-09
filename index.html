@@ -8,12 +8,11 @@
   <link rel="manifest" href="manifest.json?v=mobile-final-2">
   <link rel="icon" href="pwa-icon-192-v2.png" type="image/png">
   <link rel="apple-touch-icon" href="pwa-icon-192-v2.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <!-- CSS load order matters: several files below (batch-correction, guardian-donut-fix,
        mobile-header-correction) exist to override earlier files. Do not reorder these
        links without checking what each "correction" file is fixing. -->
+  <link rel="stylesheet" href="student-workspace-next/styles/tokens.css?v=stage2-3">
   <link rel="stylesheet" href="styles/approved.css">
   <link rel="stylesheet" href="styles/batch-workspace.css?v=batch-production-16">
   <link rel="stylesheet" href="styles/batch-correction.css?v=8">
@@ -27,6 +26,9 @@
   <link rel="stylesheet" href="styles/mobile-header-correction.css?v=cloud-status-icon-2">
   <link rel="stylesheet" href="student-workspace-next/styles/curriculum-picker.css?v=stage2-2">
   <link rel="stylesheet" href="styles/phone-fixes.css?v=v34-3">
+  <link rel="stylesheet" href="styles/app-modern.css?v=1">
+  <script type="module" src="js/theme-controller.js"></script>
+  <script type="module" src="js/native-bridge.js"></script>
   <title>শিক্ষার্থীর অগ্রগতি</title>
 </head>
 <body>
@@ -41,12 +43,12 @@
     <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
   </div>
   <script src="assets/avatars/catalog.js?v=avatar-catalog-3"></script>
-  <script src="scripts/entry-pwa.js?v=guardian-invite-fix-1"></script>
-  <script type="module" src="scripts/dashboard-v5.js?v=v34-3"></script>
+  <script src="scripts/entry-pwa.js?v=guardian-entry-v2"></script>
+  <script type="module" src="scripts/dashboard-v5.js?v=v35-modern"></script>
   <script src="scripts/backup-wire.js?v=5.1.0"></script>
   <script src="scripts/modal-close-fix.js?v=1"></script>
-  <script src="scripts/batch-workspace.js?v=v34-4"></script>
-  <script src="scripts/locale.js?v=v34-4"></script>
-  <script type="module" src="scripts/online-firebase.js?v=cloud-sync-fix-3"></script>
+  <script src="scripts/batch-workspace.js?v=v35-modern"></script>
+  <script src="scripts/locale.js?v=v35-modern"></script>
+  <script type="module" src="scripts/online-firebase.js?v=guardian-entry-v2"></script>
 </body>
 </html>
