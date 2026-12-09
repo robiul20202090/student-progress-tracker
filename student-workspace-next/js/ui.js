@@ -7,6 +7,7 @@ import { createWeeklyReport } from './weekly-report.js?v=stage2-3';
 import { createChecklistPanel } from './checklist-panel.js?v=stage2-3';
 import { createProgressPanel } from './progress-panel.js?v=stage2-3';
 import { createExamPanel } from './exam-panel.js?v=stage2-3';
+import { downloadOfflineGuardianHtml } from '../../js/guardian-report-html.js';
 
 export const VIEWS = ['weekly', 'checklist', 'progress', 'exams'];
 
@@ -141,7 +142,52 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
     h('div', { class: 'identity' },
       identity.avatar ? h('img', { class: 'avatar', src: identity.avatar, alt: '' }) : h('div', { class: 'avatar initial', 'aria-hidden': 'true', text: initial }),
       h('div', {}, h('p', { class: 'kicker', text: t('app.kicker') }), h('h1', { id: 'student-name', text: identity.name }),
-        h('p', { class: 'sub', text: `${identity.grade} · ${identity.school}` }), h('p', { class: 'sub', text: t('teacher.line', { name: identity.teacher }) }))));
+        h('p', { class: 'sub', text: `${identity.grade} · ${identity.school}` }), h('p', { class: 'sub', text: t('teacher.line', { name: identity.teacher }) }))),
+    h('div', { class: 'ws-guardian-bar no-print' },
+      h('button', {
+        type: 'button',
+        class: 'chk-mini-btn',
+        onclick: () => {
+          store.flush();
+          const target = new URL('../', location.href);
+          target.searchParams.set('previewGuardian', identity.id);
+          target.searchParams.set('from', location.href);
+          location.href = target.href;
+        },
+        text: getLang() === 'en' ? '👁️ Guardian Preview' : '👁️ অভিভাবক প্রিভিউ'
+      }),
+      h('button', {
+        type: 'button',
+        class: 'chk-mini-btn',
+        onclick: () => {
+          store.flush();
+          const ok = downloadOfflineGuardianHtml(identity.id, getLang());
+          if (!ok) alert(getLang() === 'en' ? 'Add a topic or record first.' : 'অভিভাবক রিপোর্ট তৈরির আগে একটি পাঠ বা তথ্য যোগ করুন।');
+        },
+        text: getLang() === 'en' ? '📄 Offline Guardian HTML' : '📄 অফলাইন অভিভাবক HTML'
+      }),
+      h('button', {
+        type: 'button',
+        class: 'chk-mini-btn',
+        onclick: async () => {
+          store.flush();
+          let dash = {};
+          try { dash = JSON.parse(localStorage.getItem(KEYS.dashboard) || '{}'); } catch { /* ignore */ }
+          const st = (dash.students || []).find(s => s.id === identity.id);
+          if (st?.room?.inviteId) {
+            const roomHref = `${new URL('../', location.href).href}?guardianInvite=${encodeURIComponent(st.room.inviteId)}`;
+            try {
+              await navigator.clipboard?.writeText(roomHref);
+              alert((getLang() === 'en' ? 'Copied Guardian Room link:\n' : 'অভিভাবক রুম লিংক কপি হয়েছে:\n') + roomHref);
+            } catch {
+              prompt(getLang() === 'en' ? 'Guardian Room Link:' : 'অভিভাবক রুম লিংক:', roomHref);
+            }
+          } else if (confirm(getLang() === 'en' ? 'Online rooms require Google cloud sync on the Dashboard Guardians tab. Open Dashboard now?' : 'অনলাইন অভিভাবক রুম ড্যাশবোর্ডের "অভিভাবক" ট্যাব (ক্লাউড সিঙ্ক) থেকে তৈরি হয়। ড্যাশবোর্ডে যাবেন?')) {
+            location.href = '../';
+          }
+        },
+        text: getLang() === 'en' ? '🌐 Online Guardian Room' : '🌐 অনলাইন অভিভাবক রুম'
+      })));
 
   const banners = h('div', { id: 'banners' });
   const test = h('div', { class: 'test-banner', id: 'test-banner' }, h('b', { text: t('test.badge') }), h('span', { text: ' ' + t('test.banner') }));

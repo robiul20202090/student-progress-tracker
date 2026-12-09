@@ -752,6 +752,13 @@
   .spt-routine-add { grid-template-columns: 1fr; }
 }
 
+.ws-guardian-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
 @media print {
   .no-print, .ws-header .controls, .test-banner, .tabs, .diag { display: none !important; }
   .exam-layout { grid-template-columns: 1fr !important; }
