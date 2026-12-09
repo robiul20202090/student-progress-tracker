@@ -861,13 +861,32 @@ async function syncOnLogin() {
 
 async function signIn() {
   const isNative = Boolean(globalThis.Capacitor?.isNativePlatform?.() || globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__);
-  if (isNative) {
-    toast(teacherLocale() === 'en' ? 'Packaged app uses local offline storage first; native OAuth bridge is configured at build time.' : 'প্যাকেজড অ্যাপে স্থানীয় স্টোরেজ সক্রিয় আছে; নেটিভ Google সাইন-ইন আলাদা বিল্ড অ্যাডাপ্টারে যুক্ত হবে।', 'error');
-    return;
-  }
   if (!navigator.onLine) {
     setStatus('err', t(teacherLocale(), 'failed'), 'unavailable');
     toast(teacherLocale() === 'en' ? 'No internet connection. Connect to sign in with Google.' : 'ইন্টারনেট সংযোগ নেই। Google সাইন-ইন করতে ইন্টারনেট চালু করুন।', 'error');
+    return;
+  }
+  if (isNative) {
+    if (typeof globalThis.SPTNativeGoogleAuth !== 'function') {
+      toast(teacherLocale() === 'en' ? 'Offline local mode is active. Native Google Sign-In requires google-services.json setup.' : 'অফলাইন স্থানীয় মোড চালু আছে; নেটিভ Google সাইন-ইনের জন্য Firebase SHA-1 সেটআপ প্রয়োজন।', 'error');
+      return;
+    }
+    try {
+      setStatus('wait', t(teacherLocale(), 'saving'));
+      const sdk = await ensureFirebase();
+      const res = await globalThis.SPTNativeGoogleAuth();
+      if (!res?.idToken) throw new Error('missing-id-token');
+      const cred = sdk.fbAuth.GoogleAuthProvider.credential(res.idToken);
+      await sdk.fbAuth.signInWithCredential(sdk.auth, cred);
+    } catch (error) {
+      console.error('Native Google sign-in failed', error);
+      setStatus(user ? cloudState.kind : 'offline');
+      const msg = String(error?.message || error || '');
+      const needsConfig = /DEVELOPER_ERROR|10|no\s+google|missing/i.test(msg);
+      toast(needsConfig
+        ? (teacherLocale() === 'en' ? 'Add this APK SHA-1 & google-services.json in Firebase Console to enable Google Sign-In. Local mode & Guardian rooms remain active.' : 'অ্যাপে Google সাইন-ইন চালু করতে Firebase Console-এ APK-এর SHA-1 ও google-services.json যুক্ত করুন। স্থানীয় মোড ও অভিভাবক রুম চালু আছে।')
+        : (teacherLocale() === 'en' ? 'Google Sign-In cancelled or failed. Local data is safe.' : 'Google সাইন-ইন সম্পন্ন হয়নি। স্থানীয় তথ্য নিরাপদে আছে।'), 'error');
+    }
     return;
   }
   try {

@@ -1,3 +1,13 @@
 .DS_Store
 Thumbs.db
 *.zip
+*.jks
+*.keystore
+*.p12
+android-app/node_modules/
+android-app/www/
+android-app/android/.gradle/
+android-app/android/build/
+android-app/android/app/build/
+android-app/android/local.properties
+android-app/android/app/release/

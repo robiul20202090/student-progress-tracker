@@ -93,7 +93,10 @@
     ['আজ কোনো রুটিন ক্লাস নেই · শিক্ষার্থী বা ব্যাচ খুলে সাপ্তাহিক রুটিন যোগ করলে এখানে স্বয়ংক্রিয়ভাবে দেখাবে।','No scheduled classes today · add a weekly routine inside any student or batch to see it here automatically.'],
     ['শিক্ষক নিজের ডিভাইসে বা ক্লাউডে কাজ করতে পারেন, অথবা অভিভাবক ও শিক্ষার্থী সরাসরি পড়ার মোডে প্রবেশ করতে পারবেন।','Teachers can work offline or with cloud sync, or guardians and students can enter read-only report mode.'],
     ['অভিভাবক / শিক্ষার্থী মোড · পরিবর্তন করুন','Guardian / Student mode · Change'],['🌙 ডার্ক · বদলান','🌙 Dark · Switch'],['☀️ লাইট · বদলান','☀️ Light · Switch'],['◐ অটো · বদলান','◐ Auto · Switch'],
-    ['পরিশোধিত / আংশিক','Paid / Partial'],['বাকি / অলিখিত','Due / Unrecorded'],['✓ সবাই উপস্থিত','✓ All Present']
+    ['পরিশোধিত / আংশিক','Paid / Partial'],['বাকি / অলিখিত','Due / Unrecorded'],['✓ সবাই উপস্থিত','✓ All Present'],
+    ['অফলাইন · ডিভাইস','Offline · Device'],['ক্লাউড সিঙ্ক · Google','Cloud Sync · Google'],['শুধু দেখার জন্য','Read-Only'],['অভিভাবক / শিক্ষার্থী','Guardian / Student'],
+    ['অ্যাপ ইনস্টল (Android APK)','Install App (Android APK)'],['সরাসরি .apk ডাউনলোড ও ইনস্টল','Direct .apk download & install'],
+    ['📱 সরাসরি Android অ্যাপ (.apk) ডাউনলোড করুন','📱 Download Android App (.apk) directly'],['📱 Android APK ডাউনলোড','📱 Download Android APK']
   ]);
 
   const dataLabels = new Map([

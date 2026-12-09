@@ -6,6 +6,8 @@
  *   - student-workspace-next/js/ui.js (Workspace header Offline HTML & Local Preview buttons)
  */
 
+import { saveExportFile } from './platform-adapter.js';
+
 const DASHBOARD_KEY = 'spt-dashboard-v5-data';
 const WORKSPACE_V1_PREFIX = 'scholastic-ledger.workspace.';
 const WORKSPACE_V2_PREFIX = 'scholastic-ledger.workspace-next.';
@@ -574,14 +576,7 @@ export function downloadOfflineGuardianHtml(studentId, lang = 'bn') {
   const snap = buildGuardianSnapshot(studentId);
   if (!snap) return false;
   const html = generateOfflineGuardianHtml(snap, lang);
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `guardian-report-${studentId}-${new Date().toISOString().slice(0, 10)}.html`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  saveExportFile(`guardian-report-${studentId}-${new Date().toISOString().slice(0, 10)}.html`, html, 'text/html;charset=utf-8');
   return true;
 }
 

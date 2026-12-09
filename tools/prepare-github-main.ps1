@@ -55,6 +55,7 @@ try {
     'assets',
     'data',
     'docs',
+    'downloads',
     'js',
     'scripts',
     'styles',

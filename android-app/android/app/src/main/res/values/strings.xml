@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">শিক্ষার্থীর অগ্রগতি</string>
+    <string name="title_activity_main">শিক্ষার্থীর অগ্রগতি</string>
+    <string name="package_name">com.scholasticledger.spt</string>
+    <string name="custom_url_scheme">com.scholasticledger.spt</string>
+</resources>
