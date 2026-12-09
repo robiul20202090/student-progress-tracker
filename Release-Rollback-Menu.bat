@@ -35,7 +35,9 @@ if "%choice%"=="3" (
   goto menu
 )
 if "%choice%"=="4" (
-  set /p note=Enter short checkpoint name (e.g. before-exam-edit): 
+  set "note="
+  set /p note=Enter short checkpoint name ^(or press Enter for auto-name^): 
+  if "%note%"=="" set "note=quick-save"
   powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\release-manager.ps1" -Action checkpoint -Message "%note%"
   pause
   goto menu
@@ -71,3 +73,4 @@ if "%choice%"=="8" (
 )
 if "%choice%"=="0" exit /b 0
 goto menu
+
