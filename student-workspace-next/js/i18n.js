@@ -1,5 +1,5 @@
-// Key-based translations. Unlike the old workspace (30 text swaps), every visible string goes through t().
-// Language preference is shared with the old workspace: localStorage 'spt-workspace-language-v1' = 'en' | (anything else = Bengali).
+// Key-based & helper translations.
+// Language preference is shared across Dashboard & Workspace: 'en' | (anything else = Bengali).
 import { KEYS } from './constants.js?v=stage1-1';
 
 const D = {
@@ -72,8 +72,54 @@ const D = {
   'picker.home': ['ড্যাশবোর্ড', 'Dashboard']
 };
 
-export const getLang = () => { try { return localStorage.getItem(KEYS.language) === 'en' ? 'en' : 'bn'; } catch { return 'bn'; } };
-export const setLang = l => { try { localStorage.setItem(KEYS.language, l); } catch { /* private mode */ } document.documentElement.lang = l; };
+const BUILTIN_EN = {
+  'বাংলা': 'Bangla', 'বাংলা ১ম পত্র': 'Bangla 1st Paper', 'বাংলা ২য় পত্র': 'Bangla 2nd Paper', 'বাংলা ২য় পত্র': 'Bangla 2nd Paper',
+  'ইংরেজি': 'English', 'ইংরেজি ১ম পত্র': 'English 1st Paper', 'ইংরেজি ২য় পত্র': 'English 2nd Paper', 'ইংরেজি ২য় পত্র': 'English 2nd Paper',
+  'গণিত': 'Mathematics', 'উচ্চতর গণিত': 'Higher Mathematics', 'বিজ্ঞান': 'Science',
+  'পদার্থবিজ্ঞান': 'Physics', 'রসায়ন': 'Chemistry', 'রসায়ন': 'Chemistry', 'জীববিজ্ঞান': 'Biology',
+  'তথ্য ও যোগাযোগ প্রযুক্তি': 'ICT', 'কম্পিউটার': 'Computer',
+  'বাংলাদেশ ও বিশ্বপরিচয়': 'Bangladesh & Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়': 'Bangladesh & Global Studies',
+  'ইতিহাস': 'History', 'ভূগোল': 'Geography', 'অর্থনীতি': 'Economics', 'হিসাববিজ্ঞান': 'Accounting',
+  'ব্যবসায় উদ্যোগ': 'Business Entrepreneurship', 'কৃষিশিক্ষা': 'Agricultural Studies', 'গার্হস্থ্য বিজ্ঞান': 'Home Science',
+  'চারু ও কারুকলা': 'Arts & Crafts', 'শারীরিক শিক্ষা': 'Physical Education',
+  'আরবি': 'Arabic', 'আরবি ১ম পত্র': 'Arabic 1st Paper', 'আরবি ২য় পত্র': 'Arabic 2nd Paper', 'আরবি ২য় পত্র': 'Arabic 2nd Paper',
+  'কুরআন মাজীদ': 'Quran Majid', 'কুরআন মাজীদ ও তাজভীদ': 'Quran Majid & Tajweed',
+  'ইসলাম ও নৈতিক শিক্ষা': 'Islam & Moral Education', 'হিন্দুধর্ম ও নৈতিক শিক্ষা': 'Hindu Religion & Moral Education',
+  'বৌদ্ধধর্ম ও নৈতিক শিক্ষা': 'Buddhist Religion & Moral Education', 'খ্রিস্টধর্ম ও নৈতিক শিক্ষা': 'Christian Religion & Moral Education',
+  'আকায়েদ ও ফিকহ': 'Aqaid & Fiqh', 'পুনরালোচনা': 'Revision', 'নিয়মিত রুটিন': 'Regular Routine',
+  'শনিবার': 'Saturday', 'রবিবার': 'Sunday', 'সোমবার': 'Monday', 'মঙ্গলবার': 'Tuesday', 'বুধবার': 'Wednesday', 'বৃহস্পতিবার': 'Thursday', 'শুক্রবার': 'Friday',
+  'জানুয়ারি': 'January', 'ফেব্রুয়ারি': 'February', 'মার্চ': 'March', 'এপ্রিল': 'April', 'মে': 'May', 'জুন': 'June',
+  'জুলাই': 'July', 'আগস্ট': 'August', 'সেপ্টেম্বর': 'September', 'অক্টোবর': 'October', 'নভেম্বর': 'November', 'ডিসেম্বর': 'December',
+  'হোমওয়ার্ক হয়নি': 'Homework not done', 'হোমওয়ার্ক আংশিক': 'Homework partial', 'হোমওয়ার্ক দেওয়া হয়নি': 'No homework assigned',
+  'মনোযোগ নেই': 'No attention', 'আংশিক মনোযোগ': 'Partial attention',
+  'অগ্রগতি হয়নি': 'No progress', 'আংশিক অগ্রগতি': 'Partial progress'
+};
+
+export const getLang = () => {
+  try {
+    const ws = localStorage.getItem(KEYS.language);
+    if (ws === 'en' || ws === 'bn') return ws;
+    return localStorage.getItem('spt-language-v1') === 'en' ? 'en' : 'bn';
+  } catch {
+    return 'bn';
+  }
+};
+export const setLang = l => {
+  const clean = l === 'en' ? 'en' : 'bn';
+  try {
+    localStorage.setItem(KEYS.language, clean);
+    localStorage.setItem('spt-language-v1', clean);
+  } catch { /* private mode */ }
+  document.documentElement.lang = clean;
+};
+export const isEn = () => getLang() === 'en';
+export const bi = (bn, en) => (getLang() === 'en' ? en : bn);
+export const labelBuiltIn = val => {
+  const raw = String(val ?? '');
+  if (!isEn()) return raw;
+  return BUILTIN_EN[raw] || raw.replace(/^(জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)/, m => BUILTIN_EN[m] || m);
+};
+
 export function t(key, vars = {}) {
   const pair = D[key];
   const s = pair ? pair[getLang() === 'en' ? 1 : 0] : key;

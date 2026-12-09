@@ -235,6 +235,29 @@
   cursor: pointer;
 }
 
+.spt-picker-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.spt-picker-tab {
+  border: 1px solid var(--line, #dce6e1);
+  background: var(--paper, #f7f3ea);
+  color: var(--muted, #5b736f);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.spt-picker-tab.active {
+  background: var(--teal, #0f5b5a);
+  color: var(--on-teal, #fff);
+  border-color: var(--teal, #0f5b5a);
+}
+
 @media (max-width: 600px) {
   .spt-curriculum-modal {
     padding: 12px;

@@ -636,6 +636,28 @@
   font-size: 12.5px;
   vertical-align: middle;
 }
+.classic-table td.classic-day-cell {
+  background: var(--paper);
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--teal);
+  white-space: nowrap;
+  vertical-align: middle;
+  text-align: center;
+}
+.classic-table td.classic-time-cell {
+  background: var(--paper);
+  color: var(--muted);
+  white-space: nowrap;
+  text-align: center;
+  vertical-align: middle;
+}
+.classic-table tr.day-group-start td {
+  border-top: 2px solid var(--line);
+}
+.classic-table tbody tr.day-group-start:first-child td {
+  border-top: 1px solid var(--line);
+}
 .classic-input {
   width: 100%;
   min-width: 58px;

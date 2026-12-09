@@ -4,14 +4,14 @@
  * + Book-First Upgrades: auto-suggests subjects from CurriculumDB, common time quick-apply, and delete guard.
  */
 import { DAYS } from './constants.js?v=stage1-1';
-import { getLang } from './i18n.js?v=stage2-3';
+import { bi, getLang, labelBuiltIn } from './i18n.js?v=stage2-3';
 import { makeId } from './model.js?v=stage2-3';
 import { suggestStudentSubjects } from './checklist-sync.js?v=stage2-3';
 
 function formatTimePeriod(timeStr) {
   const s = String(timeStr || '').trim().toUpperCase();
   const m = s.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/);
-  if (!m) return s || 'সময় নির্বাচন করুন';
+  if (!m) return s || bi('সময় নির্বাচন করুন', 'Pick a time');
   let h24 = Number(m[1]);
   if (m[3]) h24 = (h24 % 12) + (m[3] === 'PM' ? 12 : 0);
   const min = m[2];
@@ -31,7 +31,7 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
   if (!draftRoutines.length) {
     draftRoutines.push({
       id: makeId('routine'),
-      name: 'রুটিন ১',
+      name: bi('রুটিন ১', 'Routine 1'),
       times: Object.fromEntries(DAYS.map(d => [d, ''])),
       days: Object.fromEntries(DAYS.map(d => [d, []]))
     });
@@ -55,7 +55,7 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
   dialog.className = 'spt-modal-card spt-routine-dialog';
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
-  dialog.setAttribute('aria-label', 'সাপ্তাহিক রুটিন সম্পাদনা');
+  dialog.setAttribute('aria-label', bi('সাপ্তাহিক রুটিন সম্পাদনা', 'Edit Weekly Routine'));
 
   let escHandler = null;
   const close = () => {
@@ -80,16 +80,16 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
     const hBox = document.createElement('div');
     const kicker = document.createElement('p');
     kicker.className = 'kicker';
-    kicker.textContent = 'সাপ্তাহিক রুটিন ব্যবস্থাপনা';
+    kicker.textContent = bi('সাপ্তাহিক রুটিন ব্যবস্থাপনা', 'Weekly Routine Manager');
     const title = document.createElement('h2');
-    title.textContent = r.name || 'সাপ্তাহিক রুটিন';
+    title.textContent = labelBuiltIn(r.name) || bi('সাপ্তাহিক রুটিন', 'Weekly Routine');
     hBox.append(kicker, title);
 
     const xBtn = document.createElement('button');
     xBtn.type = 'button';
     xBtn.className = 'spt-close-btn';
     xBtn.textContent = '×';
-    xBtn.setAttribute('aria-label', 'বন্ধ করুন');
+    xBtn.setAttribute('aria-label', bi('বন্ধ করুন', 'Close'));
     xBtn.onclick = close;
     header.append(hBox, xBtn);
 
@@ -98,13 +98,13 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
 
     const selWrap = document.createElement('label');
     selWrap.className = 'spt-field-lbl';
-    selWrap.textContent = 'সংরক্ষিত রুটিন';
+    selWrap.textContent = bi('সংরক্ষিত রুটিন', 'Saved routines');
     const sel = document.createElement('select');
     sel.className = 'spt-input';
     draftRoutines.forEach(item => {
       const opt = document.createElement('option');
       opt.value = item.id;
-      opt.textContent = item.name;
+      opt.textContent = labelBuiltIn(item.name);
       opt.selected = item.id === r.id;
       sel.appendChild(opt);
     });
@@ -114,11 +114,11 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
     const newBtn = document.createElement('button');
     newBtn.type = 'button';
     newBtn.className = 'btn';
-    newBtn.textContent = '＋ নতুন রুটিন';
+    newBtn.textContent = bi('＋ নতুন রুটিন', '＋ New routine');
     newBtn.onclick = () => {
       const fresh = {
         id: makeId('routine'),
-        name: `রুটিন ${draftRoutines.length + 1}`,
+        name: bi(`রুটিন ${draftRoutines.length + 1}`, `Routine ${draftRoutines.length + 1}`),
         times: Object.fromEntries(DAYS.map(d => [d, ''])),
         days: Object.fromEntries(DAYS.map(d => [d, []]))
       };
@@ -130,11 +130,11 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'btn warn';
-    delBtn.textContent = '🗑️ রুটিন মুছুন';
+    delBtn.textContent = bi('🗑️ রুটিন মুছুন', '🗑️ Delete routine');
     delBtn.disabled = draftRoutines.length <= 1;
     delBtn.onclick = () => {
       if (draftRoutines.length <= 1) return;
-      if (!confirm(`"${r.name}" রুটিনটি মুছে ফেলবেন?`)) return;
+      if (!confirm(bi(`"${r.name}" রুটিনটি মুছে ফেলবেন?`, `Delete routine "${r.name}"?`))) return;
       const idx = draftRoutines.findIndex(x => x.id === r.id);
       if (idx >= 0) draftRoutines.splice(idx, 1);
       selectedId = draftRoutines[0].id;
@@ -148,15 +148,15 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
 
     const nameLbl = document.createElement('label');
     nameLbl.className = 'spt-field-lbl';
-    nameLbl.textContent = 'রুটিনের নাম';
+    nameLbl.textContent = bi('রুটিনের নাম', 'Routine name');
     const nameInput = document.createElement('input');
     nameInput.className = 'spt-input';
     nameInput.value = r.name || '';
     nameInput.oninput = e => {
       r.name = e.target.value;
-      title.textContent = r.name || 'সাপ্তাহিক রুটিন';
+      title.textContent = r.name || bi('সাপ্তাহিক রুটিন', 'Weekly Routine');
       const opt = [...sel.options].find(o => o.value === r.id);
-      if (opt) opt.textContent = r.name || 'নামহীন রুটিন';
+      if (opt) opt.textContent = r.name || bi('নামহীন রুটিন', 'Untitled Routine');
     };
     nameLbl.appendChild(nameInput);
 
@@ -164,7 +164,7 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
     commonWrap.className = 'spt-common-time-box';
     const commonLbl = document.createElement('span');
     commonLbl.className = 'spt-field-lbl';
-    commonLbl.textContent = 'সব দিন একসাথে সময় দিন (ঐচ্ছিক)';
+    commonLbl.textContent = bi('সব দিন একসাথে সময় দিন (ঐচ্ছিক)', 'Apply one time across all class days (optional)');
     const commonRow = document.createElement('div');
     commonRow.className = 'spt-inline-row';
     const commonTime = document.createElement('input');
@@ -173,7 +173,7 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
     const applyTimeBtn = document.createElement('button');
     applyTimeBtn.type = 'button';
     applyTimeBtn.className = 'btn';
-    applyTimeBtn.textContent = 'সব দিনে দিন';
+    applyTimeBtn.textContent = bi('সব দিনে দিন', 'Apply to all');
     applyTimeBtn.onclick = () => {
       if (!commonTime.value) return;
       DAYS.forEach(d => {
@@ -195,7 +195,7 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
       const head = document.createElement('div');
       head.className = 'spt-routine-day-head';
       const strong = document.createElement('strong');
-      strong.textContent = day;
+      strong.textContent = labelBuiltIn(day);
 
       const timeBox = document.createElement('div');
       timeBox.className = 'spt-routine-time';
@@ -219,17 +219,17 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
       if (!daySubjects.length) {
         const off = document.createElement('small');
         off.className = 'muted';
-        off.textContent = 'ছুটির দিন / কোনো বিষয় নেই';
+        off.textContent = bi('ছুটির দিন / কোনো বিষয় নেই', 'Day off / no subjects');
         chips.appendChild(off);
       } else {
         daySubjects.forEach((subj, idx) => {
           const chip = document.createElement('span');
           chip.className = 'spt-routine-chip';
-          chip.textContent = subj + ' ';
+          chip.textContent = labelBuiltIn(subj) + ' ';
           const rm = document.createElement('button');
           rm.type = 'button';
           rm.textContent = '×';
-          rm.setAttribute('aria-label', `${subj} সরান`);
+          rm.setAttribute('aria-label', `${labelBuiltIn(subj)} ${bi('সরান', 'Remove')}`);
           rm.onclick = () => {
             r.days[day].splice(idx, 1);
             renderBody();
@@ -245,12 +245,13 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
       pick.className = 'spt-input';
       const ph = document.createElement('option');
       ph.value = '';
-      ph.textContent = 'বই / বিষয় বেছে নিন…';
+      ph.textContent = bi('বই / বিষয় বেছে নিন…', 'Pick book / subject…');
       pick.appendChild(ph);
       subjectSuggestions.forEach(s => {
         const opt = document.createElement('option');
         opt.value = s.name;
-        opt.textContent = s.source ? `${s.name} (${s.source})` : s.name;
+        const sLabel = labelBuiltIn(s.name);
+        opt.textContent = s.source ? `${sLabel} (${s.source})` : sLabel;
         pick.appendChild(opt);
       });
       pick.onchange = e => {
@@ -263,7 +264,7 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
 
       const customIn = document.createElement('input');
       customIn.className = 'spt-input';
-      customIn.placeholder = 'বা নিজের বিষয়…';
+      customIn.placeholder = bi('বা নিজের বিষয়…', 'Or custom subject…');
       const addCustom = () => {
         const val = customIn.value.trim();
         if (!val) return;
@@ -289,16 +290,16 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
     cancelBtn.className = 'btn';
-    cancelBtn.textContent = 'বাতিল';
+    cancelBtn.textContent = bi('বাতিল', 'Cancel');
     cancelBtn.onclick = close;
 
     const saveBtn = document.createElement('button');
     saveBtn.type = 'button';
     saveBtn.className = 'btn primary';
-    saveBtn.textContent = '✓ রুটিন সংরক্ষণ করুন';
+    saveBtn.textContent = bi('✓ রুটিন সংরক্ষণ করুন', '✓ Save Routine');
     saveBtn.onclick = () => {
       draftRoutines.forEach((rt, idx) => {
-        rt.name = String(rt.name || '').trim() || `রুটিন ${idx + 1}`;
+        rt.name = String(rt.name || '').trim() || bi(`রুটিন ${idx + 1}`, `Routine ${idx + 1}`);
       });
       store.updateRoutines(() => draftRoutines);
       store.update(draft => { draft.activeRoutineId = selectedId; }, { silent: true });

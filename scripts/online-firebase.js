@@ -1,7 +1,4 @@
 /* Online teacher sync and guardian portal: local-first data, teacher-approved device access, and no guardian edits. */
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, addDoc, serverTimestamp, updateDoc, getDocs, query, where, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {
   buildGuardianSnapshot,
   downloadOfflineGuardianHtml,
@@ -11,21 +8,104 @@ import {
   renderProgressHtml,
   renderWeeklyHtml
 } from '../js/guardian-report-html.js';
+import {
+  CLOUD_KEYS,
+  FIREBASE_CONFIG,
+  FIREBASE_SDK_URLS,
+  applyCloudPayloadToStorage,
+  buildFullPayloadFromStorage,
+  cloudIconSvgMarkup,
+  cloudStatusCopy,
+  fingerprint,
+  hasTeacherData,
+  inferOfflineCloudKind,
+  pushTeacherAndGuardianSnapshots,
+  readCloudMetaCache,
+  safeSameOriginUrl,
+  saveCloudMetaCache
+} from '../js/cloud-sync-core.js';
 
-const config = { apiKey: 'AIzaSyD7Qg8QLnIIhmSAyJUQUkDkgjvVH0nfXbo', authDomain: 'educational-progress--v3.firebaseapp.com', projectId: 'educational-progress--v3', storageBucket: 'educational-progress--v3.firebasestorage.app', messagingSenderId: '968211421497', appId: '1:968211421497:web:32e1665aeb6c09b09170e8' };
-const app = initializeApp(config);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const ACCESS_INDEX_KEY = 'spt-guardian-access-index-v2';
-const PORTAL_LANGUAGE_KEY = 'spt-guardian-locale-v2';
-const GUARDIAN_LAST_INVITE_KEY = 'spt-guardian-last-invite-v1';
-const SYNC_DIRTY_KEY = 'spt-cloud-local-dirty-v1';
-const SYNC_FINGERPRINT_KEY = 'spt-cloud-last-fingerprint-v1';
+let app = null;
+let auth = null;
+let db = null;
+let fbAuth = null;
+let fbDb = null;
+let sdkPromise = null;
+let authSettledOnce = false;
+let resolveFirstAuth = null;
+const firstAuthPromise = new Promise(r => { resolveFirstAuth = r; });
+
 let user = null;
 let syncTimer = null;
+let inFlightSync = null;
+let managerSeq = 0;
 let stopTeacherSnapshot = null;
 let stopGuardianRequest = null;
-let cloudState = { kind: 'offline', message: '', errorCode: '' };
+let activeCloudMenuCloser = null;
+
+const ACCESS_INDEX_KEY = CLOUD_KEYS.accessIndex;
+const PORTAL_LANGUAGE_KEY = CLOUD_KEYS.portalLocale;
+const GUARDIAN_LAST_INVITE_KEY = CLOUD_KEYS.lastInvite;
+const SYNC_DIRTY_KEY = CLOUD_KEYS.syncDirty;
+const SYNC_FINGERPRINT_KEY = CLOUD_KEYS.syncFingerprint;
+const LAST_CLOUD_SYNC_AT_KEY = CLOUD_KEYS.lastCloudSyncAt;
+const WORKSPACE_CHANGED_KEY = CLOUD_KEYS.workspaceChanged;
+
+const cachedInitial = readCloudMetaCache();
+let cloudState = {
+  kind: inferOfflineCloudKind(),
+  message: '',
+  errorCode: cachedInitial.errorCode || ''
+};
+
+const randomId = prefix => {
+  const bytes = crypto.getRandomValues(new Uint32Array(3));
+  return `${prefix}${Array.from(bytes).join('').replace(/\D/g, '').slice(0, 24)}`;
+};
+const dashboard = () => window.SPTDashboard;
+const toast = (message, kind = 'success') => dashboard()?.toast?.(message, kind);
+const teacherLocale = () => (window.SPTLocale?.get?.() === 'en' || localStorage.getItem('spt-language-v1') === 'en') ? 'en' : 'bn';
+const full = () => buildFullPayloadFromStorage();
+
+const DICT = {
+  bn: {
+    online: 'অনলাইন শিক্ষক', signin: 'Google দিয়ে সাইন-ইন', signout: 'লগ আউট করুন', synced: 'ক্লাউড সিঙ্ক হয়েছে', saving: 'ক্লাউডে সংরক্ষণ হচ্ছে…', failed: 'ক্লাউড সিঙ্ক হয়নি',
+    room: 'অভিভাবক রুম', create: 'রুম তৈরি করুন', share: 'অভিভাবক HTML শেয়ার', request: 'অনুমতি অনুরোধ', waiting: 'শিক্ষকের অনুমোদনের অপেক্ষায়',
+    latest: 'সর্বশেষ হালনাগাদ', viewOnly: 'শুধু দেখার জন্য', children: 'আমার শিক্ষার্থীরা', back: 'আমার শিক্ষার্থীদের কাছে ফিরুন',
+    weekly: 'সাপ্তাহিক রিপোর্ট', routine: 'রুটিন', checklist: 'চেকলিস্ট', progress: 'সিলেবাস অগ্রগতি', exams: 'পরীক্ষার ফলাফল', updates: 'সাম্প্রতিক জানানো',
+    noAccess: 'এই মুহূর্তে কোনো সক্রিয় শিক্ষার্থী-অ্যাক্সেস নেই। প্রয়োজন হলে শিক্ষকের সঙ্গে যোগাযোগ করুন বা নতুন অনুরোধ পাঠান।',
+    pending: 'অনুরোধ পাঠানো হয়েছে। শিক্ষক অনুমোদন দিলে এই ব্রাউজারে শিক্ষার্থীর অগ্রগতি দেখা যাবে।',
+    rejected: 'এই মুহূর্তে কোনো সক্রিয় শিক্ষার্থী-অ্যাক্সেস নেই। প্রয়োজন হলে শিক্ষকের সঙ্গে যোগাযোগ করুন বা নতুন অনুরোধ পাঠান।',
+    name: 'অভিভাবকের নাম', help: 'এই অনুমতি শুধু বর্তমান ব্রাউজার ও ডিভাইসের জন্য। ব্রাউজার/ডিভাইস বদলালে বা ব্রাউজারের ডেটা মুছলে আবার অনুমতি চাইতে হবে।',
+    week: 'সপ্তাহ', month: 'মাস', openReport: 'সেই সাপ্তাহিক রিপোর্ট দেখুন', newUpdate: 'নতুন জানানো', older: 'পুরোনো জানানো', noData: 'এখনও কোনো তথ্য যোগ করা হয়নি।',
+    privacy: 'এই তথ্যটি শুধু দেখার জন্য। কোনো তথ্য যোগ, পরিবর্তন, মুছা বা প্রিন্ট করার শিক্ষক-নিয়ন্ত্রণ এখানে নেই।',
+    clear: 'নতুন কোনো সতর্কতা নেই', concern: 'অভিভাবকের জন্য সতর্কতা'
+  },
+  en: {
+    online: 'Online teacher', signin: 'Sign in with Google', signout: 'Sign out', synced: 'Cloud synced', saving: 'Saving to cloud…', failed: 'Cloud sync failed',
+    room: 'Guardian room', create: 'Create room', share: 'Share guardian HTML', request: 'Request access', waiting: 'Waiting for teacher approval',
+    latest: 'Last updated', viewOnly: 'View only', children: 'My students', back: 'Back to my children',
+    weekly: 'Weekly report', routine: 'Routine', checklist: 'Checklist', progress: 'Syllabus progress', exams: 'Exam results', updates: 'Recent updates',
+    noAccess: 'There is no active student access on this device. Contact the teacher or submit a new request if needed.',
+    pending: 'Your request was sent. This browser will show the student after teacher approval.',
+    rejected: 'There is no active student access on this device. Contact the teacher or submit a new request if needed.',
+    name: 'Guardian name', help: 'This permission belongs only to this browser and device. A new browser/device or cleared browser data requires another request.',
+    week: 'Week', month: 'Month', openReport: 'Open that weekly report', newUpdate: 'new update', older: 'Older updates', noData: 'No record has been added yet.',
+    privacy: 'This is view-only. It has no teacher controls to add, edit, delete, apply, or print data.',
+    clear: 'There are no new alerts', concern: 'Guardian attention notice'
+  }
+};
+const t = (lang, key) => (DICT[lang === 'en' ? 'en' : 'bn'] || DICT.bn)[key] || key;
+
+const dateValue = value => {
+  if (value?.toDate) return value.toDate();
+  if (typeof value?.seconds === 'number') {
+    return new Date(value.seconds * 1000 + Math.floor(Number(value.nanoseconds || 0) / 1e6));
+  }
+  const candidate = new Date(value || Date.now());
+  return Number.isNaN(candidate.getTime()) ? new Date() : candidate;
+};
+const dateText = (value, lang) => new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'bn-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(dateValue(value));
 
 const avatarUrl = student => student?.avatarId ? `assets/avatars/${student.avatarId}.webp` : '';
 const displayBuiltIn = (value, lang) => { const raw = String(value ?? ''); if (lang !== 'en') return raw; return ({ 'বাংলা':'Bangla','বাংলা ১ম পত্র':'Bangla Paper 1','বাংলা ২য় পত্র':'Bangla Paper 2','ইংরেজি':'English','ইংরেজি ১ম পত্র':'English Paper 1','ইংরেজি ২য় পত্র':'English Paper 2','গণিত':'Mathematics','উচ্চতর গণিত':'Higher Mathematics','বিজ্ঞান':'Science','পদার্থবিজ্ঞান':'Physics','রসায়ন':'Chemistry','জীববিজ্ঞান':'Biology','তথ্য ও যোগাযোগ প্রযুক্তি':'Information & Communication Technology','কম্পিউটার':'Computer','বাংলাদেশ ও বিশ্বপরিচয়':'Bangladesh & Global Studies','ইতিহাস':'History','ভূগোল':'Geography','অর্থনীতি':'Economics','হিসাববিজ্ঞান':'Accounting','ব্যবসায় উদ্যোগ':'Business Entrepreneurship','কৃষিশিক্ষা':'Agricultural Studies','গার্হস্থ্য বিজ্ঞান':'Home Science','চারু ও কারুকলা':'Arts & Crafts','শারীরিক শিক্ষা':'Physical Education','আরবি ১ম পত্র':'Arabic Paper 1','আরবি ২য় পত্র':'Arabic Paper 2','কুরআন মাজীদ ও তাজভীদ':'Quran Majid & Tajweed','ইসলাম ও নৈতিক শিক্ষা':'Islam & Moral Education','পুনরালোচনা':'Revision','শনিবার':'Saturday','রবিবার':'Sunday','সোমবার':'Monday','মঙ্গলবার':'Tuesday','বুধবার':'Wednesday','বৃহস্পতিবার':'Thursday','শুক্রবার':'Friday','জানুয়ারি':'January','ফেব্রুয়ারি':'February','মার্চ':'March','এপ্রিল':'April','মে':'May','জুন':'June','জুলাই':'July','আগস্ট':'August','সেপ্টেম্বর':'September','অক্টোবর':'October','নভেম্বর':'November','ডিসেম্বর':'December' })[raw] || raw; };
@@ -37,13 +117,43 @@ const concernLabels = (tags, lang) => {
   };
   return (tags || []).filter(tag => tag !== 'homework-not-assigned').map(tag => labels[tag]?.[lang === 'en' ? 1 : 0] || tag);
 };
-const scoreLabel = (score, lang) => {
-  if (score === null || score === undefined || score === '') return '—';
-  const numeric = Number(score);
-  const words = lang === 'en' ? (numeric <= 1 ? 'Needs attention' : numeric <= 3 ? 'Fair' : 'Good') : (numeric <= 1 ? 'আরও মনোযোগ প্রয়োজন' : numeric <= 3 ? 'মোটামুটি' : 'ভালো');
-  return `${numeric}/5 · ${words}`;
-};
-const extractRoutines = raw => (Array.isArray(raw) ? raw : Array.isArray(raw?.routines) ? raw.routines : null);
+
+function stopCloudListeners() {
+  clearTimeout(syncTimer);
+  syncTimer = null;
+  stopTeacherSnapshot?.();
+  stopTeacherSnapshot = null;
+}
+
+async function ensureFirebase() {
+  if (auth && db) return { app, auth, db, fbAuth, fbDb };
+  if (!sdkPromise) {
+    sdkPromise = (async () => {
+      try {
+        const [appMod, authMod, dbMod] = await Promise.all([
+          import(FIREBASE_SDK_URLS.app),
+          import(FIREBASE_SDK_URLS.auth),
+          import(FIREBASE_SDK_URLS.firestore)
+        ]);
+        app = appMod.getApps?.().length ? appMod.getApps()[0] : appMod.initializeApp(FIREBASE_CONFIG);
+        auth = authMod.getAuth(app);
+        db = dbMod.getFirestore(app);
+        fbAuth = authMod;
+        fbDb = dbMod;
+        bindAuthListener();
+        return { app, auth, db, fbAuth, fbDb };
+      } catch (err) {
+        sdkPromise = null;
+        if (!authSettledOnce) {
+          authSettledOnce = true;
+          resolveFirstAuth?.(null);
+        }
+        throw err;
+      }
+    })();
+  }
+  return sdkPromise;
+}
 
 function publicSnapshot(studentId) {
   return buildGuardianSnapshot(studentId, full());
@@ -74,12 +184,24 @@ function setPortalLocale(next) { localStorage.setItem(PORTAL_LANGUAGE_KEY, next)
 async function markUpdateSeen(token, updateId) {
   const current = seenUpdates(token); if (current.includes(updateId)) return;
   saveSeen(token, [...current, updateId]);
-  try { await addDoc(collection(db, 'guardianViews', token, 'items'), { openedAt: serverTimestamp(), updateId }); } catch (error) { console.error(error); }
+  try {
+    const sdk = await ensureFirebase();
+    await sdk.fbDb.addDoc(sdk.fbDb.collection(sdk.db, 'guardianViews', token, 'items'), { openedAt: sdk.fbDb.serverTimestamp(), updateId });
+  } catch (error) { console.error(error); }
 }
 async function loadDeviceAccess() {
   const index = accessIndex(); const valid = [];
-  for (const item of index) { try { const snap = await getDoc(doc(db, 'guardianAccess', item.token)); if (snap.exists()) valid.push({ ...item, record: snap.data() }); } catch (_) {} }
-  if (valid.length !== index.length) saveAccessIndex(valid.map(({ inviteId, token }) => ({ inviteId, token })));
+  if (!index.length) return valid;
+  try {
+    const sdk = await ensureFirebase();
+    for (const item of index) {
+      try {
+        const snap = await sdk.fbDb.getDoc(sdk.fbDb.doc(sdk.db, 'guardianAccess', item.token));
+        if (snap.exists()) valid.push({ ...item, record: snap.data() });
+      } catch (_) {}
+    }
+    if (valid.length !== index.length) saveAccessIndex(valid.map(({ inviteId, token }) => ({ inviteId, token })));
+  } catch (_) {}
   return valid;
 }
 function portalShell() {
@@ -88,7 +210,7 @@ function portalShell() {
 }
 async function renderGuardianHub() {
   const shell = portalShell(), lang = portalLocale(), access = await loadDeviceAccess();
-  shell.innerHTML = `<section class="guardian-portal-card"><header class="guardian-portal-top"><div><p class="portal-kicker">${t(lang, 'viewOnly')}</p><h1>${t(lang, 'children')}</h1><p>${t(lang, 'privacy')}</p></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></header><section class="guardian-child-grid">${access.length ? access.map(({ token, record }) => { const student = record.snapshot?.student || {}, unseen = (record.snapshot?.updates || []).filter(update => !seenUpdates(token).includes(update.id)).length; return `<button class="guardian-child-card" data-open-child="${safe(token)}"><img src="${safe(avatarUrl(student))}" alt="" onerror="this.remove()"><div><p>${safe([student.school, student.grade, student.group].filter(Boolean).join(' · '))}</p><h2>${safe(student.name || '—')}</h2><div class="guardian-subject-tags">${(student.subjects || []).slice(0, 3).map(subject => `<span>${safe(subject)}</span>`).join('')}${(student.subjects || []).length > 3 ? `<span>+${student.subjects.length - 3}</span>` : ''}</div><small>${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || record.snapshot?.updatedAt, lang))}</small></div>${unseen ? `<b class="guardian-unread-badge">${unseen} ${t(lang, 'newUpdate')}</b>` : ''}</button>`; }).join('') : `<p class="guardian-empty">${t(lang, 'noAccess')}</p>`}</section>${contactFooter()}</section>`;
+  shell.innerHTML = `<section class="guardian-portal-card"><header class="guardian-portal-top"><div><p class="portal-kicker">${t(lang, 'viewOnly')}</p><h1>${t(lang, 'children')}</h1><p>${t(lang, 'privacy')}</p></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></header><section class="guardian-child-grid">${access.length ? access.map(({ token, record }) => { const student = record.snapshot?.student || {}, unseen = (record.snapshot?.updates || []).filter(update => !seenUpdates(token).includes(update.id)).length; return `<button class="guardian-child-card" data-open-child="${safe(token)}"><img src="${safe(avatarUrl(student))}" alt="" onerror="this.remove()"><div><p>${safe([student.school, student.grade, student.group].filter(Boolean).join(' · '))}</p><h2>${safe(student.name || '—')}</h2><div class="guardian-subject-tags">${(student.subjects || []).slice(0, 3).map(subject => `<span>${safe(displayBuiltIn(subject, lang))}</span>`).join('')}${(student.subjects || []).length > 3 ? `<span>+${student.subjects.length - 3}</span>` : ''}</div><small>${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || record.snapshot?.updatedAt, lang))}</small></div>${unseen ? `<b class="guardian-unread-badge">${unseen} ${t(lang, 'newUpdate')}</b>` : ''}</button>`; }).join('') : `<p class="guardian-empty">${t(lang, 'noAccess')}</p>`}</section>${contactFooter(lang)}</section>`;
   shell.querySelectorAll('[data-portal-language]').forEach(button => button.onclick = () => { setPortalLocale(button.dataset.portalLanguage); renderGuardianHub(); });
   shell.querySelectorAll('[data-open-child]').forEach(button => button.onclick = async () => { const entry = access.find(item => item.token === button.dataset.openChild); if (entry) renderGuardianWorkspace(entry.token, entry.record); });
 }
@@ -96,16 +218,18 @@ function renderGuardianWorkspace(token, record, options = {}) {
   const shell = document.querySelector('.guardian-portal'); if (!shell) return;
   const previewMode = Boolean(options.previewMode);
   const previewStudentId = options.studentId || record?.snapshot?.student?.id || '';
+  const safeReturnUrl = safeSameOriginUrl(options.backUrl || '');
   const lang = portalLocale(), snapshot = record.snapshot || {}, months = snapshot.workspace?.months || [], selected = { month: snapshot.workspace?.activeMonthId || months[months.length - 1]?.id || '', week: '' };
   const initialMonth = months.find(item => item.id === selected.month) || months[months.length - 1]; selected.month = initialMonth?.id || ''; selected.week = initialMonth?.weeks?.[initialMonth.weeks.length - 1] || '';
   let view = 'weekly';
   const draw = () => {
     const student = snapshot.student || {}, month = months.find(item => item.id === selected.month) || months[0], seen = seenUpdates(token), updates = snapshot.updates || [];
     const panels = { weekly: weeklyHtml(snapshot, selected.month, selected.week, lang), routine: routineHtml(snapshot, lang), checklist: checklistHtml(snapshot, lang), progress: progressHtml(snapshot, lang), exams: examsHtml(snapshot, lang) };
-    const previewBanner = previewMode ? `<div class="guardian-preview-ribbon"><span>🧪 ${lang === 'en' ? `Guardian Preview (${snapshot.sourceVersion || 'local'}) — read-only parent view` : `অভিভাবক ভিউ প্রিভিউ (${snapshot.sourceVersion || 'স্থানীয়'}) — পিতামাতা ঠিক এই স্ক্রিনটি দেখতে পাবেন`}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini-add" data-preview-download="${safe(previewStudentId)}">📄 HTML ডাউনলোড</button><button type="button" class="btn teal" data-preview-exit>← শিক্ষক ড্যাশবোর্ডে ফিরুন</button></div></div>` : '';
-    shell.innerHTML = `<section class="guardian-portal-card guardian-workspace">${previewBanner}<header class="guardian-workspace-head"><button class="guardian-back" type="button" data-back-children>← ${previewMode ? (lang === 'en' ? 'Exit guardian preview' : 'প্রিভিউ বন্ধ করুন') : t(lang, 'back')}</button><div class="guardian-portal-top"><div class="guardian-identity">${avatarUrl(student) ? `<img src="${safe(avatarUrl(student))}" alt="">` : ''}<div><p class="portal-kicker">${t(lang, 'viewOnly')}</p><h1>${safe(student.name || '—')}</h1><p>${safe([student.school, student.grade ? `শ্রেণি ${student.grade}` : '', student.group].filter(Boolean).join(' · '))}</p><small>${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || snapshot.updatedAt, lang))}</small></div></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></div><p class="guardian-readonly-chip">${t(lang, 'privacy')}</p></header><section class="guardian-update-section"><header><div><p>${t(lang, 'updates')}</p><h2>${t(lang, 'concern')}</h2></div><small>${updates.filter(update => !seen.includes(update.id)).length} ${t(lang, 'newUpdate')}</small></header>${updateCards(snapshot, token, seen, lang)}</section><nav class="guardian-report-tabs" aria-label="Guardian report sections">${[['weekly', t(lang, 'weekly')], ['routine', t(lang, 'routine')], ['checklist', t(lang, 'checklist')], ['progress', t(lang, 'progress')], ['exams', t(lang, 'exams')]].map(([id, label]) => `<button class="${view === id ? 'active' : ''}" data-guardian-view="${id}">${label}</button>`).join('')}</nav><section class="guardian-workspace-panel">${view === 'weekly' ? `<div class="guardian-history-controls"><label>${t(lang, 'month')}<select data-guardian-month>${months.map(item => `<option value="${safe(item.id)}" ${item.id === month?.id ? 'selected' : ''}>${safe(displayBuiltIn(item.name, lang))}</option>`).join('')}</select></label><label>${t(lang, 'week')}<select data-guardian-week>${(month?.weeks || []).map((key, index) => `<option value="${safe(key)}" ${key === selected.week ? 'selected' : ''}>${t(lang, 'week')} ${index + 1}</option>`).join('')}</select></label></div>` : ''}${panels[view]}</section>${contactFooter(lang)}</section>`;
+    const previewBanner = previewMode ? `<div class="guardian-preview-ribbon"><span>🧪 ${lang === 'en' ? `Guardian Preview (${snapshot.sourceVersion || 'local'}) — read-only parent view` : `অভিভাবক ভিউ প্রিভিউ (${snapshot.sourceVersion || 'স্থানীয়'}) — পিতামাতা ঠিক এই স্ক্রিনটি দেখতে পাবেন`}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini-add" data-preview-download="${safe(previewStudentId)}">${lang === 'en' ? '📄 Download HTML' : '📄 HTML ডাউনলোড'}</button><button type="button" class="btn teal" data-preview-exit>${lang === 'en' ? '← Back to teacher dashboard' : '← শিক্ষক ড্যাশবোর্ডে ফিরুন'}</button></div></div>` : '';
+    const gradeText = student.grade ? (lang === 'en' ? `Class ${student.grade}` : `শ্রেণি ${student.grade}`) : '';
+    shell.innerHTML = `<section class="guardian-portal-card guardian-workspace">${previewBanner}<header class="guardian-workspace-head"><button class="guardian-back" type="button" data-back-children>← ${previewMode ? (lang === 'en' ? 'Exit guardian preview' : 'প্রিভিউ বন্ধ করুন') : t(lang, 'back')}</button><div class="guardian-portal-top"><div class="guardian-identity">${avatarUrl(student) ? `<img src="${safe(avatarUrl(student))}" alt="">` : ''}<div><p class="portal-kicker">${t(lang, 'viewOnly')}</p><h1>${safe(student.name || '—')}</h1><p>${safe([student.school, gradeText, student.group].filter(Boolean).join(' · '))}</p><small>${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || snapshot.updatedAt, lang))}</small></div></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></div><p class="guardian-readonly-chip">${t(lang, 'privacy')}</p></header><section class="guardian-update-section"><header><div><p>${t(lang, 'updates')}</p><h2>${t(lang, 'concern')}</h2></div><small>${updates.filter(update => !seen.includes(update.id)).length} ${t(lang, 'newUpdate')}</small></header>${updateCards(snapshot, token, seen, lang)}</section><nav class="guardian-report-tabs" aria-label="Guardian report sections">${[['weekly', t(lang, 'weekly')], ['routine', t(lang, 'routine')], ['checklist', t(lang, 'checklist')], ['progress', t(lang, 'progress')], ['exams', t(lang, 'exams')]].map(([id, label]) => `<button class="${view === id ? 'active' : ''}" data-guardian-view="${id}">${label}</button>`).join('')}</nav><section class="guardian-workspace-panel">${view === 'weekly' ? `<div class="guardian-history-controls"><label>${t(lang, 'month')}<select data-guardian-month>${months.map(item => `<option value="${safe(item.id)}" ${item.id === month?.id ? 'selected' : ''}>${safe(displayBuiltIn(item.name, lang))}</option>`).join('')}</select></label><label>${t(lang, 'week')}<select data-guardian-week>${(month?.weeks || []).map((key, index) => `<option value="${safe(key)}" ${key === selected.week ? 'selected' : ''}>${t(lang, 'week')} ${index + 1}</option>`).join('')}</select></label></div>` : ''}${panels[view]}</section>${contactFooter(lang)}</section>`;
     const exitPreview = () => {
-      if (options.backUrl) { location.href = options.backUrl; return; }
+      if (safeReturnUrl) { location.href = safeReturnUrl; return; }
       shell.remove();
       const u = new URL(location.href);
       u.searchParams.delete('previewGuardian');
@@ -132,13 +256,14 @@ function previewGuardian(studentId, backUrl = '') {
     return false;
   }
   portalShell();
-  renderGuardianWorkspace(`preview-${studentId}`, { updatedAt: snap.updatedAt, snapshot: snap }, { previewMode: true, studentId, backUrl });
+  renderGuardianWorkspace(`preview-${studentId}`, { updatedAt: snap.updatedAt, snapshot: snap }, { previewMode: true, studentId, backUrl: safeSameOriginUrl(backUrl) });
   return true;
 }
 
 const roomUrl = inviteIdVal => `${new URL('./', location.href).href}?guardianInvite=${encodeURIComponent(inviteIdVal)}`;
 async function createOrGetRoom(studentId) {
   if (!user) throw new Error('sign-in-required');
+  const sdk = await ensureFirebase();
   const dash = dashboard();
   const state = dash?.getState?.();
   const st = (state?.students || []).find(s => s.id === studentId);
@@ -146,7 +271,7 @@ async function createOrGetRoom(studentId) {
   if (st.room?.inviteId) return roomUrl(st.room.inviteId);
   const newInviteId = randomId('i');
   const code = String(Math.floor(1e5 + Math.random() * 9e5));
-  await setDoc(doc(db, 'guardianInvites', newInviteId), { ownerUid: user.uid, studentId, active: true, createdAt: serverTimestamp(), code });
+  await sdk.fbDb.setDoc(sdk.fbDb.doc(sdk.db, 'guardianInvites', newInviteId), { ownerUid: user.uid, studentId, active: true, createdAt: sdk.fbDb.serverTimestamp(), code });
   st.room = { inviteId: newInviteId, code, active: true, createdAt: Date.now() };
   dash.setState(state);
   await push();
@@ -156,93 +281,286 @@ async function guardianPortal(inviteId) {
   const shell = portalShell();
   localStorage.setItem(GUARDIAN_LAST_INVITE_KEY, inviteId);
   const direct = accessIndex().find(item => item.inviteId === inviteId);
-  if (direct) { try { const access = await getDoc(doc(db, 'guardianAccess', direct.token)); if (access.exists() && access.data()?.inviteId === inviteId) return renderGuardianWorkspace(direct.token, access.data()); } catch (_) {} }
   const lang = portalLocale();
-  shell.innerHTML = `<section class="guardian-portal-card"><header class="guardian-portal-top"><div><p class="portal-kicker">${t(lang, 'room')}</p><h1>${lang === 'en' ? 'Student guardian access' : 'শিক্ষার্থী অভিভাবক প্রবেশ'}</h1></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></header><div id="guardianPortalContent"></div>${contactFooter()}</section>`;
+  let sdk;
+  try {
+    sdk = await ensureFirebase();
+  } catch (error) {
+    console.error(error);
+    shell.innerHTML = `<section class="guardian-portal-card"><h1>${t(lang, 'room')}</h1><p class="guardian-warning">${lang === 'en' ? 'Please connect to the internet once to open the online guardian room.' : 'অনলাইন অভিভাবক রুম খুলতে একবার ইন্টারনেট সংযোগ চালু করুন।'}</p></section>`;
+    return;
+  }
+  if (direct) {
+    try {
+      const access = await sdk.fbDb.getDoc(sdk.fbDb.doc(sdk.db, 'guardianAccess', direct.token));
+      if (access.exists() && access.data()?.inviteId === inviteId) return renderGuardianWorkspace(direct.token, access.data());
+    } catch (_) {}
+  }
+  shell.innerHTML = `<section class="guardian-portal-card"><header class="guardian-portal-top"><div><p class="portal-kicker">${t(lang, 'room')}</p><h1>${lang === 'en' ? 'Student guardian access' : 'শিক্ষার্থী অভিভাবক প্রবেশ'}</h1></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></header><div id="guardianPortalContent"></div>${contactFooter(lang)}</section>`;
   shell.querySelectorAll('[data-portal-language]').forEach(button => button.onclick = () => { setPortalLocale(button.dataset.portalLanguage); guardianPortal(inviteId); });
   const outlet = shell.querySelector('#guardianPortalContent'); let invite;
-  try { const snap = await getDoc(doc(db, 'guardianInvites', inviteId)); invite = snap.exists() ? snap.data() : null; } catch (error) { console.error(error); }
+  try { const snap = await sdk.fbDb.getDoc(sdk.fbDb.doc(sdk.db, 'guardianInvites', inviteId)); invite = snap.exists() ? snap.data() : null; } catch (error) { console.error(error); }
   if (!invite?.active) { localStorage.removeItem(GUARDIAN_LAST_INVITE_KEY); outlet.innerHTML = `<p class="guardian-warning">${t(lang, 'noAccess')}</p>`; return; }
   const requestKey = `spt-guardian-request-${inviteId}`;
   const requestId = localStorage.getItem(requestKey);
   if (!requestId) {
     outlet.innerHTML = `<p>${lang === 'en' ? 'Request access to this read-only student workspace.' : 'এই শুধুমাত্র দেখার শিক্ষার্থী কর্মক্ষেত্রের অনুমতি চান।'}</p><p class="guardian-warning">${t(lang, 'help')}</p><label>${t(lang, 'name')}<input id="guardianName" maxlength="80" autocomplete="name"></label><label>${lang === 'en' ? 'Relationship (optional)' : 'সম্পর্ক (ঐচ্ছিক)'}<select id="guardianRelationship"><option value="">${lang === 'en' ? 'Not specified' : 'উল্লেখ নেই'}</option><option value="mother">${lang === 'en' ? 'Mother' : 'মা'}</option><option value="father">${lang === 'en' ? 'Father' : 'বাবা'}</option><option value="guardian">${lang === 'en' ? 'Guardian' : 'অভিভাবক'}</option><option value="other">${lang === 'en' ? 'Other' : 'অন্যান্য'}</option></select></label><button class="btn teal" id="guardianRequest">${t(lang, 'request')}</button>`;
-    outlet.querySelector('#guardianRequest').onclick = async () => { try { const guardianName = outlet.querySelector('#guardianName').value.trim(), relationship = outlet.querySelector('#guardianRelationship').value; if (!guardianName) return; const ref = await addDoc(collection(db, 'guardianRequests', inviteId, 'items'), { guardianName, relationship, state: 'pending', requestedAt: serverTimestamp() }); localStorage.setItem(requestKey, ref.id); guardianPortal(inviteId); } catch (error) { console.error(error); alert(lang === 'en' ? 'Could not send request. Please try again.' : 'অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।'); } };
+    outlet.querySelector('#guardianRequest').onclick = async () => { try { const guardianName = outlet.querySelector('#guardianName').value.trim(), relationship = outlet.querySelector('#guardianRelationship').value; if (!guardianName) return; const ref = await sdk.fbDb.addDoc(sdk.fbDb.collection(sdk.db, 'guardianRequests', inviteId, 'items'), { guardianName, relationship, state: 'pending', requestedAt: sdk.fbDb.serverTimestamp() }); localStorage.setItem(requestKey, ref.id); guardianPortal(inviteId); } catch (error) { console.error(error); alert(lang === 'en' ? 'Could not send request. Please try again.' : 'অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।'); } };
     return;
   }
   outlet.innerHTML = `<p class="guardian-warning">${t(lang, 'pending')}</p>`;
   stopGuardianRequest?.();
-  stopGuardianRequest = onSnapshot(doc(db, 'guardianRequests', inviteId, 'items', requestId), async snap => {
+  stopGuardianRequest = sdk.fbDb.onSnapshot(sdk.fbDb.doc(sdk.db, 'guardianRequests', inviteId, 'items', requestId), async snap => {
     try {
       const request = snap.data(); if (!request) return;
       if (request.state === 'rejected' || request.state === 'revoked') { outlet.innerHTML = `<p class="guardian-warning">${t(lang, 'rejected')}</p>`; return; }
-      if (request.state === 'approved' && request.accessToken) { const access = await getDoc(doc(db, 'guardianAccess', request.accessToken)); if (!access.exists()) return; const all = accessIndex().filter(item => item.inviteId !== inviteId); saveAccessIndex([...all, { inviteId, token: request.accessToken }]); stopGuardianRequest?.(); renderGuardianWorkspace(request.accessToken, access.data()); }
+      if (request.state === 'approved' && request.accessToken) {
+        const access = await sdk.fbDb.getDoc(sdk.fbDb.doc(sdk.db, 'guardianAccess', request.accessToken));
+        if (!access.exists()) return;
+        const all = accessIndex().filter(item => item.inviteId !== inviteId);
+        saveAccessIndex([...all, { inviteId, token: request.accessToken }]);
+        stopGuardianRequest?.();
+        renderGuardianWorkspace(request.accessToken, access.data());
+      }
     } catch (error) { console.error(error); }
   }, error => console.error(error));
 }
 
 async function pushGuardianSnapshots() {
   if (!user) return;
-  const access = await getDocs(query(collection(db, 'guardianAccess'), where('ownerUid', '==', user.uid)));
+  const sdk = await ensureFirebase();
+  const payload = full();
+  if (!payload) return;
+  const access = await sdk.fbDb.getDocs(sdk.fbDb.query(sdk.fbDb.collection(sdk.db, 'guardianAccess'), sdk.fbDb.where('ownerUid', '==', user.uid)));
   if (access.empty) return;
-  const batch = writeBatch(db); access.docs.forEach(item => { const current = item.data(), snapshot = publicSnapshot(current.studentId); if (snapshot) batch.update(item.ref, { snapshot, updatedAt: serverTimestamp() }); }); await batch.commit();
+  const batch = sdk.fbDb.writeBatch(sdk.db);
+  access.docs.forEach(item => {
+    const current = item.data(), snapshot = buildGuardianSnapshot(current.studentId, payload);
+    if (snapshot) batch.update(item.ref, { snapshot, updatedAt: sdk.fbDb.serverTimestamp() });
+  });
+  await batch.commit();
 }
 async function approveGuardianRequest(inviteId, requestId) {
   if (!user) return;
   try {
-    const inviteSnap = await getDoc(doc(db, 'guardianInvites', inviteId)), invite = inviteSnap.data();
+    const sdk = await ensureFirebase();
+    const inviteSnap = await sdk.fbDb.getDoc(sdk.fbDb.doc(sdk.db, 'guardianInvites', inviteId)), invite = inviteSnap.data();
     if (!invite || invite.ownerUid !== user.uid) return;
-    const token = randomId('g'), batch = writeBatch(db), requestRef = doc(db, 'guardianRequests', inviteId, 'items', requestId);
-    batch.set(doc(db, 'guardianAccess', token), { ownerUid: user.uid, studentId: invite.studentId, inviteId, requestId, snapshot: publicSnapshot(invite.studentId), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-    batch.update(requestRef, { state: 'approved', accessToken: token, approvedAt: serverTimestamp() }); await batch.commit(); toast(teacherLocale() === 'en' ? 'Guardian request approved.' : 'অভিভাবকের অনুরোধ অনুমোদন হয়েছে।'); guardianManager();
+    const token = randomId('g'), batch = sdk.fbDb.writeBatch(sdk.db), requestRef = sdk.fbDb.doc(sdk.db, 'guardianRequests', inviteId, 'items', requestId);
+    batch.set(sdk.fbDb.doc(sdk.db, 'guardianAccess', token), { ownerUid: user.uid, studentId: invite.studentId, inviteId, requestId, snapshot: publicSnapshot(invite.studentId), createdAt: sdk.fbDb.serverTimestamp(), updatedAt: sdk.fbDb.serverTimestamp() });
+    batch.update(requestRef, { state: 'approved', accessToken: token, approvedAt: sdk.fbDb.serverTimestamp() }); await batch.commit();
+    toast(teacherLocale() === 'en' ? 'Guardian request approved.' : 'অভিভাবকের অনুরোধ অনুমোদন হয়েছে।');
+    guardianManager();
   } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Could not approve request.' : 'অনুরোধ অনুমোদন করা যায়নি।', 'error'); }
 }
-async function rejectGuardianRequest(inviteId, requestId) { if (!user) return; try { await updateDoc(doc(db, 'guardianRequests', inviteId, 'items', requestId), { state: 'rejected', rejectedAt: serverTimestamp() }); guardianManager(); } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Action failed.' : 'কাজটি সম্পন্ন হয়নি।', 'error'); } }
-async function revokeGuardianAccess(inviteId, requestId, token) { if (!user) return; try { const batch = writeBatch(db); if (token) batch.delete(doc(db, 'guardianAccess', token)); batch.update(doc(db, 'guardianRequests', inviteId, 'items', requestId), { state: 'revoked', revokedAt: serverTimestamp(), accessToken: null }); await batch.commit(); guardianManager(); } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Could not revoke device.' : 'ডিভাইস বাতিল করা যায়নি।', 'error'); } }
+async function rejectGuardianRequest(inviteId, requestId) {
+  if (!user) return;
+  try {
+    const sdk = await ensureFirebase();
+    await sdk.fbDb.updateDoc(sdk.fbDb.doc(sdk.db, 'guardianRequests', inviteId, 'items', requestId), { state: 'rejected', rejectedAt: sdk.fbDb.serverTimestamp() });
+    guardianManager();
+  } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Action failed.' : 'কাজটি সম্পন্ন হয়নি।', 'error'); }
+}
+async function revokeGuardianAccess(inviteId, requestId, token) {
+  if (!user) return;
+  try {
+    const sdk = await ensureFirebase();
+    const batch = sdk.fbDb.writeBatch(sdk.db);
+    if (token) batch.delete(sdk.fbDb.doc(sdk.db, 'guardianAccess', token));
+    batch.update(sdk.fbDb.doc(sdk.db, 'guardianRequests', inviteId, 'items', requestId), { state: 'revoked', revokedAt: sdk.fbDb.serverTimestamp(), accessToken: null });
+    await batch.commit();
+    guardianManager();
+  } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Could not revoke device.' : 'ডিভাইস বাতিল করা যায়নি।', 'error'); }
+}
 async function endGuardianRoom(inviteId, studentId) {
   if (!user || !confirm(teacherLocale() === 'en' ? 'End this guardian room and remove all approved devices?' : 'এই অভিভাবক রুম শেষ করে সব অনুমোদিত ডিভাইস বাতিল করবেন?')) return;
   try {
-    const access = await getDocs(query(collection(db, 'guardianAccess'), where('ownerUid', '==', user.uid))), batch = writeBatch(db);
-    batch.update(doc(db, 'guardianInvites', inviteId), { active: false, endedAt: serverTimestamp() }); access.docs.filter(item => item.data().inviteId === inviteId).forEach(item => batch.delete(item.ref)); await batch.commit();
-    const state = dashboard()?.getState?.(), student = state?.students?.find(item => item.id === studentId); if (student) { student.room = null; dashboard().setState(state); } guardianManager();
+    const sdk = await ensureFirebase();
+    const access = await sdk.fbDb.getDocs(sdk.fbDb.query(sdk.fbDb.collection(sdk.db, 'guardianAccess'), sdk.fbDb.where('ownerUid', '==', user.uid))), batch = sdk.fbDb.writeBatch(sdk.db);
+    batch.update(sdk.fbDb.doc(sdk.db, 'guardianInvites', inviteId), { active: false, endedAt: sdk.fbDb.serverTimestamp() });
+    access.docs.filter(item => item.data().inviteId === inviteId).forEach(item => batch.delete(item.ref));
+    await batch.commit();
+    const state = dashboard()?.getState?.(), student = state?.students?.find(item => item.id === studentId);
+    if (student) { student.room = null; dashboard().setState(state); }
+    guardianManager();
   } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Could not end guardian room.' : 'অভিভাবক রুম শেষ করা যায়নি।', 'error'); }
 }
 async function guardianManager() {
+  const seq = ++managerSeq;
   const target = document.querySelector('#appMain'); if (!target || !user) return;
-  target.querySelector('#onlineGuardianManager')?.remove(); const state = dashboard()?.getState?.(), rooms = (state?.students || []).filter(student => student.room?.inviteId); if (!rooms.length) return;
-  const panel = document.createElement('section'); panel.id = 'onlineGuardianManager'; panel.className = 'surface-panel online-guardian-manager'; const chunks = [], pending = [];
-  for (const student of rooms) { const inviteId = student.room.inviteId; try { const requestSnap = await getDocs(collection(db, 'guardianRequests', inviteId, 'items')); const rows = requestSnap.docs.map(item => ({ id: item.id, ...item.data() })); pending.push(...rows.filter(row => row.state === 'pending').map(row => ({ ...row, studentName: student.name }))); chunks.push(`<article class="guardian-report-row"><strong>${safe(student.name)}</strong><small> · ${safe(student.room.code || '')}</small><div class="guardian-card-actions"><button class="mini-add" data-end-room="${safe(inviteId)}" data-student="${safe(student.id)}">রুম শেষ করুন</button></div>${rows.length ? rows.map(row => `<div class="request-row"><span>${safe((row.guardianName || '?').slice(0, 2))}</span><div><strong>${safe(row.guardianName || '—')}</strong><small>${safe([row.relationship, row.state || 'pending'].filter(Boolean).join(' · '))}</small></div>${row.state === 'pending' ? `<button class="mini-add" data-approve="${safe(inviteId)}" data-request="${safe(row.id)}">অনুমোদন</button><button class="mini-add" data-reject="${safe(inviteId)}" data-request="${safe(row.id)}">বাতিল</button>` : row.state === 'approved' ? `<button class="mini-add" data-revoke="${safe(inviteId)}" data-request="${safe(row.id)}" data-token="${safe(row.accessToken || '')}">ডিভাইস বাতিল</button>` : ''}</div>`).join('') : '<p class="guardian-empty">এখনও কোনো অভিভাবক অনুরোধ নেই।</p>'}</article>`); } catch (error) { console.error(error); } }
-  if (target.classList.contains('view-dashboard')) { const card = target.querySelector('.launch-card.ochre .launch-top strong'); if (card) card.textContent = String(pending.length); const summary = target.querySelector('.dashboard-columns > .surface-panel:last-child'); if (summary) summary.innerHTML = `<header><div><p>অভিভাবক</p><h2>অপেক্ষমান অনুরোধ</h2></div><button class="text-button" data-view="guardians">সব দেখুন →</button></header>${pending.length ? `<div class="request-list">${pending.slice(0, 3).map(row => `<article class="request-row"><span>${safe((row.guardianName || '?').slice(0, 2))}</span><div><strong>${safe(row.guardianName || '—')}</strong><small>${safe(row.studentName || '')}</small></div></article>`).join('')}</div>` : '<div class="empty-state"><strong>কোনো অপেক্ষমান অনুরোধ নেই</strong><p>নতুন অনুরোধ এলে এখানে দেখা যাবে।</p></div>'}`; }
+  const state = dashboard()?.getState?.(), rooms = (state?.students || []).filter(student => student.room?.inviteId);
+  if (!rooms.length) {
+    target.querySelector('#onlineGuardianManager')?.remove();
+    return;
+  }
+  const lang = teacherLocale(), en = lang === 'en';
+  let sdk;
+  try { sdk = await ensureFirebase(); } catch { return; }
+  if (seq !== managerSeq) return;
+  const chunks = [], pending = [];
+  for (const student of rooms) {
+    const inviteId = student.room.inviteId;
+    try {
+      const requestSnap = await sdk.fbDb.getDocs(sdk.fbDb.collection(sdk.db, 'guardianRequests', inviteId, 'items'));
+      if (seq !== managerSeq) return;
+      const rows = requestSnap.docs.map(item => ({ id: item.id, ...item.data() }));
+      pending.push(...rows.filter(row => row.state === 'pending').map(row => ({ ...row, studentName: student.name })));
+      chunks.push(`<article class="guardian-report-row"><strong>${safe(student.name)}</strong><small> · ${safe(student.room.code || '')}</small><div class="guardian-card-actions"><button class="mini-add" data-end-room="${safe(inviteId)}" data-student="${safe(student.id)}">${en ? 'End room' : 'রুম শেষ করুন'}</button></div>${rows.length ? rows.map(row => `<div class="request-row"><span>${safe((row.guardianName || '?').slice(0, 2))}</span><div><strong>${safe(row.guardianName || '—')}</strong><small>${safe([row.relationship, row.state || 'pending'].filter(Boolean).join(' · '))}</small></div>${row.state === 'pending' ? `<button class="mini-add" data-approve="${safe(inviteId)}" data-request="${safe(row.id)}">${en ? 'Approve' : 'অনুমোদন'}</button><button class="mini-add" data-reject="${safe(inviteId)}" data-request="${safe(row.id)}">${en ? 'Reject' : 'বাতিল'}</button>` : row.state === 'approved' ? `<button class="mini-add" data-revoke="${safe(inviteId)}" data-request="${safe(row.id)}" data-token="${safe(row.accessToken || '')}">${en ? 'Revoke device' : 'ডিভাইস বাতিল'}</button>` : ''}</div>`).join('') : `<p class="guardian-empty">${en ? 'No guardian requests yet.' : 'এখনও কোনো অভিভাবক অনুরোধ নেই।'}</p>`}</article>`);
+    } catch (error) { console.error(error); }
+  }
+  if (seq !== managerSeq) return;
+  if (target.classList.contains('view-dashboard')) {
+    const card = target.querySelector('.launch-card.ochre .launch-top strong'); if (card) card.textContent = String(pending.length);
+    const summary = target.querySelector('.dashboard-columns > .surface-panel:last-child');
+    if (summary) summary.innerHTML = `<header><div><p>${en ? 'Guardians' : 'অভিভাবক'}</p><h2>${en ? 'Pending requests' : 'অপেক্ষমান অনুরোধ'}</h2></div><button class="text-button" data-view="guardians">${en ? 'View all →' : 'সব দেখুন →'}</button></header>${pending.length ? `<div class="request-list">${pending.slice(0, 3).map(row => `<article class="request-row"><span>${safe((row.guardianName || '?').slice(0, 2))}</span><div><strong>${safe(row.guardianName || '—')}</strong><small>${safe(row.studentName || '')}</small></div></article>`).join('')}</div>` : `<div class="empty-state"><strong>${en ? 'No pending requests' : 'কোনো অপেক্ষমান অনুরোধ নেই'}</strong><p>${en ? 'New requests will appear here.' : 'নতুন অনুরোধ এলে এখানে দেখা যাবে।'}</p></div>`}`;
+  }
+  target.querySelector('#onlineGuardianManager')?.remove();
   if (!target.classList.contains('view-guardians')) return;
-  panel.innerHTML = `<header><div><p>অনলাইন অভিভাবক অনুমতি</p><h2>শিক্ষার্থীভিত্তিক অনুমোদন</h2></div></header>${chunks.join('')}`; target.querySelector('.dashboard-contact')?.before(panel);
+  const panel = document.createElement('section');
+  panel.id = 'onlineGuardianManager';
+  panel.className = 'surface-panel online-guardian-manager';
+  panel.innerHTML = `<header><div><p>${en ? 'Online guardian permissions' : 'অনলাইন অভিভাবক অনুমতি'}</p><h2>${en ? 'Approvals by student' : 'শিক্ষার্থীভিত্তিক অনুমোদন'}</h2></div></header>${chunks.join('')}`;
+  target.querySelector('.dashboard-contact')?.before(panel);
   panel.querySelectorAll('[data-approve]').forEach(button => button.onclick = () => approveGuardianRequest(button.dataset.approve, button.dataset.request));
   panel.querySelectorAll('[data-reject]').forEach(button => button.onclick = () => rejectGuardianRequest(button.dataset.reject, button.dataset.request));
   panel.querySelectorAll('[data-revoke]').forEach(button => button.onclick = () => revokeGuardianAccess(button.dataset.revoke, button.dataset.request, button.dataset.token));
   panel.querySelectorAll('[data-end-room]').forEach(button => button.onclick = () => endGuardianRoom(button.dataset.endRoom, button.dataset.student));
 }
-function cloudCopy() { const lang = teacherLocale(), email = user?.email || ''; if (!user) return { title: lang === 'en' ? 'Cloud not connected' : 'ক্লাউড সংযুক্ত নয়', detail: lang === 'en' ? 'Sign in with Google' : 'Google দিয়ে সাইন-ইন' }; if (cloudState.kind === 'ok') return { title: lang === 'en' ? 'Cloud synced' : 'ক্লাউড সিঙ্ক হয়েছে', detail: email }; if (cloudState.kind === 'wait') return { title: lang === 'en' ? 'Saving to cloud…' : 'ক্লাউডে সংরক্ষণ হচ্ছে…', detail: email }; if (cloudState.errorCode === 'permission-denied') return { title: lang === 'en' ? 'Cloud permission problem' : 'ক্লাউড অনুমতি সমস্যা', detail: email || (lang === 'en' ? 'Local data remains available' : 'স্থানীয় তথ্য ব্যবহার করা যাবে') }; return { title: lang === 'en' ? 'Cloud sync failed' : 'ক্লাউড সিঙ্ক হয়নি', detail: email || (lang === 'en' ? 'Local data remains available' : 'স্থানীয় তথ্য ব্যবহার করা যাবে') }; }
-function renderCloudControl() { const mount = document.querySelector('#headerCloudSlot'); if (!mount) return; const copy = cloudCopy(), kind = cloudState.kind, icon = `<span class="cloud-icon-status ${kind}" aria-hidden="true"><svg viewBox="0 0 48 36" focusable="false"><path d="M14.5 29.5h20.3a8.2 8.2 0 0 0 1.2-16.3A12.5 12.5 0 0 0 12.2 16a6.8 6.8 0 0 0 2.3 13.5Z"/></svg><i class="cloud-dot"></i></span>`; mount.innerHTML = `<button class="profile-chip cloud-status-button cloud-status-${kind}" type="button" data-online-auth title="${safe(copy.title)}" aria-label="${safe(`${copy.title}. ${copy.detail}`)}">${icon}<div class="cloud-status-copy"><strong>${safe(copy.title)}</strong><small class="cloud-email">${safe(copy.detail)}</small></div></button>`; mount.querySelector('[data-online-auth]').onclick = () => { if (!user) { signIn(); return; } if (confirm(teacherLocale() === 'en' ? 'Do you want to log out from cloud sync?' : 'আপনি কি ক্লাউড সিঙ্ক থেকে লগ আউট করতে চান?')) signOut(auth); }; }
-function refreshGuardianRoomButtons() { const ready = Boolean(user && cloudState.kind === 'ok'); document.querySelectorAll('[data-guardian-room]').forEach(button => { button.disabled = !ready; button.textContent = ready ? t(teacherLocale(), 'room') : 'ক্লাউড সিঙ্ক প্রয়োজন'; button.title = ready ? '' : 'আগে Google সাইন-ইন ও ক্লাউড সিঙ্ক সম্পন্ন করুন'; }); }
+
+function closeCloudPopover() {
+  document.getElementById('cloudActionMenu')?.remove();
+  if (activeCloudMenuCloser) {
+    document.removeEventListener('click', activeCloudMenuCloser, true);
+    activeCloudMenuCloser = null;
+  }
+}
+
+function cloudCopy() {
+  const lang = teacherLocale();
+  const cached = readCloudMetaCache();
+  const signedIn = Boolean(user || cached.signedIn);
+  const email = user?.email || cached.email || '';
+  return cloudStatusCopy(cloudState.kind, { signedIn, email, lang, errorCode: cloudState.errorCode });
+}
+
+function renderCloudControl() {
+  const mount = document.querySelector('#headerCloudSlot');
+  if (!mount) return;
+  const copy = cloudCopy();
+  const kind = cloudState.kind;
+  const icon = cloudIconSvgMarkup(kind);
+  mount.innerHTML = `<button class="profile-chip cloud-status-button cloud-status-${kind}" type="button" data-online-auth title="${safe(copy.title)}" aria-label="${safe(`${copy.title}. ${copy.detail}`)}">${icon}<div class="cloud-status-copy"><strong>${safe(copy.title)}</strong><small class="cloud-email">${safe(copy.detail)}</small></div></button>`;
+  mount.querySelector('[data-online-auth]').onclick = async e => {
+    e.stopPropagation();
+    const lang = teacherLocale(), en = lang === 'en';
+    const cached = readCloudMetaCache();
+    if (!user && !cached.signedIn) {
+      signIn();
+      return;
+    }
+    if (cloudState.kind === 'err' && !user && navigator.onLine) {
+      setStatus('wait', t(lang, 'saving'));
+      try {
+        await ensureFirebase();
+        await firstAuthPromise;
+        if (user) { await syncOnLogin(); return; }
+      } catch {
+        setStatus('err', t(lang, 'failed'), 'unavailable');
+        return;
+      }
+      if (!user) { signIn(); return; }
+    }
+    if (document.getElementById('cloudActionMenu')) { closeCloudPopover(); return; }
+
+    closeCloudPopover();
+    const menu = document.createElement('div');
+    menu.id = 'cloudActionMenu';
+    menu.className = 'header-overflow-menu cloud-action-menu';
+    const lastAt = Number(localStorage.getItem(LAST_CLOUD_SYNC_AT_KEY) || 0);
+    const lastLine = lastAt ? dateText(lastAt, lang) : (en ? 'Not synced yet' : 'এখনও সিঙ্ক হয়নি');
+    menu.innerHTML = `
+      <div class="cloud-menu-summary">
+        <strong>${safe(copy.title)}</strong>
+        <small>${safe(user?.email || cached.email || '')}</small>
+        <small>${safe(en ? 'Last sync:' : 'শেষ সিঙ্ক:')} ${safe(lastLine)}</small>
+      </div>
+      <button type="button" class="overflow-menu-item" data-cloud-sync-now><span>↻</span><div><b>${en ? 'Sync now / Fetch saved data' : 'এখনই সিঙ্ক করুন / ডেটা আনুন'}</b><small>${en ? 'Check cloud & merge updates' : 'ক্লাউডের সংরক্ষিত ডেটা যাচাই করুন'}</small></div></button>
+      <button type="button" class="overflow-menu-item" data-cloud-signout><span>⎋</span><div><b>${en ? 'Sign out of cloud' : 'ক্লাউড থেকে লগ আউট'}</b><small>${en ? 'Keep local data on device' : 'স্থানীয় তথ্য এই ডিভাইসে থাকবে'}</small></div></button>
+    `;
+    const actionsBox = mount.closest('.header-actions') || mount.parentElement;
+    actionsBox?.appendChild(menu);
+
+    menu.querySelector('[data-cloud-sync-now]').onclick = async () => {
+      closeCloudPopover();
+      if (!navigator.onLine) {
+        setStatus('err', t(lang, 'failed'), 'unavailable');
+        toast(en ? 'No internet connection. Local data is safe.' : 'ইন্টারনেট সংযোগ নেই। স্থানীয় তথ্য নিরাপদ আছে।', 'error');
+        return;
+      }
+      await ensureFirebase().catch(() => null);
+      await firstAuthPromise;
+      if (user) await syncOnLogin();
+      else await signIn();
+    };
+    menu.querySelector('[data-cloud-signout]').onclick = async () => {
+      closeCloudPopover();
+      if (!confirm(en ? 'Do you want to log out from cloud sync?' : 'আপনি কি ক্লাউড সিঙ্ক থেকে লগ আউট করতে চান?')) return;
+      stopCloudListeners();
+      user = null;
+      saveCloudMetaCache({ signedIn: false, email: '', uid: '', kind: 'offline' });
+      try {
+        const sdk = await ensureFirebase();
+        await sdk.fbAuth.signOut(sdk.auth);
+      } catch (_) {}
+      setStatus('offline');
+    };
+
+    activeCloudMenuCloser = ev => {
+      if (!menu.contains(ev.target) && !mount.contains(ev.target)) closeCloudPopover();
+    };
+    setTimeout(() => { if (activeCloudMenuCloser) document.addEventListener('click', activeCloudMenuCloser, true); }, 0);
+  };
+}
+function refreshGuardianRoomButtons() {
+  const ready = Boolean(user && cloudState.kind === 'ok');
+  const en = teacherLocale() === 'en';
+  document.querySelectorAll('[data-guardian-room]').forEach(button => {
+    button.disabled = !ready;
+    button.textContent = ready ? t(teacherLocale(), 'room') : (en ? 'Cloud sync required' : 'ক্লাউড সিঙ্ক প্রয়োজন');
+    button.title = ready ? '' : (en ? 'Sign in with Google and complete cloud sync first' : 'আগে Google সাইন-ইন ও ক্লাউড সিঙ্ক সম্পন্ন করুন');
+  });
+}
 function decorate() { renderCloudControl(); refreshGuardianRoomButtons(); }
-function setStatus(kind, text = '', errorCode = '') { cloudState = { kind, message: text, errorCode }; document.querySelectorAll('.online-status').forEach(element => { element.className = `online-status ${kind}`; element.textContent = text || cloudCopy().title; }); renderCloudControl(); refreshGuardianRoomButtons(); }
-function syncError(error) { const code = String(error?.code || '').replace(/^firestore\//, ''); return code === 'permission-denied' ? 'permission-denied' : code; }
-const stableData = value => {
-  if (Array.isArray(value)) return value.map(stableData);
-  if (value && typeof value === 'object') return Object.keys(value).sort().reduce((out, key) => { if (key !== 'exportedAt') out[key] = stableData(value[key]); return out; }, {});
-  return value;
-};
-const fingerprint = value => JSON.stringify(stableData(value || {}));
+function setStatus(kind, text = '', errorCode = '') {
+  cloudState = { kind, message: text, errorCode };
+  saveCloudMetaCache({
+    signedIn: Boolean(user || (kind !== 'offline' && readCloudMetaCache().signedIn)),
+    email: user?.email || readCloudMetaCache().email || '',
+    uid: user?.uid || readCloudMetaCache().uid || '',
+    kind,
+    errorCode
+  });
+  document.querySelectorAll('.online-status').forEach(element => {
+    element.className = `online-status ${kind}`;
+    element.textContent = text || cloudCopy().title;
+  });
+  renderCloudControl();
+  refreshGuardianRoomButtons();
+}
+function syncError(error) {
+  const code = String(error?.code || '').replace(/^firestore\//, '');
+  if (!navigator.onLine || code === 'unavailable') return 'unavailable';
+  return code === 'permission-denied' ? 'permission-denied' : code;
+}
+
 const markLocalDirty = () => localStorage.setItem(SYNC_DIRTY_KEY, '1');
 const clearLocalDirty = () => localStorage.removeItem(SYNC_DIRTY_KEY);
-const localIsDirty = () => localStorage.getItem(SYNC_DIRTY_KEY) === '1';
 const downloadCloudBackup = remote => {
   if (!remote) return false;
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(remote, null, 2)], { type: 'application/json' }));
   link.download = `student-progress-cloud-before-local-upload-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.append(link);
-  link.click();
-  link.remove();
+  document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   return true;
 };
@@ -252,38 +570,40 @@ const downloadLocalBackup = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
   link.download = `student-progress-local-before-cloud-replace-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.append(link);
-  link.click();
-  link.remove();
+  document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   return true;
 };
-const applyCloudPayload = remote => {
-  dashboard().setState(remote.dashboard);
-  Object.entries(remote.workspaces || {}).forEach(([id, data]) => localStorage.setItem(workspaceKey(id), JSON.stringify(data)));
-  Object.entries(remote.workspacesNext || {}).forEach(([id, data]) => localStorage.setItem(workspaceNextKey(id), JSON.stringify(data)));
-  if (remote.routines !== undefined && remote.routines !== null) localStorage.setItem(ROUTINES_V1_KEY, JSON.stringify(remote.routines));
-  if (remote.routinesNext !== undefined && remote.routinesNext !== null) localStorage.setItem(ROUTINES_V2_KEY, JSON.stringify(remote.routinesNext));
-  if (remote.relationalDB !== undefined && remote.relationalDB !== null) {
-    localStorage.setItem(RELATIONAL_DB_KEY, JSON.stringify(remote.relationalDB));
-    localStorage.setItem('scholastic-ledger.relational-db.force-mirror', '1');
+
+async function push() {
+  if (!user || !dashboard()) return;
+  if (!navigator.onLine) {
+    markLocalDirty();
+    setStatus('err', t(teacherLocale(), 'failed'), 'unavailable');
+    return;
   }
-  if (remote.changedMarker !== undefined && remote.changedMarker !== null) localStorage.setItem(WORKSPACE_CHANGED_KEY, JSON.stringify(remote.changedMarker));
-  localStorage.setItem(SYNC_FINGERPRINT_KEY, fingerprint(remote));
-  localStorage.setItem(LAST_CLOUD_SYNC_AT_KEY, String(Date.now()));
-  clearLocalDirty();
-};
-async function push() { if (!user || !dashboard()) return; const payload = full(); if (!payload) return; try { await setDoc(doc(db, 'teachers', user.uid, 'snapshots', 'current'), { ownerUid: user.uid, savedAt: new Date().toISOString(), payload }); await pushGuardianSnapshots(); localStorage.setItem(SYNC_FINGERPRINT_KEY, fingerprint(payload)); localStorage.setItem(LAST_CLOUD_SYNC_AT_KEY, String(Date.now())); clearLocalDirty(); setStatus('ok', t(teacherLocale(), 'synced')); } catch (error) { console.error(error); markLocalDirty(); const code = syncError(error); setStatus('err', t(teacherLocale(), 'failed'), code); toast(code === 'permission-denied' ? (teacherLocale() === 'en' ? 'Cloud permission was denied. Local data is still safe on this device.' : 'ক্লাউড অনুমতি পাওয়া যায়নি। স্থানীয় তথ্য এই ডিভাইসে নিরাপদে আছে।') : (teacherLocale() === 'en' ? 'Cloud sync failed. Local data is still available.' : 'ক্লাউড সিঙ্ক হয়নি। স্থানীয় তথ্য ব্যবহার করা যাবে।'), 'error'); } }
-function queue() { markLocalDirty(); if (!user) return; clearTimeout(syncTimer); setStatus('wait', t(teacherLocale(), 'saving')); syncTimer = setTimeout(push, 1200); }
-const hasTeacherData = payload => Boolean(
-  (payload?.dashboard?.students || []).length ||
-  (payload?.dashboard?.batches || []).length ||
-  (payload?.dashboard?.trash || []).length ||
-  Object.keys(payload?.workspaces || {}).length ||
-  Object.keys(payload?.workspacesNext || {}).length ||
-  (payload?.routines || []).length ||
-  (extractRoutines(payload?.routinesNext) || []).length
-);
+  const payload = full();
+  if (!payload) return;
+  try {
+    const sdk = await ensureFirebase();
+    await pushTeacherAndGuardianSnapshots({ sdk, uid: user.uid, payload });
+    setStatus('ok', t(teacherLocale(), 'synced'));
+  } catch (error) {
+    console.error(error);
+    markLocalDirty();
+    const code = syncError(error);
+    setStatus('err', t(teacherLocale(), 'failed'), code);
+    toast(code === 'permission-denied' ? (teacherLocale() === 'en' ? 'Cloud permission was denied. Local data is still safe on this device.' : 'ক্লাউড অনুমতি পাওয়া যায়নি। স্থানীয় তথ্য এই ডিভাইসে নিরাপদে আছে।') : (teacherLocale() === 'en' ? 'Cloud sync failed. Local data is still available.' : 'ক্লাউড সিঙ্ক হয়নি। স্থানীয় তথ্য ব্যবহার করা যাবে।'), 'error');
+  }
+}
+function queue() {
+  markLocalDirty();
+  if (!user && !readCloudMetaCache().signedIn) return;
+  if (!navigator.onLine) { setStatus('err', t(teacherLocale(), 'failed'), 'unavailable'); return; }
+  clearTimeout(syncTimer);
+  setStatus('wait', t(teacherLocale(), 'saving'));
+  syncTimer = setTimeout(push, 1200);
+}
 function checkCrossPageWorkspaceChange() {
   try {
     const marker = JSON.parse(localStorage.getItem(WORKSPACE_CHANGED_KEY) || 'null');
@@ -293,75 +613,108 @@ function checkCrossPageWorkspaceChange() {
 }
 async function syncOnLogin() {
   if (!user) return;
-  checkCrossPageWorkspaceChange();
-  const reference = doc(db, 'teachers', user.uid, 'snapshots', 'current');
-  setStatus('wait', t(teacherLocale(), 'saving'));
-  try {
-    const remoteSnap = await getDoc(reference);
-    const local = full();
-    const remote = remoteSnap.exists() ? remoteSnap.data()?.payload : null;
-    if (remote && hasTeacherData(remote) && local && hasTeacherData(local)) {
-      const localFingerprint = fingerprint(local);
-      const remoteFingerprint = fingerprint(remote);
-      const baseFingerprint = localStorage.getItem(SYNC_FINGERPRINT_KEY) || '';
-      if (localFingerprint === remoteFingerprint) {
-        localStorage.setItem(SYNC_FINGERPRINT_KEY, localFingerprint);
-        clearLocalDirty();
-      } else if (baseFingerprint && remoteFingerprint === baseFingerprint) {
-        // Cloud has not changed since the last sync, so this device holds the newer work (for example edits made inside the student workspace page).
-        // Upload it automatically. No popup, and nothing on this device is replaced.
+  if (inFlightSync) return inFlightSync;
+  inFlightSync = (async () => {
+    if (!navigator.onLine) {
+      setStatus('err', t(teacherLocale(), 'failed'), 'unavailable');
+      return;
+    }
+    checkCrossPageWorkspaceChange();
+    let sdk;
+    try {
+      sdk = await ensureFirebase();
+    } catch {
+      setStatus('err', t(teacherLocale(), 'failed'), 'unavailable');
+      return;
+    }
+    if (!user) return;
+    const reference = sdk.fbDb.doc(sdk.db, 'teachers', user.uid, 'snapshots', 'current');
+    setStatus('wait', t(teacherLocale(), 'saving'));
+    let conflictSkipped = false;
+    try {
+      const remoteSnap = await sdk.fbDb.getDoc(reference);
+      const local = full();
+      const remote = remoteSnap.exists() ? remoteSnap.data()?.payload : null;
+      if (remote && hasTeacherData(remote) && local && hasTeacherData(local)) {
+        const localFingerprint = fingerprint(local);
+        const remoteFingerprint = fingerprint(remote);
+        const baseFingerprint = localStorage.getItem(SYNC_FINGERPRINT_KEY) || '';
+        if (localFingerprint === remoteFingerprint) {
+          localStorage.setItem(SYNC_FINGERPRINT_KEY, localFingerprint);
+          localStorage.setItem(LAST_CLOUD_SYNC_AT_KEY, String(Date.now()));
+          clearLocalDirty();
+        } else if (baseFingerprint && remoteFingerprint === baseFingerprint) {
+          await push();
+        } else {
+          const localChanged = !baseFingerprint || localFingerprint !== baseFingerprint;
+          const en = teacherLocale() === 'en';
+          const useCloud = confirm(localChanged
+            ? (en
+              ? 'This device and the cloud both have different data.\n\nOK = bring the cloud data to this device (a backup of this device is downloaded first).\nCancel = keep this device data and upload it to the cloud (a backup of the cloud copy is downloaded first).'
+              : 'এই ডিভাইস ও ক্লাউড—দুই জায়গাতেই আলাদা তথ্য আছে।\n\nঠিক আছে = ক্লাউডের তথ্য এই ডিভাইসে আনুন (আগে এই ডিভাইসের ব্যাকআপ ডাউনলোড হবে)।\nবাতিল = এই ডিভাইসের তথ্য রাখুন ও ক্লাউডে আপলোড করুন (আগে ক্লাউডের ব্যাকআপ ডাউনলোড হবে)।')
+            : (en
+              ? 'The cloud has newer data, and this device has no changes since the last sync.\n\nOK = bring the cloud data to this device (a backup of this device is downloaded first).\nCancel = leave this device as it is.'
+              : 'ক্লাউডে নতুন তথ্য আছে, আর শেষ সিঙ্কের পর এই ডিভাইসে কোনো পরিবর্তন হয়নি।\n\nঠিক আছে = ক্লাউডের তথ্য এই ডিভাইসে আনুন (আগে এই ডিভাইসের ব্যাকআপ ডাউনলোড হবে)।\nবাতিল = এই ডিভাইস যেমন আছে তেমনই থাকবে।'));
+          if (useCloud) {
+            downloadLocalBackup();
+            applyCloudPayloadToStorage(remote);
+            toast(en ? 'Cloud backup restored to this browser.' : 'ক্লাউড ব্যাকআপ এই ব্রাউজারে পুনরুদ্ধার হয়েছে।');
+          } else if (localChanged) {
+            downloadCloudBackup(remote);
+            await push();
+          } else {
+            conflictSkipped = true;
+          }
+        }
+      } else if (remote && hasTeacherData(remote) && (!local || !hasTeacherData(local))) {
+        applyCloudPayloadToStorage(remote);
+        toast(teacherLocale() === 'en' ? 'Cloud backup restored to this browser.' : 'ক্লাউড ব্যাকআপ এই ব্রাউজারে পুনরুদ্ধার হয়েছে।');
+      } else if ((!remote || !hasTeacherData(remote)) && local && hasTeacherData(local)) {
         await push();
       } else {
-        // The cloud copy changed since the last sync. Never guess: ask, with clear wording. Backups are downloaded before anything is replaced.
-        const localChanged = !baseFingerprint || localFingerprint !== baseFingerprint;
-        const en = teacherLocale() === 'en';
-        const useCloud = confirm(localChanged
-          ? (en
-            ? 'This device and the cloud both have different data.\n\nOK = bring the cloud data to this device (a backup of this device is downloaded first).\nCancel = keep this device data and upload it to the cloud (a backup of the cloud copy is downloaded first).'
-            : 'এই ডিভাইস ও ক্লাউড—দুই জায়গাতেই আলাদা তথ্য আছে।\n\nঠিক আছে = ক্লাউডের তথ্য এই ডিভাইসে আনুন (আগে এই ডিভাইসের ব্যাকআপ ডাউনলোড হবে)।\nবাতিল = এই ডিভাইসের তথ্য রাখুন ও ক্লাউডে আপলোড করুন (আগে ক্লাউডের ব্যাকআপ ডাউনলোড হবে)।')
-          : (en
-            ? 'The cloud has newer data, and this device has no changes since the last sync.\n\nOK = bring the cloud data to this device (a backup of this device is downloaded first).\nCancel = leave this device as it is.'
-            : 'ক্লাউডে নতুন তথ্য আছে, আর শেষ সিঙ্কের পর এই ডিভাইসে কোনো পরিবর্তন হয়নি।\n\nঠিক আছে = ক্লাউডের তথ্য এই ডিভাইসে আনুন (আগে এই ডিভাইসের ব্যাকআপ ডাউনলোড হবে)।\nবাতিল = এই ডিভাইস যেমন আছে তেমনই থাকবে।'));
-        if (useCloud) {
-          downloadLocalBackup();
-          applyCloudPayload(remote);
-        } else if (localChanged) {
-          downloadCloudBackup(remote);
-          await push();
-        }
+        clearLocalDirty();
+        localStorage.setItem(LAST_CLOUD_SYNC_AT_KEY, String(Date.now()));
       }
-    } else if (remote && hasTeacherData(remote) && (!local || !hasTeacherData(local))) {
-      applyCloudPayload(remote);
-      toast(teacherLocale() === 'en' ? 'Cloud backup restored to this browser.' : 'ক্লাউড ব্যাকআপ এই ব্রাউজারে পুনরুদ্ধার হয়েছে।');
-    } else if ((!remote || !hasTeacherData(remote)) && local && hasTeacherData(local)) {
-      await push();
+      stopTeacherSnapshot?.();
+      stopTeacherSnapshot = sdk.fbDb.onSnapshot(reference, () => {}, error => {
+        if (!user) return;
+        console.error(error);
+        setStatus('err', t(teacherLocale(), 'failed'), syncError(error));
+      });
+      if (conflictSkipped) setStatus('err', t(teacherLocale(), 'failed'), 'conflict-skipped');
+      else if (cloudState.kind !== 'err') setStatus('ok', t(teacherLocale(), 'synced'));
+    } catch (error) {
+      if (!user) return;
+      console.error(error);
+      const code = syncError(error);
+      setStatus('err', t(teacherLocale(), 'failed'), code);
+      toast(code === 'permission-denied' ? (teacherLocale() === 'en' ? 'Firebase denied this account’s cloud access. Check the published Firestore rules and project.' : 'Firebase এই অ্যাকাউন্টের ক্লাউড অনুমতি দেয়নি। Firestore Rules ও প্রকল্প যাচাই করুন।') : (teacherLocale() === 'en' ? 'Cloud sync could not start.' : 'ক্লাউড সিঙ্ক শুরু করা যায়নি।'), 'error');
     }
-    stopTeacherSnapshot?.();
-    stopTeacherSnapshot = onSnapshot(reference, () => {}, error => { console.error(error); setStatus('err', t(teacherLocale(), 'failed'), syncError(error)); });
-    if (cloudState.kind !== 'err') setStatus('ok', t(teacherLocale(), 'synced'));
-  } catch (error) {
-    console.error(error);
-    const code = syncError(error);
-    setStatus('err', t(teacherLocale(), 'failed'), code);
-    toast(code === 'permission-denied' ? (teacherLocale() === 'en' ? 'Firebase denied this account’s cloud access. Check the published Firestore rules and project.' : 'Firebase এই অ্যাকাউন্টের ক্লাউড অনুমতি দেয়নি। Firestore Rules ও প্রকল্প যাচাই করুন।') : (teacherLocale() === 'en' ? 'Cloud sync could not start.' : 'ক্লাউড সিঙ্ক শুরু করা যায়নি।'), 'error');
-  }
+  })().finally(() => { inFlightSync = null; });
+  return inFlightSync;
 }
 
-// Google is the only supported cloud provider. A function declaration (not a const) is used so
-// the header control and the entry gate can both reach it regardless of evaluation order.
 async function signIn() {
   const isNative = Boolean(globalThis.Capacitor?.isNativePlatform?.() || globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__);
   if (isNative) {
     toast(teacherLocale() === 'en' ? 'Packaged app uses local offline storage first; native OAuth bridge is configured at build time.' : 'প্যাকেজড অ্যাপে স্থানীয় স্টোরেজ সক্রিয় আছে; নেটিভ Google সাইন-ইন আলাদা বিল্ড অ্যাডাপ্টারে যুক্ত হবে।', 'error');
     return;
   }
+  if (!navigator.onLine) {
+    setStatus('err', t(teacherLocale(), 'failed'), 'unavailable');
+    toast(teacherLocale() === 'en' ? 'No internet connection. Connect to sign in with Google.' : 'ইন্টারনেট সংযোগ নেই। Google সাইন-ইন করতে ইন্টারনেট চালু করুন।', 'error');
+    return;
+  }
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    const sdk = await ensureFirebase();
+    await sdk.fbAuth.signInWithPopup(sdk.auth, new sdk.fbAuth.GoogleAuthProvider());
   } catch (error) {
     console.error('Google sign-in failed', error);
     const code = String(error?.code || '').replace(/^auth\//, '');
-    // Closing the Google window is a normal user choice, not a sync failure.
-    if (code === 'popup-closed-by-user' || code === 'cancelled-popup-request' || code === 'user-cancelled') { setStatus('offline'); return; }
+    if (code === 'popup-closed-by-user' || code === 'cancelled-popup-request' || code === 'user-cancelled') {
+      setStatus(user ? cloudState.kind : 'offline');
+      return;
+    }
     setStatus('err', t(teacherLocale(), 'failed'), code);
     toast(code === 'unauthorized-domain' ? (teacherLocale() === 'en' ? 'This site address is not authorised in Firebase Authentication.' : 'এই সাইট ঠিকানাটি Firebase Authentication-এ অনুমোদিত নয়।') : code === 'popup-blocked' ? (teacherLocale() === 'en' ? 'The browser blocked the Google sign-in window. Allow pop-ups and try again.' : 'ব্রাউজার Google সাইন-ইন উইন্ডো আটকে দিয়েছে। পপ-আপ অনুমতি দিয়ে আবার চেষ্টা করুন।') : (teacherLocale() === 'en' ? 'Google sign-in could not be completed. Local data is still safe on this device.' : 'Google সাইন-ইন সম্পন্ন হয়নি। স্থানীয় তথ্য এই ডিভাইসে নিরাপদে আছে।'), 'error');
   }
@@ -370,7 +723,7 @@ async function signIn() {
 const urlParams = new URLSearchParams(location.search);
 const inviteId = urlParams.get('guardianInvite');
 const previewStudentId = urlParams.get('previewGuardian');
-const previewBackUrl = urlParams.get('from') || '';
+const previewBackUrl = safeSameOriginUrl(urlParams.get('from') || '');
 
 const resumeGuardian = async () => {
   if (user || inviteId || previewStudentId) return;
@@ -387,9 +740,10 @@ window.SPTGuardianWorkspace = {
   signedIn: () => Boolean(user)
 };
 
-// Publish the public bridge before registering callbacks so a callback error cannot hide the API.
 window.SPTOnline = {
   queue,
+  push,
+  syncOnLogin,
   signIn,
   signedIn: () => Boolean(user),
   createOrGetRoom,
@@ -401,7 +755,6 @@ window.SPTOnline = {
   endGuardianRoom
 };
 
-// Guardian entry or explicit local preview must win over teacher boot.
 if (previewStudentId) {
   setTimeout(() => {
     const ok = previewGuardian(previewStudentId, previewBackUrl);
@@ -418,13 +771,25 @@ if (previewStudentId) {
   });
 }
 
-try {
-  onAuthStateChanged(auth, next => {
+let authBound = false;
+function bindAuthListener() {
+  if (authBound || !auth || !fbAuth) return;
+  authBound = true;
+  fbAuth.onAuthStateChanged(auth, next => {
     try {
       user = next;
-      // A Guardian invitation or local preview is independent of teacher sign-in.
+      if (!authSettledOnce) {
+        authSettledOnce = true;
+        resolveFirstAuth?.(next);
+      }
       if (inviteId || previewStudentId) return;
-      if (!user) cloudState = { kind: 'offline', message: '', errorCode: '' };
+      if (!user) {
+        stopCloudListeners();
+        cloudState = { kind: 'offline', message: '', errorCode: '' };
+        saveCloudMetaCache({ signedIn: false, email: '', uid: '', kind: 'offline' });
+      } else {
+        saveCloudMetaCache({ signedIn: true, email: user.email || '', uid: user.uid || '', kind: navigator.onLine ? 'wait' : 'err' });
+      }
       setTimeout(() => {
         decorate();
         if (user) syncOnLogin();
@@ -436,19 +801,41 @@ try {
       setStatus('err', t(teacherLocale(), 'failed'), 'startup-error');
     }
   });
-} catch (error) {
-  console.error('Cloud auth listener failed', error);
-  setStatus('err', t(teacherLocale(), 'failed'), 'startup-error');
 }
 
+if (!inviteId && !previewStudentId) {
+  decorate();
+  if (navigator.onLine) {
+    ensureFirebase().catch(() => {
+      if (readCloudMetaCache().signedIn) setStatus('err', t(teacherLocale(), 'failed'), 'unavailable');
+      else decorate();
+    });
+  } else if (readCloudMetaCache().signedIn) {
+    setStatus('err', t(teacherLocale(), 'failed'), 'unavailable');
+  }
+}
+
+window.addEventListener('online', () => {
+  if (inviteId || previewStudentId) return;
+  ensureFirebase().then(async () => {
+    await firstAuthPromise;
+    if (user) syncOnLogin();
+  }).catch(() => {});
+});
+window.addEventListener('offline', () => {
+  if (inviteId || previewStudentId) return;
+  if (user || readCloudMetaCache().signedIn) setStatus('err', t(teacherLocale(), 'failed'), 'unavailable');
+});
 window.addEventListener('spt-render', () => {
   setTimeout(() => {
-    if (!inviteId) {
+    closeCloudPopover();
+    if (!inviteId && !previewStudentId) {
       decorate();
       guardianManager();
     }
   }, 0);
 });
 window.addEventListener('spt-workspace-saved', () => {
-  if (!inviteId) queue();
+  if (!inviteId && !previewStudentId) queue();
 });
+window.addEventListener('beforeunload', closeCloudPopover);

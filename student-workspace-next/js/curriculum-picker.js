@@ -10,8 +10,9 @@ import {
   parseClassNo,
   normalizeText
 } from '../../js/curriculum-db.js';
+import { bi, isEn, labelBuiltIn, num } from './i18n.js?v=stage2-3';
 
-const titleOf = node => node?.title || node?.name || node?.number || 'নামহীন পাঠ';
+const titleOf = node => node?.title || node?.name || node?.number || bi('নামহীন পাঠ', 'Untitled topic');
 
 let activeEscHandler = null;
 const close = () => {
@@ -75,18 +76,18 @@ export async function openCurriculumPicker(options = {}) {
   const header = document.createElement('header');
   const hLeft = document.createElement('div');
   const pKicker = document.createElement('p');
-  pKicker.textContent = 'সিলেবাস ও Auto-Library (স্মার্ট কোয়েরি)';
+  pKicker.textContent = bi('সিলেবাস ও Auto-Library (স্মার্ট কোয়েরি)', 'Curriculum & Auto-Library (Smart Query)');
   const h2 = document.createElement('h2');
   h2.id = 'spt-curriculum-title';
-  h2.textContent = rawSubject ? `${rawSubject} · পাঠ বেছে নিন` : 'আজকের পাঠ / টপিক বেছে নিন';
+  h2.textContent = rawSubject ? `${labelBuiltIn(rawSubject)} · ${bi('পাঠ বেছে নিন', 'Pick a topic')}` : bi('আজকের পাঠ / টপিক বেছে নিন', 'Choose Today’s Lesson / Topic');
   const smallSub = document.createElement('small');
-  smallSub.textContent = 'বইয়ের পাঠ অথবা আপনার সংরক্ষিত Auto-Library থেকে নির্বাচন করুন—পরে যেকোনো সময় সম্পাদনা করা যাবে।';
+  smallSub.textContent = bi('বইয়ের পাঠ অথবা আপনার সংরক্ষিত Auto-Library থেকে নির্বাচন করুন—পরে যেকোনো সময় সম্পাদনা করা যাবে।', 'Select from textbook chapters, patterns, or your saved Auto-Library — editable anytime.');
   hLeft.append(pKicker, h2, smallSub);
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'spt-curriculum-close';
-  closeBtn.setAttribute('aria-label', 'বন্ধ করুন');
+  closeBtn.setAttribute('aria-label', bi('বন্ধ করুন', 'Close'));
   closeBtn.textContent = '×';
   closeBtn.onclick = close;
   header.append(hLeft, closeBtn);
@@ -96,11 +97,11 @@ export async function openCurriculumPicker(options = {}) {
   banner.className = 'spt-smart-banner';
   const badgeBook = document.createElement('span');
   badgeBook.className = 'spt-badge-book';
-  badgeBook.textContent = 'লোড হচ্ছে…';
+  badgeBook.textContent = bi('লোড হচ্ছে…', 'Loading…');
   const toggleBtn = document.createElement('button');
   toggleBtn.type = 'button';
   toggleBtn.className = 'spt-change-link';
-  toggleBtn.textContent = 'কারিকুলাম / শ্রেণি / বই পরিবর্তন';
+  toggleBtn.textContent = bi('কারিকুলাম / শ্রেণি / বই পরিবর্তন', 'Change curriculum / class / book');
   banner.append(badgeBook, toggleBtn);
 
   // Override fields (Curriculum, Class 1-10, Book)
@@ -109,31 +110,31 @@ export async function openCurriculumPicker(options = {}) {
   fieldsDiv.hidden = true;
 
   const curLabel = document.createElement('label');
-  curLabel.textContent = 'পাঠ্যক্রম';
+  curLabel.textContent = bi('পাঠ্যক্রম', 'Curriculum');
   const curSelect = document.createElement('select');
   CURRICULA_ROWS.forEach(c => {
     const opt = document.createElement('option');
     opt.value = c.id;
-    opt.textContent = c.nameBn;
+    opt.textContent = bi(c.nameBn, c.nameEn || c.nameBn);
     opt.selected = c.id === currentCurriculum;
     curSelect.appendChild(opt);
   });
   curLabel.appendChild(curSelect);
 
   const clsLabel = document.createElement('label');
-  clsLabel.textContent = 'শ্রেণি (১–১০)';
+  clsLabel.textContent = bi('শ্রেণি (১–১০)', 'Class (1–10)');
   const clsSelect = document.createElement('select');
   for (let i = 1; i <= 10; i++) {
     const opt = document.createElement('option');
     opt.value = String(i);
-    opt.textContent = `শ্রেণি ${i}`;
+    opt.textContent = `${bi('শ্রেণি', 'Class')} ${num(i)}`;
     opt.selected = i === currentClass;
     clsSelect.appendChild(opt);
   }
   clsLabel.appendChild(clsSelect);
 
   const bookLabel = document.createElement('label');
-  bookLabel.textContent = 'বই / বিষয়';
+  bookLabel.textContent = bi('বই / বিষয়', 'Book / Subject');
   const bookSelect = document.createElement('select');
   bookLabel.appendChild(bookSelect);
 
@@ -141,7 +142,9 @@ export async function openCurriculumPicker(options = {}) {
 
   toggleBtn.onclick = () => {
     fieldsDiv.hidden = !fieldsDiv.hidden;
-    toggleBtn.textContent = fieldsDiv.hidden ? 'কারিকুলাম / শ্রেণি / বই পরিবর্তন' : 'লুকান';
+    toggleBtn.textContent = fieldsDiv.hidden
+      ? bi('কারিকুলাম / শ্রেণি / বই পরিবর্তন', 'Change curriculum / class / book')
+      : bi('লুকান', 'Hide');
   };
 
   // Mode tabs (All / Official Book / Question Patterns / Auto-Library)
@@ -155,7 +158,7 @@ export async function openCurriculumPicker(options = {}) {
   const searchInput = document.createElement('input');
   searchInput.type = 'search';
   searchInput.className = 'spt-curriculum-search';
-  searchInput.placeholder = 'পাঠ, অধ্যায়, প্রশ্নের ধরন (যেমন: Narration, সন্ধি) খুঁজুন…';
+  searchInput.placeholder = bi('পাঠ, অধ্যায়, প্রশ্নের ধরন (যেমন: Narration, সন্ধি) খুঁজুন…', 'Search lesson, chapter, or pattern (e.g. Narration)…');
   searchBar.appendChild(searchInput);
 
   // Topics list host
@@ -167,19 +170,19 @@ export async function openCurriculumPicker(options = {}) {
   quickAddBox.className = 'spt-quick-custom';
   const quickMode = document.createElement('select');
   quickMode.className = 'spt-curriculum-search';
-  quickMode.innerHTML = '<option value="book">Auto-Library পাঠ</option><option value="pattern">প্রশ্নের ধরন (Pattern)</option>';
+  quickMode.innerHTML = `<option value="book">${bi('Auto-Library পাঠ', 'Auto-Library Topic')}</option><option value="pattern">${bi('প্রশ্নের ধরন (Pattern)', 'Question Pattern')}</option>`;
   const quickTitle = document.createElement('input');
   quickTitle.type = 'text';
   quickTitle.className = 'spt-curriculum-search';
-  quickTitle.placeholder = 'নতুন পাঠ বা প্রশ্নের ধরন লিখুন…';
+  quickTitle.placeholder = bi('নতুন পাঠ বা প্রশ্নের ধরন লিখুন…', 'Write new topic or question pattern…');
   const quickSubs = document.createElement('input');
   quickSubs.type = 'text';
   quickSubs.className = 'spt-curriculum-search';
-  quickSubs.placeholder = 'সাব-টপিক (ঐচ্ছিক, যেমন: ৪.১, CQ)';
+  quickSubs.placeholder = bi('সাব-টপিক (ঐচ্ছিক, যেমন: ৪.১, CQ)', 'Subtopics (optional, e.g. 4.1, CQ)');
   const quickBtn = document.createElement('button');
   quickBtn.type = 'button';
   quickBtn.className = 'spt-quick-save-btn';
-  quickBtn.textContent = '＋ যোগ ও ব্যবহার করুন';
+  quickBtn.textContent = bi('＋ যোগ ও ব্যবহার করুন', '＋ Add & Use');
   quickAddBox.append(quickMode, quickTitle, quickSubs, quickBtn);
 
   // Footer
@@ -187,7 +190,7 @@ export async function openCurriculumPicker(options = {}) {
   const manualBtn = document.createElement('button');
   manualBtn.type = 'button';
   manualBtn.className = 'spt-curriculum-manual';
-  manualBtn.textContent = 'নিজে লিখব';
+  manualBtn.textContent = bi('নিজে লিখব', 'Type manually');
   manualBtn.onclick = () => {
     close();
     if (options.input?.focus) options.input.focus();
@@ -251,9 +254,9 @@ export async function openCurriculumPicker(options = {}) {
   const paintModeTabs = () => {
     modeTabs.innerHTML = '';
     [
-      ['all', 'সব ধরন'],
-      ['book', '📚 অফিশিয়াল বই'],
-      ['pattern', '🎯 প্রশ্নের ধরন'],
+      ['all', bi('সব ধরন', 'All')],
+      ['book', bi('📚 অফিশিয়াল বই', '📚 Official Books')],
+      ['pattern', bi('🎯 প্রশ্নের ধরন', '🎯 Question Patterns')],
       ['custom', '✨ Auto-Library']
     ].forEach(([id, label]) => {
       const b = document.createElement('button');
@@ -287,13 +290,13 @@ export async function openCurriculumPicker(options = {}) {
     if (patternMatches.length) {
       const h = document.createElement('div');
       h.className = 'spt-section-head';
-      h.textContent = `🎯 ${patternData.packTitle} (${patternMatches.length})`;
+      h.textContent = `🎯 ${patternData.packTitle} (${num(patternMatches.length)})`;
       topicsHost.appendChild(h);
 
       patternMatches.forEach(pat => {
         topicsHost.appendChild(buildNodeButton({
           title: pat.title,
-          subtitle: `${pat.category || 'প্রশ্নের ধরন'}${pat.source === 'teacher-pattern' ? ' · কাস্টম প্যাক' : ''}`,
+          subtitle: `${pat.category || bi('প্রশ্নের ধরন', 'Question Pattern')}${pat.source === 'teacher-pattern' ? bi(' · কাস্টম প্যাক', ' · Custom Pack') : ''}`,
           badges: pat.subtopics || [],
           onClick: () => selectResult({
             topic: pat.title,
@@ -319,13 +322,13 @@ export async function openCurriculumPicker(options = {}) {
     if (customItems.length) {
       const h = document.createElement('div');
       h.className = 'spt-section-head';
-      h.textContent = `✨ আপনার Auto-Library (${customItems.length})`;
+      h.textContent = `${bi('✨ আপনার Auto-Library', '✨ Your Auto-Library')} (${num(customItems.length)})`;
       topicsHost.appendChild(h);
 
       customItems.forEach(item => {
         topicsHost.appendChild(buildNodeButton({
           title: item.title,
-          subtitle: `ব্যবহৃত ${item.usageCount || 1} বার · ${item.academicYear || ''}`,
+          subtitle: `${bi('ব্যবহৃত', 'Used')} ${num(item.usageCount || 1)} ${bi('বার', 'time(s)')} · ${item.academicYear || ''}`,
           badges: item.subtopics || [],
           onClick: () => selectResult({ topic: item.title, subtopics: item.subtopics || [], track: 'book', editionYear: item.academicYear, saveCustom: true })
         }));
@@ -343,17 +346,17 @@ export async function openCurriculumPicker(options = {}) {
     if (filteredLeaves.length) {
       const h = document.createElement('div');
       h.className = 'spt-section-head';
-      h.textContent = `📚 অফিশিয়াল NCTB বই (${filteredLeaves.length})`;
+      h.textContent = `${bi('📚 অফিশিয়াল NCTB বই', '📚 Official NCTB Textbooks')} (${num(filteredLeaves.length)})`;
       topicsHost.appendChild(h);
 
       filteredLeaves.forEach(node => {
         const trail = node.ancestorTitles?.length ? node.ancestorTitles.join(' › ') : '';
-        const meta = [trail, node.page ? `পৃষ্ঠা ${node.page}` : ''].filter(Boolean).join(' · ');
+        const meta = [trail, node.page ? `${bi('পৃষ্ঠা', 'Page')} ${num(node.page)}` : ''].filter(Boolean).join(' · ');
         const subHint = node.number ? [node.number] : [];
         topicsHost.appendChild(buildNodeButton({
           title: titleOf(node),
           subtitle: meta,
-          badges: node.flags?.includes('needs-photo-check') ? ['যাচাই প্রয়োজন'] : [],
+          badges: node.flags?.includes('needs-photo-check') ? [bi('যাচাই প্রয়োজন', 'Needs verification')] : [],
           onClick: () => selectResult({
             topic: titleOf(node),
             subtopics: subHint,
@@ -367,15 +370,16 @@ export async function openCurriculumPicker(options = {}) {
       const empty = document.createElement('p');
       empty.className = 'spt-curriculum-empty';
       empty.textContent = currentLoaded?.available
-        ? 'এই অনুসন্ধানে কোনো পাঠ পাওয়া যায়নি। নিচে লিখে Auto-Library-তে যোগ করতে পারেন।'
-        : `শ্রেণি ${currentClass} (${CURRICULA_ROWS.find(c => c.id === currentCurriculum)?.nameBn || currentCurriculum})-এর বইয়ের ২০২৭ সংস্করণ এখনো লোড হয়নি—নিচে লিখে Auto-Library বা প্রশ্নের ধরনে সংরক্ষণ করুন।`;
+        ? bi('এই অনুসন্ধানে কোনো পাঠ পাওয়া যায়নি। নিচে লিখে Auto-Library-তে যোগ করতে পারেন।', 'No topics matched this search. Save a custom topic to Auto-Library below.')
+        : bi(`শ্রেণি ${currentClass} (${CURRICULA_ROWS.find(c => c.id === currentCurriculum)?.nameBn || currentCurriculum})-এর বইয়ের ২০২৭ সংস্করণ এখনো লোড হয়নি—নিচে লিখে Auto-Library বা প্রশ্নের ধরনে সংরক্ষণ করুন।`, `Class ${currentClass} textbook edition not loaded yet — save into Auto-Library or Question Patterns below.`);
       topicsHost.appendChild(empty);
     }
   };
 
   const loadSelection = async () => {
-    const curLabelText = CURRICULA_ROWS.find(c => c.id === currentCurriculum)?.nameBn || currentCurriculum;
-    badgeBook.textContent = `${curLabelText} · শ্রেণি ${currentClass} · লোড হচ্ছে…`;
+    const curRow = CURRICULA_ROWS.find(c => c.id === currentCurriculum);
+    const curLabelText = (isEn() ? curRow?.nameEn : curRow?.nameBn) || currentCurriculum;
+    badgeBook.textContent = `${curLabelText} · ${bi('শ্রেণি', 'Class')} ${num(currentClass)} · ${bi('লোড হচ্ছে…', 'Loading…')}`;
     currentLoaded = await CurriculumDB.loadClassEdition({ curriculum: currentCurriculum, classNo: currentClass });
 
     bookSelect.innerHTML = '';
@@ -383,7 +387,7 @@ export async function openCurriculumPicker(options = {}) {
     if (books.length) {
       const allOpt = document.createElement('option');
       allOpt.value = '';
-      allOpt.textContent = 'সব বই';
+      allOpt.textContent = bi('সব বই', 'All books');
       bookSelect.appendChild(allOpt);
       let matchedId = '';
       books.forEach(b => {
@@ -397,15 +401,15 @@ export async function openCurriculumPicker(options = {}) {
       bookSelect.disabled = false;
       const pickedBook = books.find(b => b.id === bookSelect.value);
       badgeBook.textContent = pickedBook
-        ? `${curLabelText} · শ্রেণি ${currentClass} · ${pickedBook.bookTitle} (${currentLoaded.edition?.academicYear || ''})`
-        : `${curLabelText} · শ্রেণি ${currentClass} · ${rawSubject || 'সব বই'} (Auto-Library সক্রিয়)`;
+        ? `${curLabelText} · ${bi('শ্রেণি', 'Class')} ${num(currentClass)} · ${pickedBook.bookTitle} (${currentLoaded.edition?.academicYear || ''})`
+        : `${curLabelText} · ${bi('শ্রেণি', 'Class')} ${num(currentClass)} · ${labelBuiltIn(rawSubject) || bi('সব বই', 'All books')} (Auto-Library)`;
     } else {
       const opt = document.createElement('option');
       opt.value = '';
-      opt.textContent = rawSubject || 'Auto-Library মোড';
+      opt.textContent = labelBuiltIn(rawSubject) || bi('Auto-Library মোড', 'Auto-Library Mode');
       bookSelect.appendChild(opt);
       bookSelect.disabled = true;
-      badgeBook.textContent = `${curLabelText} · শ্রেণি ${currentClass} · Auto-Library সক্রিয়`;
+      badgeBook.textContent = `${curLabelText} · ${bi('শ্রেণি', 'Class')} ${num(currentClass)} · Auto-Library`;
     }
     renderList();
   };
@@ -414,13 +418,14 @@ export async function openCurriculumPicker(options = {}) {
   clsSelect.onchange = () => { currentClass = Number(clsSelect.value); loadSelection(); };
   bookSelect.onchange = () => {
     const picked = currentLoaded?.books?.find(b => b.id === bookSelect.value);
-    const curLabelText = CURRICULA_ROWS.find(c => c.id === currentCurriculum)?.nameBn || currentCurriculum;
+    const curRow = CURRICULA_ROWS.find(c => c.id === currentCurriculum);
+    const curLabelText = (isEn() ? curRow?.nameEn : curRow?.nameBn) || currentCurriculum;
     if (picked) {
       resolvedSubjectKey = picked.subjectKey;
-      badgeBook.textContent = `${curLabelText} · শ্রেণি ${currentClass} · ${picked.bookTitle} (${currentLoaded.edition?.academicYear || ''})`;
+      badgeBook.textContent = `${curLabelText} · ${bi('শ্রেণি', 'Class')} ${num(currentClass)} · ${picked.bookTitle} (${currentLoaded.edition?.academicYear || ''})`;
     } else {
       resolvedSubjectKey = CurriculumDB.resolveSubjectKey(rawSubject) || '';
-      badgeBook.textContent = `${curLabelText} · শ্রেণি ${currentClass} · সব বই (${currentLoaded?.edition?.academicYear || ''})`;
+      badgeBook.textContent = `${curLabelText} · ${bi('শ্রেণি', 'Class')} ${num(currentClass)} · ${bi('সব বই', 'All books')} (${currentLoaded?.edition?.academicYear || ''})`;
     }
     renderList();
   };

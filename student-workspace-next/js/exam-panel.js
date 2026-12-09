@@ -7,7 +7,7 @@
  *   3. Subject Marks Comparison Chart + Clean Print Exam Sheet
  */
 import { EXAM_SUBJECTS } from './constants.js?v=stage1-1';
-import { num, t } from './i18n.js?v=stage2-3';
+import { bi, labelBuiltIn, num, t } from './i18n.js?v=stage2-3';
 import { examIsComplete, examLabelKey, examSubjectPercent, examTotals, tone } from './logic.js?v=stage2-3';
 import { makeId } from './model.js?v=stage2-3';
 import { suggestStudentSubjects } from './checklist-sync.js?v=stage2-3';
@@ -44,7 +44,7 @@ export function createExamPanel({ store, identity, container }) {
   function createNewExam() {
     const exam = {
       id: makeId('exam'),
-      title: 'নতুন পরীক্ষা',
+      title: bi('নতুন পরীক্ষা', 'New Exam'),
       date: new Date().toISOString().slice(0, 10),
       note: '',
       status: 'draft',
@@ -82,7 +82,7 @@ export function createExamPanel({ store, identity, container }) {
       }
     });
     if (!added.length) {
-      alert('শিক্ষার্থীর রুটিন ও চেকলিস্টের সব বিষয় ইতিমধ্যেই এই পরীক্ষায় যুক্ত আছে।');
+      alert(bi('শিক্ষার্থীর রুটিন ও চেকলিস্টের সব বিষয় ইতিমধ্যেই এই পরীক্ষায় যুক্ত আছে।', 'All subjects from routine and checklist are already included in this exam.'));
       return;
     }
     updateCurrentExam(e => ({ ...e, subjects: [...(e.subjects || []), ...added] }));
@@ -95,12 +95,14 @@ export function createExamPanel({ store, identity, container }) {
     const complete = examIsComplete(exam);
     updateCurrentExam(e => ({ ...e, status: complete ? 'complete' : 'draft' }));
     store.flush();
-    alert(complete ? '✓ পরীক্ষার ফলাফল "সম্পন্ন" হিসেবে সংরক্ষিত হয়েছে।' : '⚠️ সব বিষয়ের পূর্ণ নম্বর ও বৈধ প্রাপ্ত নম্বর না থাকায় পরীক্ষাটি "ড্রাফট" হিসেবে সংরক্ষিত হয়েছে।');
+    alert(complete
+      ? bi('✓ পরীক্ষার ফলাফল "সম্পন্ন" হিসেবে সংরক্ষিত হয়েছে।', '✓ Exam saved as "Complete".')
+      : bi('⚠️ সব বিষয়ের পূর্ণ নম্বর ও বৈধ প্রাপ্ত নম্বর না থাকায় পরীক্ষাটি "ড্রাফট" হিসেবে সংরক্ষিত হয়েছে।', '⚠️ Saved as "Draft" because full marks or valid obtained scores are missing on one or more subjects.'));
     render();
   }
 
   function deleteCurrentExam(examId) {
-    if (!confirm('এই পরীক্ষার শিরোনাম, সব বিষয় ও নম্বর মুছে যাবে। আপনি কি নিশ্চিত?')) return;
+    if (!confirm(bi('এই পরীক্ষার শিরোনাম, সব বিষয় ও নম্বর মুছে যাবে। আপনি কি নিশ্চিত?', 'This exam title, subjects, and marks will be deleted. Are you sure?'))) return;
     patchExams(d => { d.exams = d.exams.filter(e => e.id !== examId); });
     selectedExamId = getExams()[0]?.id || null;
     render();
@@ -123,11 +125,11 @@ export function createExamPanel({ store, identity, container }) {
 
     const listHead = document.createElement('div');
     listHead.className = 'exam-list-head';
-    listHead.innerHTML = '<div><p class="kicker">সংরক্ষিত পরীক্ষা</p><h3>পরীক্ষার তালিকা</h3></div>';
+    listHead.innerHTML = `<div><p class="kicker">${bi('সংরক্ষিত পরীক্ষা', 'Saved Exams')}</p><h3>${bi('পরীক্ষার তালিকা', 'Exam List')}</h3></div>`;
     const newBtn = document.createElement('button');
     newBtn.type = 'button';
     newBtn.className = 'btn primary';
-    newBtn.textContent = '＋ নতুন পরীক্ষা';
+    newBtn.textContent = bi('＋ নতুন পরীক্ষা', '＋ New Exam');
     newBtn.onclick = createNewExam;
     listHead.appendChild(newBtn);
     aside.appendChild(listHead);
@@ -135,9 +137,9 @@ export function createExamPanel({ store, identity, container }) {
     if (!exams.length) {
       const empty = document.createElement('div');
       empty.className = 'exam-empty-box';
-      empty.innerHTML = '<p class="muted">এখনও কোনো পরীক্ষা তৈরি করা হয়নি।</p>';
+      empty.innerHTML = `<p class="muted">${bi('এখনও কোনো পরীক্ষা তৈরি করা হয়নি।', 'No exams created yet.')}</p>`;
       const cta = document.createElement('button');
-      cta.type = 'button'; cta.className = 'btn primary'; cta.textContent = '＋ প্রথম পরীক্ষা তৈরি করুন';
+      cta.type = 'button'; cta.className = 'btn primary'; cta.textContent = bi('＋ প্রথম পরীক্ষা তৈরি করুন', '＋ Create First Exam');
       cta.onclick = createNewExam;
       empty.appendChild(cta);
       aside.appendChild(empty);
@@ -153,16 +155,16 @@ export function createExamPanel({ store, identity, container }) {
         btn.onclick = () => { selectedExamId = e.id; showScopePicker = false; render(); };
 
         const left = document.createElement('div');
-        const st = document.createElement('strong'); st.textContent = e.title || 'নামহীন পরীক্ষা';
+        const st = document.createElement('strong'); st.textContent = e.title || bi('নামহীন পরীক্ষা', 'Untitled Exam');
         const sm = document.createElement('small');
-        sm.textContent = `${e.date || 'তারিখ নেই'} · ${num((e.subjects || []).length)}টি বিষয়`;
+        sm.textContent = `${e.date || bi('তারিখ নেই', 'No date')} · ${num((e.subjects || []).length)}${bi('টি বিষয়', ' subjects')}`;
         left.append(st, sm);
 
         const right = document.createElement('div');
         right.className = 'exam-list-right';
         const statusPill = document.createElement('span');
         statusPill.className = `pill ${e.status === 'complete' ? 'status-green' : 'status-amber'}`;
-        statusPill.textContent = e.status === 'complete' ? 'সম্পন্ন' : 'ড্রাফট';
+        statusPill.textContent = e.status === 'complete' ? bi('সম্পন্ন', 'Complete') : bi('ড্রাফট', 'Draft');
         const pctTag = document.createElement('b');
         pctTag.className = `status-${tone(tot.percent)}`;
         pctTag.textContent = tot.full ? `${num(tot.percent)}%` : '—';
@@ -181,9 +183,12 @@ export function createExamPanel({ store, identity, container }) {
     if (!current) {
       const welcome = document.createElement('div');
       welcome.className = 'chk-empty-card';
-      welcome.innerHTML = '<h3>পরীক্ষার তথ্য ও নম্বর সহজভাবে সংরক্ষণ করুন</h3><p class="muted">বাম পাশ থেকে একটি পরীক্ষা বেছে নিন বা নতুন পরীক্ষা তৈরি করুন—বই ও রুটিন থেকে সব বিষয় এক ক্লিকে যোগ করা যাবে।</p>';
+      welcome.innerHTML = bi(
+        '<h3>পরীক্ষার তথ্য ও নম্বর সহজভাবে সংরক্ষণ করুন</h3><p class="muted">বাম পাশ থেকে একটি পরীক্ষা বেছে নিন বা নতুন পরীক্ষা তৈরি করুন—বই ও রুটিন থেকে সব বিষয় এক ক্লিকে যোগ করা যাবে।</p>',
+        '<h3>Record Exam Results & Marks Easily</h3><p class="muted">Choose an exam from the list or create a new one—subjects from book & routine can be imported in one click.</p>'
+      );
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'btn primary'; btn.textContent = '＋ নতুন পরীক্ষা তৈরি করুন';
+      btn.type = 'button'; btn.className = 'btn primary'; btn.textContent = bi('＋ নতুন পরীক্ষা তৈরি করুন', '＋ Create New Exam');
       btn.onclick = createNewExam;
       welcome.appendChild(btn);
       main.appendChild(welcome);
@@ -195,23 +200,23 @@ export function createExamPanel({ store, identity, container }) {
     const head = document.createElement('div');
     head.className = 'exam-editor-head';
     const hBox = document.createElement('div');
-    const hKicker = document.createElement('p'); hKicker.className = 'kicker'; hKicker.textContent = 'পরীক্ষা তৈরি ও মূল্যায়ন';
-    const hTitle = document.createElement('h3'); hTitle.textContent = current.title || 'নতুন পরীক্ষা';
+    const hKicker = document.createElement('p'); hKicker.className = 'kicker'; hKicker.textContent = bi('পরীক্ষা তৈরি ও মূল্যায়ন', 'Exam Setup & Grading');
+    const hTitle = document.createElement('h3'); hTitle.textContent = current.title || bi('নতুন পরীক্ষা', 'New Exam');
     hBox.append(hKicker, hTitle);
 
     const headActions = document.createElement('div');
     headActions.className = 'exam-head-actions no-print';
 
     const printBtn = document.createElement('button');
-    printBtn.type = 'button'; printBtn.className = 'btn'; printBtn.textContent = '🖨️ প্রিন্ট';
+    printBtn.type = 'button'; printBtn.className = 'btn'; printBtn.textContent = bi('🖨️ প্রিন্ট', '🖨️ Print');
     printBtn.onclick = () => window.print();
 
     const delBtn = document.createElement('button');
-    delBtn.type = 'button'; delBtn.className = 'btn warn'; delBtn.textContent = '🗑️ মুছুন';
+    delBtn.type = 'button'; delBtn.className = 'btn warn'; delBtn.textContent = bi('🗑️ মুছুন', '🗑️ Delete');
     delBtn.onclick = () => deleteCurrentExam(current.id);
 
     const saveBtn = document.createElement('button');
-    saveBtn.type = 'button'; saveBtn.className = 'btn primary'; saveBtn.textContent = '✓ সংরক্ষণ';
+    saveBtn.type = 'button'; saveBtn.className = 'btn primary'; saveBtn.textContent = bi('✓ সংরক্ষণ', '✓ Save');
     saveBtn.onclick = saveCurrentExam;
 
     headActions.append(printBtn, delBtn, saveBtn);
@@ -236,14 +241,14 @@ export function createExamPanel({ store, identity, container }) {
     };
 
     defGrid.append(
-      mkField('পরীক্ষার নাম', current.title, 'text', 'যেমন: ১ম সাময়িক / সাপ্তাহিক টেস্ট', val => {
+      mkField(bi('পরীক্ষার নাম', 'Exam Title'), current.title, 'text', bi('যেমন: ১ম সাময়িক / সাপ্তাহিক টেস্ট', 'e.g. 1st Term / Weekly Test'), val => {
         updateCurrentExam(e => ({ ...e, title: val }), { silent: true });
-        hTitle.textContent = val || 'নতুন পরীক্ষা';
+        hTitle.textContent = val || bi('নতুন পরীক্ষা', 'New Exam');
         const sideTitle = [...aside.querySelectorAll('[data-exam-item-id]')].find(el => el.dataset.examItemId === current.id)?.querySelector('strong');
-        if (sideTitle) sideTitle.textContent = val || 'নামহীন পরীক্ষা';
+        if (sideTitle) sideTitle.textContent = val || bi('নামহীন পরীক্ষা', 'Untitled Exam');
       }),
-      mkField('তারিখ', current.date, 'date', '', val => updateCurrentExam(e => ({ ...e, date: val }), { silent: true })),
-      mkField('নোট (ঐচ্ছিক)', current.note, 'text', 'যেমন: মাসিক মূল্যায়ন', val => updateCurrentExam(e => ({ ...e, note: val }), { silent: true }), true)
+      mkField(bi('তারিখ', 'Date'), current.date, 'date', '', val => updateCurrentExam(e => ({ ...e, date: val }), { silent: true })),
+      mkField(bi('নোট (ঐচ্ছিক)', 'Note (optional)'), current.note, 'text', bi('যেমন: মাসিক মূল্যায়ন', 'e.g. Monthly evaluation'), val => updateCurrentExam(e => ({ ...e, note: val }), { silent: true }), true)
     );
 
     // Book-First Subject Bar + Syllabus Scope Toggle
@@ -252,7 +257,7 @@ export function createExamPanel({ store, identity, container }) {
 
     const autoAllBtn = document.createElement('button');
     autoAllBtn.type = 'button'; autoAllBtn.className = 'btn primary';
-    autoAllBtn.textContent = '📚 রুটিন ও বই থেকে সব বিষয় আনুন';
+    autoAllBtn.textContent = bi('📚 রুটিন ও বই থেকে সব বিষয় আনুন', '📚 Load All Routine & Book Subjects');
     autoAllBtn.onclick = autoFillExamSubjects;
 
     const addSingleWrap = document.createElement('div');
@@ -261,18 +266,18 @@ export function createExamPanel({ store, identity, container }) {
     sel.className = 'spt-input';
     [...new Set([...(store.data?.checklist || []).map(s => s.name), ...EXAM_SUBJECTS])].forEach(name => {
       const o = document.createElement('option');
-      o.value = name; o.textContent = name;
+      o.value = name; o.textContent = labelBuiltIn(name);
       if (name === subjectPickValue) o.selected = true;
       sel.appendChild(o);
     });
     const custOpt = document.createElement('option');
-    custOpt.value = '__custom__'; custOpt.textContent = 'নিজের বিষয়…';
+    custOpt.value = '__custom__'; custOpt.textContent = bi('নিজের বিষয়…', 'Custom subject…');
     if (subjectPickValue === '__custom__') custOpt.selected = true;
     sel.appendChild(custOpt);
 
     const custInput = document.createElement('input');
     custInput.className = 'spt-input';
-    custInput.placeholder = 'বিষয়ের নাম…';
+    custInput.placeholder = bi('বিষয়ের নাম…', 'Subject name…');
     custInput.value = customSubjectValue;
     custInput.hidden = subjectPickValue !== '__custom__';
     custInput.oninput = e => { customSubjectValue = e.target.value; };
@@ -283,12 +288,12 @@ export function createExamPanel({ store, identity, container }) {
 
     const addOneBtn = document.createElement('button');
     addOneBtn.type = 'button'; addOneBtn.className = 'btn';
-    addOneBtn.textContent = '＋ বিষয় যোগ';
+    addOneBtn.textContent = bi('＋ বিষয় যোগ', '＋ Add Subject');
     addOneBtn.onclick = () => {
       const name = (subjectPickValue === '__custom__' ? customSubjectValue : subjectPickValue).trim();
-      if (!name) return alert('বিষয়ের নাম দিন।');
+      if (!name) return alert(bi('বিষয়ের নাম দিন।', 'Enter a subject name.'));
       if ((current.subjects || []).some(s => normalizeText(s.name) === normalizeText(name))) {
-        return alert('এই বিষয়টি ইতিমধ্যে এই পরীক্ষায় যোগ করা আছে।');
+        return alert(bi('এই বিষয়টি ইতিমধ্যে এই পরীক্ষায় যোগ করা আছে।', 'This subject is already added to this exam.'));
       }
       updateCurrentExam(e => ({
         ...e,
@@ -302,7 +307,7 @@ export function createExamPanel({ store, identity, container }) {
     const scopeBtn = document.createElement('button');
     scopeBtn.type = 'button'; scopeBtn.className = 'btn';
     const scopeCount = (current.scopeNodes || []).length;
-    scopeBtn.textContent = `🎯 সিলেবাস / ধরন (${num(scopeCount)})`;
+    scopeBtn.textContent = `🎯 ${bi('সিলেবাস / ধরন', 'Syllabus / Patterns')} (${num(scopeCount)})`;
     scopeBtn.onclick = () => { showScopePicker = !showScopePicker; render(); };
 
     subjBar.append(autoAllBtn, addSingleWrap, scopeBtn);
@@ -313,7 +318,7 @@ export function createExamPanel({ store, identity, container }) {
       scopeSection.className = 'exam-scope-box';
       const scopeHead = document.createElement('div');
       scopeHead.className = 'exam-scope-head';
-      scopeHead.innerHTML = '<strong>🎯 পরীক্ষার সিলেবাস ও প্রশ্নের ধরন</strong>';
+      scopeHead.innerHTML = `<strong>🎯 ${bi('পরীক্ষার সিলেবাস ও প্রশ্নের ধরন', 'Exam Syllabus Scope & Question Patterns')}</strong>`;
       scopeSection.appendChild(scopeHead);
 
       if (scopeCount > 0) {
@@ -340,7 +345,7 @@ export function createExamPanel({ store, identity, container }) {
         if (!checklist.length) {
           const p = document.createElement('p');
           p.className = 'muted';
-          p.textContent = 'চেকলিস্টে অধ্যায় বা প্রশ্নের ধরন লোড করলে এখান থেকে পরীক্ষার সিলেবাস ট্যাগ করা যাবে।';
+          p.textContent = bi('চেকলিস্টে অধ্যায় বা প্রশ্নের ধরন লোড করলে এখান থেকে পরীক্ষার সিলেবাস ট্যাগ করা যাবে।', 'Load chapters or patterns in the Checklist tab to tag exam syllabus topics here.');
           scopeSection.appendChild(p);
         } else {
           const avail = document.createElement('div');
@@ -352,7 +357,7 @@ export function createExamPanel({ store, identity, container }) {
               const b = document.createElement('button');
               b.type = 'button';
               b.className = `chk-subj-pick ${active ? 'active' : ''}`;
-              b.textContent = `${active ? '✓ ' : ''}${sub.name}: ${tp.name}`;
+              b.textContent = `${active ? '✓ ' : ''}${labelBuiltIn(sub.name)}: ${tp.name}`;
               b.onclick = () => {
                 updateCurrentExam(e => {
                   const list = [...(e.scopeNodes || [])];
@@ -393,12 +398,12 @@ export function createExamPanel({ store, identity, container }) {
 
     const sumMeta = document.createElement('div');
     sumMeta.className = 'exam-summary-meta';
-    const lblTot = document.createElement('span'); lblTot.className = 'muted'; lblTot.textContent = 'মোট প্রাপ্ত নম্বর';
+    const lblTot = document.createElement('span'); lblTot.className = 'muted'; lblTot.textContent = bi('মোট প্রাপ্ত নম্বর', 'Total Obtained Marks');
     const valTot = document.createElement('strong'); valTot.textContent = `${num(tot.obtained)} / ${tot.full ? num(tot.full) : '—'}`;
     const verdict = document.createElement('b');
     verdict.className = `status-${tone(tot.percent)}`;
     verdict.textContent = t(examLabelKey(tot.percent, tot.full));
-    const upd = document.createElement('small'); upd.className = 'muted'; upd.textContent = `আপডেট: ${current.updatedAt || '—'}`;
+    const upd = document.createElement('small'); upd.className = 'muted'; upd.textContent = `${bi('আপডেট:', 'Updated:')} ${current.updatedAt || '—'}`;
     sumMeta.append(lblTot, valTot, verdict, upd);
 
     const refreshSummaryUI = () => {
@@ -420,7 +425,10 @@ export function createExamPanel({ store, identity, container }) {
     if (!(current.subjects || []).length) {
       const emptyM = document.createElement('div');
       emptyM.className = 'chk-empty-card';
-      emptyM.innerHTML = '<strong>এখনও কোনো বিষয় যোগ করা হয়নি</strong><p class="muted">উপরের "📚 রুটিন ও বই থেকে সব বিষয় আনুন" বোতামে চাপ দিলে এক সাথে সব বিষয় চলে আসবে।</p>';
+      emptyM.innerHTML = bi(
+        '<strong>এখনও কোনো বিষয় যোগ করা হয়নি</strong><p class="muted">উপরের "📚 রুটিন ও বই থেকে সব বিষয় আনুন" বোতামে চাপ দিলে এক সাথে সব বিষয় চলে আসবে।</p>',
+        '<strong>No subjects added yet</strong><p class="muted">Click "📚 Load All Routine & Book Subjects" above to import subjects automatically.</p>'
+      );
       marksWrap.appendChild(emptyM);
     } else {
       current.subjects.forEach(sub => {
@@ -430,7 +438,7 @@ export function createExamPanel({ store, identity, container }) {
 
         const nameCol = document.createElement('div');
         nameCol.className = 'exam-marks-name';
-        const strong = document.createElement('strong'); strong.textContent = sub.name;
+        const strong = document.createElement('strong'); strong.textContent = labelBuiltIn(sub.name);
         const pctPill = document.createElement('span');
         pctPill.className = `pill status-${tone(sp.percent)}`;
         pctPill.textContent = sp.hasFull ? `${num(sp.percent)}%` : '—';
@@ -438,28 +446,28 @@ export function createExamPanel({ store, identity, container }) {
 
         const obtWrap = document.createElement('label');
         obtWrap.className = 'spt-field-lbl';
-        obtWrap.textContent = 'প্রাপ্ত নম্বর';
+        obtWrap.textContent = bi('প্রাপ্ত নম্বর', 'Obtained Marks');
         const obtIn = document.createElement('input');
         obtIn.type = 'number'; obtIn.min = '0'; obtIn.className = 'spt-input';
-        obtIn.placeholder = '০';
+        obtIn.placeholder = bi('০', '0');
         obtIn.value = sub.obtained ?? '';
         obtWrap.appendChild(obtIn);
 
         const fullWrap = document.createElement('label');
         fullWrap.className = 'spt-field-lbl';
-        fullWrap.textContent = 'পূর্ণ নম্বর';
+        fullWrap.textContent = bi('পূর্ণ নম্বর', 'Full Marks');
         const fullIn = document.createElement('input');
         fullIn.type = 'number'; fullIn.min = '1'; fullIn.className = 'spt-input';
-        fullIn.placeholder = '১০০';
+        fullIn.placeholder = bi('১০০', '100');
         fullIn.value = sub.full ?? '';
         fullWrap.appendChild(fullIn);
 
         const comWrap = document.createElement('label');
         comWrap.className = 'spt-field-lbl wide';
-        comWrap.textContent = 'মন্তব্য';
+        comWrap.textContent = bi('মন্তব্য', 'Comment');
         const comIn = document.createElement('input');
         comIn.type = 'text'; comIn.className = 'spt-input';
-        comIn.placeholder = 'ঐচ্ছিক মন্তব্য';
+        comIn.placeholder = bi('ঐচ্ছিক মন্তব্য', 'Optional comment');
         comIn.value = sub.comment || '';
         comIn.oninput = e => {
           updateCurrentExam(ex => ({
@@ -472,14 +480,14 @@ export function createExamPanel({ store, identity, container }) {
         const errMsg = document.createElement('small');
         errMsg.className = 'exam-row-error';
         errMsg.hidden = !sp.exceeds;
-        errMsg.textContent = 'প্রাপ্ত নম্বর পূর্ণ নম্বরের চেয়ে বেশি হতে পারবে না।';
+        errMsg.textContent = bi('প্রাপ্ত নম্বর পূর্ণ নম্বরের চেয়ে বেশি হতে পারবে না।', 'Obtained marks cannot exceed full marks.');
 
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button'; rmBtn.className = 'btn warn no-print';
         rmBtn.textContent = '✕';
-        rmBtn.setAttribute('aria-label', `${sub.name} মুছুন`);
+        rmBtn.setAttribute('aria-label', `${labelBuiltIn(sub.name)} ${bi('মুছুন', 'Remove')}`);
         rmBtn.onclick = () => {
-          if (!confirm(`"${sub.name}" বিষয়টি এই পরীক্ষা থেকে সরাবেন?`)) return;
+          if (!confirm(bi(`"${labelBuiltIn(sub.name)}" বিষয়টি এই পরীক্ষা থেকে সরাবেন?`, `Remove "${labelBuiltIn(sub.name)}" from this exam?`))) return;
           updateCurrentExam(ex => ({ ...ex, subjects: ex.subjects.filter(item => item.id !== sub.id) }));
           render();
         };

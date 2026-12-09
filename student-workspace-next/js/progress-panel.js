@@ -5,7 +5,7 @@
  * - Visual charts comparing Book Lessons vs Question Patterns + least-progress-first sorting
  * - Expandable subject accordions with accurate topic/subtopic/pattern breakdown + Print
  */
-import { num } from './i18n.js?v=stage2-3';
+import { bi, labelBuiltIn, num } from './i18n.js?v=stage2-3';
 import {
   checklistProgress,
   nodeProgress,
@@ -77,11 +77,14 @@ export function createProgressPanel({ store, identity, container }) {
     topBar.className = 'prog-toolbar no-print';
     const note = document.createElement('p');
     note.className = 'muted';
-    note.textContent = `চেকলিস্টের বইয়ের পাঠ ও প্রশ্নের ধরন অনুযায়ী ${identity.name}-এর সামগ্রিক সিলেবাস বিশ্লেষণ (কম অগ্রগতি সবার আগে)।`;
+    note.textContent = bi(
+      `চেকলিস্টের বইয়ের পাঠ ও প্রশ্নের ধরন অনুযায়ী ${identity.name}-এর সামগ্রিক সিলেবাস বিশ্লেষণ (কম অগ্রগতি সবার আগে)।`,
+      `Overall syllabus analysis for ${identity.name} by book chapters & question patterns (lowest progress first).`
+    );
     const printBtn = document.createElement('button');
     printBtn.type = 'button';
     printBtn.className = 'btn primary';
-    printBtn.textContent = '🖨️ অগ্রগতি রিপোর্ট প্রিন্ট';
+    printBtn.textContent = bi('🖨️ অগ্রগতি রিপোর্ট প্রিন্ট', '🖨️ Print Progress Report');
     printBtn.onclick = () => {
       expandAllForPrint = true;
       render();
@@ -97,7 +100,10 @@ export function createProgressPanel({ store, identity, container }) {
     if (!subjects.length) {
       const empty = document.createElement('div');
       empty.className = 'chk-empty-card';
-      empty.innerHTML = '<h3>এখনও কোনো সিলেবাস অগ্রগতি নেই</h3><p class="muted"><strong>চেকলিস্ট</strong> ট্যাবে গিয়ে বই ও প্রশ্নের ধরন থেকে সিলেবাস লোড করলেই এখানে রিয়েল-টাইম গ্রাফ ও রিপোর্ট তৈরি হবে।</p>';
+      empty.innerHTML = bi(
+        '<h3>এখনও কোনো সিলেবাস অগ্রগতি নেই</h3><p class="muted"><strong>চেকলিস্ট</strong> ট্যাবে গিয়ে বই ও প্রশ্নের ধরন থেকে সিলেবাস লোড করলেই এখানে রিয়েল-টাইম গ্রাফ ও রিপোর্ট তৈরি হবে।</p>',
+        '<h3>No syllabus progress yet</h3><p class="muted">Open the <strong>Checklist</strong> tab to load book chapters & question patterns — live charts and reports will appear here.</p>'
+      );
       root.appendChild(empty);
       container.appendChild(root);
       return;
@@ -118,7 +124,7 @@ export function createProgressPanel({ store, identity, container }) {
     const overallCard = document.createElement('article');
     overallCard.className = 'prog-card prog-overall-card';
     const h3Overall = document.createElement('h3');
-    h3Overall.textContent = 'সামগ্রিক সিলেবাস অগ্রগতি';
+    h3Overall.textContent = bi('সামগ্রিক সিলেবাস অগ্রগতি', 'Overall Syllabus Progress');
 
     const bigRing = document.createElement('div');
     bigRing.className = `ring tone-${tone(overall.percent)}`;
@@ -128,7 +134,7 @@ export function createProgressPanel({ store, identity, container }) {
 
     const donePending = document.createElement('div');
     donePending.className = 'prog-done-pending';
-    donePending.innerHTML = `<span class="status-green">সম্পন্ন: ${num(overall.done)}টি</span><span>·</span><span class="status-amber">বাকি: ${num(Math.max(0, overall.total - overall.done))}টি</span>`;
+    donePending.innerHTML = `<span class="status-green">${bi('সম্পন্ন', 'Done')}: ${num(overall.done)}</span><span>·</span><span class="status-amber">${bi('বাকি', 'Remaining')}: ${num(Math.max(0, overall.total - overall.done))}</span>`;
 
     const trackMeters = document.createElement('div');
     trackMeters.className = 'prog-track-meters';
@@ -151,12 +157,15 @@ export function createProgressPanel({ store, identity, container }) {
       item.append(head, rail);
       trackMeters.appendChild(item);
     };
-    addTrackBar('📖', 'বইয়ের পাঠ (Chapters)', tracks.book, 'book');
-    addTrackBar('🎯', 'প্রশ্নের ধরন (Patterns)', tracks.pattern, 'pattern');
+    addTrackBar('📖', bi('বইয়ের পাঠ (Chapters)', 'Book Chapters'), tracks.book, 'book');
+    addTrackBar('🎯', bi('প্রশ্নের ধরন (Patterns)', 'Question Patterns'), tracks.pattern, 'pattern');
 
     const metaSmall = document.createElement('small');
     metaSmall.className = 'muted';
-    metaSmall.textContent = `মোট বিষয়: ${num(counts.subjects)} · ধাপ: ${num(counts.steps)} · বক্স: ${num(counts.boxes)}`;
+    metaSmall.textContent = bi(
+      `মোট বিষয়: ${num(counts.subjects)} · ধাপ: ${num(counts.steps)} · বক্স: ${num(counts.boxes)}`,
+      `Subjects: ${num(counts.subjects)} · Steps: ${num(counts.steps)} · Boxes: ${num(counts.boxes)}`
+    );
 
     overallCard.append(h3Overall, bigRing, donePending, trackMeters, metaSmall);
 
@@ -164,10 +173,13 @@ export function createProgressPanel({ store, identity, container }) {
     const graphCard = document.createElement('article');
     graphCard.className = 'prog-card prog-chart-card';
     const h3Graph = document.createElement('h3');
-    h3Graph.textContent = 'বিষয়ভিত্তিক অগ্রগতি গ্রাফ (কম অগ্রগতি আগে)';
+    h3Graph.textContent = bi('বিষয়ভিত্তিক অগ্রগতি গ্রাফ (কম অগ্রগতি আগে)', 'Subject Progress Chart (Lowest First)');
     const graphNote = document.createElement('p');
     graphNote.className = 'muted';
-    graphNote.textContent = 'যে বিষয়ে অগ্রগতি কম, সেটি আগে দেখানো হয়েছে যাতে দ্রুত নজর দেওয়া যায়।';
+    graphNote.textContent = bi(
+      'যে বিষয়ে অগ্রগতি কম, সেটি আগে দেখানো হয়েছে যাতে দ্রুত নজর দেওয়া যায়।',
+      'Subjects with the lowest completion appear at the top for quick focus.'
+    );
 
     const chartRows = document.createElement('div');
     chartRows.className = 'prog-chart-rows';
@@ -183,7 +195,7 @@ export function createProgressPanel({ store, identity, container }) {
       const labelLine = document.createElement('div');
       labelLine.className = 'prog-chart-label';
       const subName = document.createElement('strong');
-      subName.textContent = subject.name;
+      subName.textContent = labelBuiltIn(subject.name);
       const pctEl = document.createElement('span');
       pctEl.className = `status-${tone(progress.percent)}`;
       pctEl.textContent = `${num(progress.percent)}%`;
@@ -216,7 +228,7 @@ export function createProgressPanel({ store, identity, container }) {
     const detailSection = document.createElement('section');
     detailSection.className = 'prog-details-section';
     const h3Det = document.createElement('h3');
-    h3Det.textContent = 'অধ্যায় ও প্রশ্নের ধরন ভিত্তিক বিস্তারিত';
+    h3Det.textContent = bi('অধ্যায় ও প্রশ্নের ধরন ভিত্তিক বিস্তারিত', 'Chapter & Pattern Breakdown');
     detailSection.appendChild(h3Det);
 
     sorted.forEach(({ subject, progress, breakdown }) => {
@@ -238,13 +250,13 @@ export function createProgressPanel({ store, identity, container }) {
       arrow.textContent = open ? '▾' : '▸';
       const sTitle = document.createElement('div');
       const strong = document.createElement('strong');
-      strong.textContent = subject.name;
+      strong.textContent = labelBuiltIn(subject.name);
       const small = document.createElement('small');
       small.className = 'muted';
       small.textContent = [
-        breakdown.book.total ? `📖 বই ${num(breakdown.book.done)}/${num(breakdown.book.total)}` : '',
-        breakdown.pattern.total ? `🎯 ধরন ${num(breakdown.pattern.done)}/${num(breakdown.pattern.total)}` : ''
-      ].filter(Boolean).join(' · ') || 'কোনো আইটেম নেই';
+        breakdown.book.total ? `📖 ${bi('বই', 'Book')} ${num(breakdown.book.done)}/${num(breakdown.book.total)}` : '',
+        breakdown.pattern.total ? `🎯 ${bi('ধরন', 'Pattern')} ${num(breakdown.pattern.done)}/${num(breakdown.pattern.total)}` : ''
+      ].filter(Boolean).join(' · ') || bi('কোনো আইটেম নেই', 'No items yet');
       sTitle.append(strong, small);
       left.append(arrow, sTitle);
 
@@ -265,7 +277,7 @@ export function createProgressPanel({ store, identity, container }) {
         if (!topics.length) {
           const p = document.createElement('p');
           p.className = 'muted';
-          p.textContent = 'এই বিষয়ে এখনও কোনো অধ্যায় বা প্রশ্নের ধরন যোগ করা হয়নি।';
+          p.textContent = bi('এই বিষয়ে এখনও কোনো অধ্যায় বা প্রশ্নের ধরন যোগ করা হয়নি।', 'No chapters or patterns have been added to this subject yet.');
           body.appendChild(p);
         } else {
           const renderGroup = (groupTitle, items) => {
@@ -295,8 +307,8 @@ export function createProgressPanel({ store, identity, container }) {
               body.appendChild(tWrap);
             });
           };
-          renderGroup('📖 বইয়ের পাঠ ও অধ্যায়', topics.filter(t => (t.track || 'book') !== 'pattern'));
-          renderGroup('🎯 প্রশ্নের ধরন (Grammar / Pattern)', topics.filter(t => t.track === 'pattern'));
+          renderGroup(bi('📖 বইয়ের পাঠ ও অধ্যায়', '📖 Book Chapters & Lessons'), topics.filter(t => (t.track || 'book') !== 'pattern'));
+          renderGroup(bi('🎯 প্রশ্নের ধরন (Grammar / Pattern)', '🎯 Question Patterns'), topics.filter(t => t.track === 'pattern'));
         }
         sCard.appendChild(body);
       }

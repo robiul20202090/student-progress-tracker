@@ -312,6 +312,17 @@ export function renderExamsHtml(snapshot, lang, noDataLabel) {
   }).join('');
 }
 
+function groupWeeklyEntries(entries) {
+  const order = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
+  const buckets = new Map(order.map(d => [d, []]));
+  (entries || []).forEach(entry => {
+    const key = entry.day || '';
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(entry);
+  });
+  return [...buckets.entries()].filter(([, items]) => items.length).map(([day, items]) => ({ day, items }));
+}
+
 export function renderWeeklyHtml(snapshot, monthId, weekKey, lang, weekWord, noDataLabel) {
   const months = snapshot.workspace?.months || [];
   const month = months.find(item => item.id === monthId) || months[months.length - 1];
@@ -320,13 +331,20 @@ export function renderWeeklyHtml(snapshot, monthId, weekKey, lang, weekWord, noD
   const weekIndex = Math.max(0, month?.weeks?.indexOf(chosen) ?? 0);
   const scores = entries.flatMap(entry => [entry.academic, entry.homework, entry.attention]).filter(value => value !== null && value !== undefined && value !== '').map(Number);
   const average = scores.length ? Math.round((scores.reduce((sum, value) => sum + value, 0) / scores.length) * 10) / 10 : null;
-  return `<section class="guardian-week-head"><div><p>${guardianSafe(displayBuiltIn(month?.name || '', lang))} · ${guardianSafe(weekWord)} ${weekIndex + 1}</p><h3>${lang === 'en' ? 'Saved weekly learning record' : 'সংরক্ষিত সাপ্তাহিক শেখার রেকর্ড'}</h3></div>${average === null ? '' : `<span class="guardian-score-summary">${scoreLabel(average, lang)}</span>`}</section><div class="guardian-table-scroll"><table class="guardian-week-table"><thead><tr><th>${lang === 'en' ? 'Day' : 'দিন'}</th><th>${lang === 'en' ? 'Subject' : 'বিষয়'}</th><th>${lang === 'en' ? 'Topic & Tags' : 'আজকের টপিক ও ধাঁচ'}</th><th>${lang === 'en' ? 'Academic' : 'একাডেমিক'}</th><th>${lang === 'en' ? 'Homework' : 'হোমওয়ার্ক'}</th><th>${lang === 'en' ? 'Attention' : 'মনোযোগ'}</th></tr></thead><tbody>${entries.map(entry => {
-    const subs = Array.isArray(entry.subtopics) && entry.subtopics.length
-      ? `<div class="guardian-subtopic-chips">${entry.subtopics.map(tag => `<span>${guardianSafe(tag)}</span>`).join('')}</div>`
-      : '';
-    const trk = entry.track === 'pattern' ? '<small class="guardian-mini-track">🎯</small> ' : '';
-    return `<tr><td>${guardianSafe(displayBuiltIn(entry.day, lang))}${entry.time ? `<br><small>${guardianSafe(entry.time)}</small>` : ''}</td><td>${guardianSafe(displayBuiltIn(entry.subject, lang))}</td><td>${trk}${guardianSafe(entry.topic || '—')}${subs}</td><td><span class="guardian-score tone-${Number(entry.academic) <= 1 ? 'red' : Number(entry.academic) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.academic, lang))}</span></td><td><span class="guardian-score tone-${Number(entry.homework) <= 1 ? 'red' : Number(entry.homework) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.homework, lang))}</span></td><td><span class="guardian-score tone-${Number(entry.attention) <= 1 ? 'red' : Number(entry.attention) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.attention, lang))}</span></td></tr>`;
-  }).join('') || `<tr><td colspan="6">${guardianSafe(noDataLabel)}</td></tr>`}</tbody></table></div>`;
+  const rowsHtml = groupWeeklyEntries(entries).map(group => {
+    const times = [...new Set(group.items.map(x => x.time).filter(Boolean))];
+    return group.items.map((entry, idx) => {
+      const subs = Array.isArray(entry.subtopics) && entry.subtopics.length
+        ? `<div class="guardian-subtopic-chips">${entry.subtopics.map(tag => `<span>${guardianSafe(tag)}</span>`).join('')}</div>`
+        : '';
+      const trk = entry.track === 'pattern' ? '<small class="guardian-mini-track">🎯</small> ' : '';
+      const dayCell = idx === 0
+        ? `<td class="guardian-day-cell" rowspan="${group.items.length}" style="vertical-align:middle;font-weight:700">${guardianSafe(displayBuiltIn(entry.day, lang))}${times.length ? `<br><small>${guardianSafe(times.join(' / '))}</small>` : ''}</td>`
+        : '';
+      return `<tr>${dayCell}<td>${guardianSafe(displayBuiltIn(entry.subject, lang))}</td><td>${trk}${guardianSafe(entry.topic || '—')}${subs}</td><td><span class="guardian-score tone-${Number(entry.academic) <= 1 ? 'red' : Number(entry.academic) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.academic, lang))}</span></td><td><span class="guardian-score tone-${Number(entry.homework) <= 1 ? 'red' : Number(entry.homework) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.homework, lang))}</span></td><td><span class="guardian-score tone-${Number(entry.attention) <= 1 ? 'red' : Number(entry.attention) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.attention, lang))}</span></td></tr>`;
+    }).join('');
+  }).join('');
+  return `<section class="guardian-week-head"><div><p>${guardianSafe(displayBuiltIn(month?.name || '', lang))} · ${guardianSafe(weekWord)} ${weekIndex + 1}</p><h3>${lang === 'en' ? 'Saved weekly learning record' : 'সংরক্ষিত সাপ্তাহিক শেখার রেকর্ড'}</h3></div>${average === null ? '' : `<span class="guardian-score-summary">${scoreLabel(average, lang)}</span>`}</section><div class="guardian-table-scroll"><table class="guardian-week-table"><thead><tr><th>${lang === 'en' ? 'Day' : 'দিন'}</th><th>${lang === 'en' ? 'Subject' : 'বিষয়'}</th><th>${lang === 'en' ? 'Topic & Tags' : 'আজকের টপিক ও ধাঁচ'}</th><th>${lang === 'en' ? 'Academic' : 'একাডেমিক'}</th><th>${lang === 'en' ? 'Homework' : 'হোমওয়ার্ক'}</th><th>${lang === 'en' ? 'Attention' : 'মনোযোগ'}</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${guardianSafe(noDataLabel)}</td></tr>`}</tbody></table></div>`;
 }
 
 /**
@@ -384,11 +402,16 @@ function render() {
   let body = '';
   if (tab === 'weekly') {
     const entries = SNAP.workspace?.weeks?.[weekKey] || [];
+    const dayBuckets = new Map(['শনিবার','রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার'].map(d => [d, []]));
+    entries.forEach(e => { if (!dayBuckets.has(e.day || '')) dayBuckets.set(e.day || '', []); dayBuckets.get(e.day || '').push(e); });
+    const rowsHtml = [...dayBuckets.values()].filter(g => g.length).map(group =>
+      group.map((e, idx) => '<tr>' + (idx === 0 ? '<td rowspan="' + group.length + '" style="vertical-align:middle;font-weight:700">' + esc(e.day) + '</td>' : '') + '<td>' + esc(e.subject) + '</td><td>' + esc(e.topic || '—') + (e.subtopics || []).map(s => ' <span class="pill">' + esc(s) + '</span>').join('') + '</td><td>' + [e.academic ?? '—', e.homework ?? '—', e.attention ?? '—'].join(' / ') + '</td></tr>').join('')
+    ).join('');
     body = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
       '<select id="mSel">' + months.map(m => '<option value="' + esc(m.id) + '" ' + (m.id === month?.id ? 'selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select>' +
       '<select id="wSel">' + (month?.weeks || []).map((w, i) => '<option value="' + esc(w) + '" ' + (w === weekKey ? 'selected' : '') + '>' + L('সপ্তাহ ', 'Week ') + (i + 1) + '</option>').join('') + '</select></div>' +
       '<div class="scroll"><table><thead><tr><th>' + L('দিন', 'Day') + '</th><th>' + L('বিষয়', 'Subject') + '</th><th>' + L('পাঠ ও ধরন', 'Topic & Tags') + '</th><th>' + L('মূল্যায়ন', 'Scores (A/H/At)') + '</th></tr></thead><tbody>' +
-      entries.map(e => '<tr><td>' + esc(e.day) + '</td><td>' + esc(e.subject) + '</td><td>' + esc(e.topic || '—') + (e.subtopics || []).map(s => ' <span class="pill">' + esc(s) + '</span>').join('') + '</td><td>' + [e.academic ?? '—', e.homework ?? '—', e.attention ?? '—'].join(' / ') + '</td></tr>').join('') +
+      (rowsHtml || '<tr><td colspan="4">' + L('কোনো তথ্য নেই', 'No entries') + '</td></tr>') +
       '</tbody></table></div>';
   } else if (tab === 'routine') {
     const r = (SNAP.workspace?.routines || []).find(x => x.id === SNAP.workspace?.activeRoutineId) || (SNAP.workspace?.routines || [])[0];
@@ -459,12 +482,17 @@ export function openOfflineGuardianPreview(studentId, lang = 'bn', backUrl = '')
   const actions = document.createElement('div');
   actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
   const dlBtn = document.createElement('button');
-  dlBtn.type = 'button'; dlBtn.className = 'mini-add'; dlBtn.textContent = '📄 HTML ডাউনলোড';
+  dlBtn.type = 'button'; dlBtn.className = 'mini-add'; dlBtn.textContent = lang === 'en' ? '📄 Download HTML' : '📄 HTML ডাউনলোড';
   dlBtn.onclick = () => downloadOfflineGuardianHtml(studentId, lang);
   const closeBtn = document.createElement('button');
-  closeBtn.type = 'button'; closeBtn.className = 'btn teal'; closeBtn.textContent = '← ফিরে যান';
+  closeBtn.type = 'button'; closeBtn.className = 'btn teal'; closeBtn.textContent = lang === 'en' ? '← Go Back' : '← ফিরে যান';
   closeBtn.onclick = () => {
-    if (backUrl) { location.href = backUrl; return; }
+    if (backUrl) {
+      try {
+        const u = new URL(backUrl, location.href);
+        if (u.origin === location.origin) { location.href = u.href; return; }
+      } catch { /* ignore invalid backUrl */ }
+    }
     wrap.remove();
   };
   actions.append(dlBtn, closeBtn);

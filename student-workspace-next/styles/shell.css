@@ -14,6 +14,24 @@ p { margin: 0; }
 .back { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 6px 12px; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
 .autosave { flex: 1; min-width: 0; font-size: .82rem; color: var(--muted); text-align: center; }
 .autosave[data-state="error"] { color: var(--red); font-weight: 600; } .autosave[data-state="readonly"] { color: var(--amber); font-weight: 600; }
+.ws-cloud-slot { display: inline-flex; align-items: center; }
+.ws-cloud-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--paper); border-radius: 999px; min-height: 36px; padding: 3px 10px 3px 6px; font-size: .78rem; color: var(--ink); }
+.ws-cloud-btn.cloud-status-ok { border-color: #b7dec7; background: #eff9f3; }
+.ws-cloud-btn.cloud-status-err { border-color: #ebcbc8; background: #fdf3f2; }
+.ws-cloud-btn.cloud-status-wait { border-color: #ecd8a6; background: #fff9eb; }
+.ws-cloud-text { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.cloud-icon-status { position: relative; display: grid; place-items: center; width: 28px; height: 24px; flex: none; color: #2f4544; }
+.cloud-icon-status svg { width: 28px; height: 24px; overflow: visible; }
+.cloud-icon-status path { fill: #f8fbf9; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+.cloud-icon-status .cloud-dot { position: absolute; left: 50%; top: 55%; width: 9px; height: 9px; transform: translate(-50%, -50%); border: 2px solid #fffdf8; border-radius: 50%; background: #222d2d; box-shadow: 0 0 0 2px rgba(34, 45, 45, .14); }
+.cloud-icon-status.ok { color: #237d56; }
+.cloud-icon-status.ok .cloud-dot { background: #49a478; box-shadow: 0 0 0 3px #e4f4e9; }
+.cloud-icon-status.err { color: #a8423d; }
+.cloud-icon-status.err .cloud-dot { background: #c6534c; box-shadow: 0 0 0 3px #fae5e2; }
+.cloud-icon-status.wait { color: #9b711c; }
+.cloud-icon-status.wait .cloud-dot { background: #d39b28; box-shadow: 0 0 0 3px #fff0d1; animation: ws-cloud-pulse 1.1s ease-in-out infinite; }
+@keyframes ws-cloud-pulse { 50% { transform: translate(-50%, -50%) scale(.66); opacity: .55; } }
+@media (max-width: 600px) { .ws-cloud-text { display: none; } .ws-cloud-btn { padding: 3px 6px; } }
 .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .chip, .lang button { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; min-width: 40px; min-height: 40px; padding: 0 12px; }
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--paper); }

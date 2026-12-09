@@ -1,8 +1,9 @@
 // Shell UI (Stage 1): header, tabs, read-only data panels, diagnostics, student picker.
 // All user/stored text is inserted with textContent (never innerHTML), so names cannot inject markup.
 import { KEYS } from './constants.js?v=stage1-1';
-import { t, num, getLang, setLang } from './i18n.js?v=stage2-3';
+import { t, num, getLang, setLang, bi } from './i18n.js?v=stage2-3';
 import { tone } from './logic.js?v=stage2-3';
+import { mountWorkspaceCloudBadge } from './cloud-badge.js';
 import { createWeeklyReport } from './weekly-report.js?v=stage2-3';
 import { createChecklistPanel } from './checklist-panel.js?v=stage2-3';
 import { createProgressPanel } from './progress-panel.js?v=stage2-3';
@@ -30,11 +31,11 @@ export function h(tag, props = {}, ...kids) {
 export function readIdentity(params) {
   return {
     id: params.get('student') || '',
-    name: params.get('name') || 'নির্বাচিত শিক্ষার্থী',
+    name: params.get('name') || bi('নির্বাচিত শিক্ষার্থী', 'Selected Student'),
     grade: params.get('grade') || '1',
     curriculum: params.get('curriculum') || 'madrasa',
-    school: params.get('school') || 'বিদ্যালয়ের তথ্য যোগ করুন',
-    teacher: params.get('teacher') || 'শিক্ষক',
+    school: params.get('school') || bi('বিদ্যালয়ের তথ্য যোগ করুন', 'Add school details'),
+    teacher: params.get('teacher') || bi('শিক্ষক', 'Teacher'),
     avatar: safeAvatar(params.get('avatar') || ''),
     back: safeBack(params.get('back') || '')
   };
@@ -128,13 +129,15 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
   root.replaceChildren();
   const theme = getTheme();
   const initial = [...(identity.name.trim() || '?')][0];
+  const cloudSlot = h('div', { id: 'wsCloudSlot', class: 'ws-cloud-slot' });
   const header = h('header', { class: 'ws-header' },
     h('div', { class: 'topline' },
       h('button', { class: 'back', type: 'button', id: 'back', onclick: () => (identity.back ? (location.href = identity.back) : history.back()) }, '←', h('span', { text: ' ' + t('nav.back') })),
       h('span', { class: 'autosave', id: 'autosave', role: 'status', 'aria-live': 'polite' }),
+      cloudSlot,
       h('div', { class: 'controls' },
-        h('a', { class: 'chip', href: '../compare.html' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: 'পুরোনো ও নতুন একসাথে তুলনা করুন', text: '⚖️ তুলনা' }),
-        h('a', { class: 'chip', href: '../student-workspace/' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: 'ক্লাসিক React ওয়ার্কস্পেসে যান', text: '🔙 পুরোনো' }),
+        h('a', { class: 'chip', href: '../compare.html' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('পুরোনো ও নতুন একসাথে তুলনা করুন', 'Compare old & new side by side'), text: bi('⚖️ তুলনা', '⚖️ Compare') }),
+        h('a', { class: 'chip', href: '../student-workspace/' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('ক্লাসিক React ওয়ার্কস্পেসে যান', 'Open Classic React workspace'), text: bi('🔙 পুরোনো', '🔙 Classic') }),
         h('button', { class: 'chip', type: 'button', id: 'theme', onclick: onTheme, 'aria-label': t('theme.label', { mode: t('theme.' + theme) }), text: theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐' }),
         h('div', { class: 'lang', role: 'group', 'aria-label': 'Language' },
           h('button', { type: 'button', class: getLang() === 'bn' ? 'on' : '', 'data-lang': 'bn', onclick: () => onLang('bn'), text: 'বাংলা' }),
@@ -142,7 +145,7 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
     h('div', { class: 'identity' },
       identity.avatar ? h('img', { class: 'avatar', src: identity.avatar, alt: '' }) : h('div', { class: 'avatar initial', 'aria-hidden': 'true', text: initial }),
       h('div', {}, h('p', { class: 'kicker', text: t('app.kicker') }), h('h1', { id: 'student-name', text: identity.name }),
-        h('p', { class: 'sub', text: `${identity.grade} · ${identity.school}` }), h('p', { class: 'sub', text: t('teacher.line', { name: identity.teacher }) }))),
+        h('p', { class: 'sub', text: `${bi('শ্রেণি ', 'Class ')}${identity.grade} · ${identity.school}` }), h('p', { class: 'sub', text: t('teacher.line', { name: identity.teacher }) }))),
     h('div', { class: 'ws-guardian-bar no-print' },
       h('button', {
         type: 'button',
@@ -198,6 +201,7 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
     h('section', { class: 'card', id: `panel-${view}` }, safePanel(view, store, identity)));
   root.append(header, test, banners, tabs, main);
   if (store.record) root.append(diagnostics(store, identity.id, () => onView(view)));
+  mountWorkspaceCloudBadge(cloudSlot);
   paintStatus(store);
 }
 
