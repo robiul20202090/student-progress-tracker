@@ -93,3 +93,4 @@ finally {
   git -C $repo worktree remove --force $wt 2>$null | Out-Null
   if (Test-Path -LiteralPath $wt) { Remove-Item -LiteralPath $wt -Recurse -Force -ErrorAction SilentlyContinue }
 }
+
