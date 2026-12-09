@@ -8,7 +8,7 @@
  * 5. Blank / Completed Print pair
  */
 import { DAYS, MONTHS_BN, STATUS_TAGS } from './constants.js?v=stage1-1';
-import { num } from './i18n.js?v=stage2-3';
+import { bi, isEn, labelBuiltIn, num } from './i18n.js?v=stage2-3';
 import { ratingRail, ratingTone, scoreOf } from './logic.js?v=stage2-3';
 import { entriesFromRoutine, makeId, newWeekKeys } from './model.js?v=stage2-3';
 import { openCurriculumPicker } from './curriculum-picker.js?v=stage2-3';
@@ -50,11 +50,13 @@ function buildSideLabel(bn, en) {
   th.className = 'label-col';
   const inner = document.createElement('span');
   inner.className = 'label-vertical';
-  inner.textContent = bn;
+  inner.textContent = bi(bn, en);
   inner.title = `${bn} (${en})`;
   th.appendChild(inner);
   return th;
 }
+
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 export function createWeeklyReport({ store, identity, container }) {
   CurriculumDB.init().catch(() => {});
@@ -143,7 +145,7 @@ export function createWeeklyReport({ store, identity, container }) {
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.textContent = '✕';
-    clearBtn.title = 'মুছুন';
+    clearBtn.title = bi('মুছুন', 'Clear');
     clearBtn.addEventListener('click', e => {
       e.stopPropagation();
       onSelect(null);
@@ -163,7 +165,7 @@ export function createWeeklyReport({ store, identity, container }) {
 
     const title = document.createElement('div');
     title.className = 'pop-title';
-    title.textContent = `${live.subject} · অবস্থা নির্বাচন`;
+    title.textContent = `${labelBuiltIn(live.subject)} · ${bi('অবস্থা নির্বাচন', 'Select status')}`;
     pop.appendChild(title);
 
     STATUS_TAGS.forEach(tag => {
@@ -171,7 +173,7 @@ export function createWeeklyReport({ store, identity, container }) {
       btn.type = 'button';
       const active = statuses.includes(tag.id);
       btn.className = `status-opt tone-${tag.tone} ${active ? 'active' : ''}`;
-      btn.textContent = `${active ? '✓ ' : ''}${tag.label}`;
+      btn.textContent = `${active ? '✓ ' : ''}${labelBuiltIn(tag.label)}`;
       btn.addEventListener('click', e => {
         e.stopPropagation();
         statuses = toggleStatusId(statuses, tag.id);
@@ -193,7 +195,7 @@ export function createWeeklyReport({ store, identity, container }) {
 
     const head = document.createElement('div');
     head.className = 'pop-title';
-    head.textContent = `ট্যাগ: ${tagText}`;
+    head.textContent = `${bi('ট্যাগ:', 'Tag:')} ${tagText}`;
     pop.appendChild(head);
 
     const historyHits = CurriculumDB.findTagHistory(identity.id, tagText, store.data);
@@ -203,13 +205,13 @@ export function createWeeklyReport({ store, identity, container }) {
       historyHits.slice(0, 6).forEach(hit => {
         const row = document.createElement('div');
         row.className = 'tag-history-row';
-        row.textContent = `${hit.monthName} (সপ্তাহ ${hit.weekNo}) · ${hit.day} · ${hit.subject}${hit.topic ? `: ${hit.topic}` : ''}`;
+        row.textContent = `${labelBuiltIn(hit.monthName)} (${bi(`সপ্তাহ ${num(hit.weekNo)}`, `Week ${num(hit.weekNo)}`)}) · ${labelBuiltIn(hit.day)} · ${labelBuiltIn(hit.subject)}${hit.topic ? `: ${hit.topic}` : ''}`;
         list.appendChild(row);
       });
     } else {
       const empty = document.createElement('div');
       empty.className = 'tag-history-empty';
-      empty.textContent = 'পূর্ববর্তী কোনো তারিখে এই ট্যাগ পাওয়া যায়নি।';
+      empty.textContent = bi('পূর্ববর্তী কোনো তারিখে এই ট্যাগ পাওয়া যায়নি।', 'This tag has not appeared on an earlier date.');
       list.appendChild(empty);
     }
     pop.appendChild(list);
@@ -217,7 +219,7 @@ export function createWeeklyReport({ store, identity, container }) {
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'tag-remove-btn';
-    delBtn.textContent = '✕ এই ঘর থেকে ট্যাগ সরান';
+    delBtn.textContent = bi('✕ এই ঘর থেকে ট্যাগ সরান', '✕ Remove tag from this cell');
     delBtn.addEventListener('click', e => {
       e.stopPropagation();
       closePopovers();
@@ -238,7 +240,7 @@ export function createWeeklyReport({ store, identity, container }) {
       chip.type = 'button';
       chip.className = 'subtopic-chip active';
       chip.textContent = tag;
-      chip.title = 'ইতিহাস দেখতে বা মুছতে ক্লিক করুন';
+      chip.title = bi('ইতিহাস দেখতে বা মুছতে ক্লিক করুন', 'Click to view history or remove');
       chip.addEventListener('click', () => {
         showTagActionPopover(chip, entryId, tag, () => {
           updateEntry(entryId, ent => {
@@ -253,9 +255,9 @@ export function createWeeklyReport({ store, identity, container }) {
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
     addBtn.className = 'chip-add-btn';
-    addBtn.textContent = '+ ট্যাগ';
+    addBtn.textContent = bi('+ ট্যাগ', '+ Tag');
     addBtn.addEventListener('click', () => {
-      const val = prompt('নতুন উপ-টপিক বা অনুশীলনী লিখুন (যেমন: ৪.১, পৃষ্ঠা ১২):');
+      const val = prompt(bi('নতুন উপ-টপিক বা অনুশীলনী লিখুন (যেমন: ৪.১, পৃষ্ঠা ১২):', 'Enter a subtopic or exercise tag (e.g. 4.1, Page 12):'));
       const trimmed = (val || '').trim();
       if (!trimmed) return;
       updateEntry(entryId, ent => {
@@ -306,8 +308,9 @@ export function createWeeklyReport({ store, identity, container }) {
 
   function createNewMonth() {
     const existing = store.data?.months || [];
-    const nextMonthSuggestion = `${MONTHS_BN[(new Date().getMonth() + existing.length) % 12]} ${new Date().getFullYear()}`;
-    const name = prompt('নতুন মাসের নাম লিখুন (যেমন: জানুয়ারি ২০২৭):', nextMonthSuggestion);
+    const monthPool = isEn() ? MONTHS_EN : MONTHS_BN;
+    const nextMonthSuggestion = `${monthPool[(new Date().getMonth() + existing.length) % 12]} ${new Date().getFullYear()}`;
+    const name = prompt(bi('নতুন মাসের নাম লিখুন (যেমন: জানুয়ারি ২০২৭):', 'Enter new month name (e.g. January 2027):'), nextMonthSuggestion);
     const clean = (name || '').trim();
     if (!clean) return;
     const hit = existing.find(m => m.name === clean);
@@ -348,17 +351,17 @@ export function createWeeklyReport({ store, identity, container }) {
         topicTitle: topicVal
       }));
       btn.className = `btn-sync-complete ${done ? 'done' : ''} ${extraClass}`.trim();
-      btn.textContent = done ? '✓ সম্পন্ন' : '☐ চলমান';
+      btn.textContent = done ? bi('✓ সম্পন্ন', '✓ Done') : bi('☐ চলমান', '☐ Ongoing');
       btn.title = done
-        ? 'চেকলিস্ট ও সিলেবাস অগ্রগতিতে সম্পন্ন হিসেবে চিহ্নিত (ক্লিক করে পূর্বাবস্থায় ফেরান)'
-        : 'এই পাঠ/ধরন শেষ হলে ক্লিক করুন — চেকলিস্ট ও সিলেবাস অগ্রগতিতে অটো-টিক হবে';
+        ? bi('চেকলিস্ট ও সিলেবাস অগ্রগতিতে সম্পন্ন হিসেবে চিহ্নিত (ক্লিক করে পূর্বাবস্থায় ফেরান)', 'Marked completed in Checklist & Progress (click to undo)')
+        : bi('এই পাঠ/ধরন শেষ হলে ক্লিক করুন — চেকলিস্ট ও সিলেবাস অগ্রগতিতে অটো-টিক হবে', 'Mark finished — auto-ticks Checklist & Syllabus Progress');
     };
     paint();
     btn.addEventListener('click', () => {
       const live = findLiveEntry(entryId);
       const topicVal = (topicInput?.value ?? live?.topic ?? '').trim();
       if (!topicVal && !live?.nodeId && !live?.patternId) {
-        alert('প্রথমে আজকের পাঠ বা প্রশ্নের ধরন নির্বাচন করুন অথবা লিখুন।');
+        alert(bi('প্রথমে আজকের পাঠ বা প্রশ্নের ধরন নির্বাচন করুন অথবা লিখুন।', 'Pick or type a lesson / pattern first.'));
         topicInput?.focus();
         return;
       }
@@ -406,8 +409,8 @@ export function createWeeklyReport({ store, identity, container }) {
     });
 
     const msg = droppedWithWork.length
-      ? `রুটিন প্রয়োগ করলে ${droppedWithWork.length}টি লিখিত সারি (${droppedWithWork.slice(0, 3).join(', ')}) বাদ পড়বে। মিল থাকা বিষয়ের লেখা রাখা হবে। এগিয়ে যাবেন?`
-      : 'বর্তমান সপ্তাহে সক্রিয় রুটিন অনুযায়ী বিষয়সমূহ সাজাবেন?';
+      ? bi(`রুটিন প্রয়োগ করলে ${droppedWithWork.length}টি লিখিত সারি (${droppedWithWork.slice(0, 3).join(', ')}) বাদ পড়বে। মিল থাকা বিষয়ের লেখা রাখা হবে। এগিয়ে যাবেন?`, `Applying the routine removes ${droppedWithWork.length} written row(s) (${droppedWithWork.slice(0, 3).join(', ')}). Matching subjects stay. Continue?`)
+      : bi('বর্তমান সপ্তাহে সক্রিয় রুটিন অনুযায়ী বিষয়সমূহ সাজাবেন?', 'Arrange this week’s subjects using the active routine?');
     if (!confirm(msg)) return;
 
     store.update(draft => {
@@ -454,7 +457,7 @@ export function createWeeklyReport({ store, identity, container }) {
     (store.data?.months || []).forEach(m => {
       const opt = document.createElement('option');
       opt.value = m.id;
-      opt.textContent = m.name;
+      opt.textContent = labelBuiltIn(m.name);
       opt.selected = m.id === activeMonthId;
       monthSelect.appendChild(opt);
     });
@@ -469,18 +472,18 @@ export function createWeeklyReport({ store, identity, container }) {
     const addMonthBtn = document.createElement('button');
     addMonthBtn.type = 'button';
     addMonthBtn.className = 'btn-routine';
-    addMonthBtn.textContent = '＋ মাস';
-    addMonthBtn.title = 'নতুন মাস তৈরি করুন';
+    addMonthBtn.textContent = bi('＋ মাস', '＋ Month');
+    addMonthBtn.title = bi('নতুন মাস তৈরি করুন', 'Add a new month');
     addMonthBtn.addEventListener('click', createNewMonth);
     navGroup.append(monthSelect, addMonthBtn);
 
     const routineSelect = document.createElement('select');
     routineSelect.className = 'weekly-select';
-    routineSelect.title = 'সক্রিয় রুটিন';
+    routineSelect.title = bi('সক্রিয় রুটিন', 'Active routine');
     (store.routines || []).forEach(rt => {
       const opt = document.createElement('option');
       opt.value = rt.id;
-      opt.textContent = rt.name;
+      opt.textContent = labelBuiltIn(rt.name);
       opt.selected = rt.id === store.data?.activeRoutineId;
       routineSelect.appendChild(opt);
     });
@@ -491,12 +494,12 @@ export function createWeeklyReport({ store, identity, container }) {
 
     const weekTabs = document.createElement('div');
     weekTabs.className = 'week-tabs';
-    const weekLabels = ['১ম', '২য়', '৩য়', '৪র্থ', '৫ম'];
+    const weekLabelsBn = ['১ম', '২য়', '৩য়', '৪র্থ', '৫ম'];
     (activeMonth?.weeks || []).forEach((wKey, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `week-tab-btn ${idx === activeWeekIndex ? 'active' : ''}`;
-      btn.textContent = `${weekLabels[idx] || idx + 1} সপ্তাহ`;
+      btn.textContent = isEn() ? `Week ${idx + 1}` : `${weekLabelsBn[idx] || idx + 1} সপ্তাহ`;
       btn.addEventListener('click', () => { activeWeekIndex = idx; render(); });
       weekTabs.appendChild(btn);
     });
@@ -511,13 +514,13 @@ export function createWeeklyReport({ store, identity, container }) {
     const modernBtn = document.createElement('button');
     modernBtn.type = 'button';
     modernBtn.className = `view-switch-btn ${viewMode === 'modern' ? 'active' : ''}`;
-    modernBtn.textContent = '📱 আধুনিক ভিউ';
+    modernBtn.textContent = bi('📱 আধুনিক ভিউ', '📱 Card View');
     modernBtn.addEventListener('click', () => { viewMode = 'modern'; localStorage.setItem('spt-weekly-view-mode', 'modern'); render(); });
 
     const classicBtn = document.createElement('button');
     classicBtn.type = 'button';
     classicBtn.className = `view-switch-btn ${viewMode === 'classic' ? 'active' : ''}`;
-    classicBtn.textContent = '📄 ক্লাসিক ভিউ';
+    classicBtn.textContent = bi('📄 ক্লাসিক ভিউ', '📄 Table View');
     classicBtn.addEventListener('click', () => { viewMode = 'classic'; localStorage.setItem('spt-weekly-view-mode', 'classic'); render(); });
     switcher.append(modernBtn, classicBtn);
     actionsGroup.appendChild(switcher);
@@ -525,8 +528,8 @@ export function createWeeklyReport({ store, identity, container }) {
     const editRoutineBtn = document.createElement('button');
     editRoutineBtn.type = 'button';
     editRoutineBtn.className = 'btn-routine';
-    editRoutineBtn.textContent = '⚙️ রুটিন সম্পাদনা';
-    editRoutineBtn.title = 'নতুন রুটিন তৈরি বা দিন ও বিষয় পরিবর্তন করুন';
+    editRoutineBtn.textContent = bi('⚙️ রুটিন সম্পাদনা', '⚙️ Edit Routine');
+    editRoutineBtn.title = bi('নতুন রুটিন তৈরি বা দিন ও বিষয় পরিবর্তন করুন', 'Create or edit weekly routine days and subjects');
     editRoutineBtn.addEventListener('click', () => {
       openRoutineEditor({ store, studentCurriculum, studentClassNo, onAfterSave: () => render() });
     });
@@ -534,22 +537,22 @@ export function createWeeklyReport({ store, identity, container }) {
     const routineBtn = document.createElement('button');
     routineBtn.type = 'button';
     routineBtn.className = 'btn-routine';
-    routineBtn.textContent = '🔄 সপ্তাহে প্রয়োগ';
-    routineBtn.title = 'সক্রিয় রুটিন অনুযায়ী বর্তমান সপ্তাহের বিষয় সাজান';
+    routineBtn.textContent = bi('🔄 সপ্তাহে প্রয়োগ', '🔄 Apply Routine');
+    routineBtn.title = bi('সক্রিয় রুটিন অনুযায়ী বর্তমান সপ্তাহের বিষয় সাজান', 'Arrange current week using the active routine');
     routineBtn.addEventListener('click', applyRoutineToWeek);
 
     const blankPrintBtn = document.createElement('button');
     blankPrintBtn.type = 'button';
     blankPrintBtn.className = 'btn-routine print-btn';
-    blankPrintBtn.textContent = '🖨️ ফাঁকা';
-    blankPrintBtn.title = 'ফাঁকা শিট প্রিন্ট';
+    blankPrintBtn.textContent = bi('🖨️ ফাঁকা', '🖨️ Blank');
+    blankPrintBtn.title = bi('ফাঁকা শিট প্রিন্ট', 'Print blank sheet');
     blankPrintBtn.addEventListener('click', () => triggerPrint('blank'));
 
     const fullPrintBtn = document.createElement('button');
     fullPrintBtn.type = 'button';
     fullPrintBtn.className = 'btn-routine print-btn';
-    fullPrintBtn.textContent = '🖨️ সম্পন্ন';
-    fullPrintBtn.title = 'সম্পন্ন শিট প্রিন্ট';
+    fullPrintBtn.textContent = bi('🖨️ সম্পন্ন', '🖨️ Filled');
+    fullPrintBtn.title = bi('সম্পন্ন শিট প্রিন্ট', 'Print completed sheet');
     fullPrintBtn.addEventListener('click', () => triggerPrint('complete'));
 
     actionsGroup.append(editRoutineBtn, routineBtn, blankPrintBtn, fullPrintBtn);
@@ -564,7 +567,9 @@ export function createWeeklyReport({ store, identity, container }) {
   function updateScoreBadge(badgeEl, dayEntries) {
     const liveEntries = dayEntries.map(e => findLiveEntry(e.id) || e);
     const sc = scoreOf(liveEntries);
-    badgeEl.textContent = sc.count ? `গড়: ${num(sc.average)}/৫` : 'স্কোর দিন';
+    badgeEl.textContent = sc.count
+      ? bi(`গড়: ${num(sc.average)}/৫`, `Avg: ${num(sc.average)}/5`)
+      : bi('স্কোর দিন', 'Rate day');
   }
 
   function renderModernView(entries) {
@@ -580,9 +585,9 @@ export function createWeeklyReport({ store, identity, container }) {
         const emptyHead = document.createElement('div');
         emptyHead.className = 'empty-day-head';
         const dName = document.createElement('strong');
-        dName.textContent = `${dayName} · দিন ${num(dayIndex + 1)}`;
+        dName.textContent = `${labelBuiltIn(dayName)} · ${bi(`দিন ${num(dayIndex + 1)}`, `Day ${num(dayIndex + 1)}`)}`;
         const dOff = document.createElement('span');
-        dOff.textContent = 'নির্ধারিত বিষয় নেই (ছুটি)';
+        dOff.textContent = bi('নির্ধারিত বিষয় নেই (ছুটি)', 'No classes scheduled (Off)');
         emptyHead.append(dName, dOff);
         dayCard.appendChild(emptyHead);
         wrap.appendChild(dayCard);
@@ -612,10 +617,10 @@ export function createWeeklyReport({ store, identity, container }) {
       titleSide.className = 'day-title-box';
       const dayTitle = document.createElement('span');
       dayTitle.className = 'day-name';
-      dayTitle.textContent = dayName;
+      dayTitle.textContent = labelBuiltIn(dayName);
       const dayNum = document.createElement('span');
       dayNum.className = 'day-date';
-      dayNum.textContent = `· দিন ${num(dayIndex + 1)}`;
+      dayNum.textContent = `· ${bi(`দিন ${num(dayIndex + 1)}`, `Day ${num(dayIndex + 1)}`)}`;
       titleSide.append(dayTitle, dayNum);
 
       const metaSide = document.createElement('div');
@@ -623,12 +628,12 @@ export function createWeeklyReport({ store, identity, container }) {
 
       const timeWrap = document.createElement('label');
       timeWrap.className = 'day-unified-time';
-      timeWrap.title = 'এই দিনের সাধারণ সময়';
+      timeWrap.title = bi('এই দিনের সাধারণ সময়', 'Common time for this day');
       const clockIcon = document.createElement('span');
       clockIcon.textContent = '🕒';
       const timeInput = document.createElement('input');
       timeInput.className = 'time-input';
-      timeInput.placeholder = 'সময়…';
+      timeInput.placeholder = bi('সময়…', 'Time…');
       timeInput.value = dayEntries[0]?.time || '';
       timeInput.addEventListener('change', e => {
         const val = e.target.value.trim();
@@ -655,7 +660,7 @@ export function createWeeklyReport({ store, identity, container }) {
         td.className = 'subject-cell';
         const pill = document.createElement('span');
         pill.className = 'subject-pill';
-        pill.textContent = entry.subject;
+        pill.textContent = labelBuiltIn(entry.subject);
         td.appendChild(pill);
         if (entry.time && entry.time !== dayEntries[0]?.time) {
           const subTime = document.createElement('span');
@@ -681,7 +686,7 @@ export function createWeeklyReport({ store, identity, container }) {
 
         const textarea = document.createElement('textarea');
         textarea.className = 'topic-lines-input';
-        textarea.placeholder = 'আজকের পাঠ…';
+        textarea.placeholder = bi('আজকের পাঠ…', 'Today’s lesson…');
         textarea.value = entry.topic || '';
         textarea.addEventListener('input', e => {
           updateEntry(entry.id, ent => {
@@ -723,7 +728,7 @@ export function createWeeklyReport({ store, identity, container }) {
         const pickBtn = document.createElement('button');
         pickBtn.type = 'button';
         pickBtn.className = 'btn-pick-curriculum';
-        pickBtn.textContent = '📚 বই / ধাঁচ';
+        pickBtn.textContent = bi('📚 বই / ধাঁচ', '📚 Book / Pattern');
         pickBtn.addEventListener('click', () => openPickerFor(entry.id, textarea, chipsRow, syncCtl.refresh));
 
         pickRow.append(pickBtn, syncCtl.button);
@@ -814,7 +819,7 @@ export function createWeeklyReport({ store, identity, container }) {
       statusRow.innerHTML = '';
       const lbl = document.createElement('span');
       lbl.className = 'footer-status-label';
-      lbl.textContent = 'অবস্থা:';
+      lbl.textContent = bi('অবস্থা:', 'Status:');
       statusRow.appendChild(lbl);
 
       dayEntries.forEach(entry => {
@@ -824,7 +829,8 @@ export function createWeeklyReport({ store, identity, container }) {
         btn.type = 'button';
         const hasUrgent = ids.some(id => LABEL_BY_ID.get(id)?.tone === 'urgent');
         btn.className = `status-trigger-btn ${ids.length ? (hasUrgent ? 'urgent' : 'active') : ''} ${selectedEntryId === entry.id ? 'focused-subj' : ''}`;
-        btn.textContent = ids.length ? `${entry.subject} (${num(ids.length)})` : `${entry.subject}: নিয়মিত`;
+        const subjDisp = labelBuiltIn(entry.subject);
+        btn.textContent = ids.length ? `${subjDisp} (${num(ids.length)})` : `${subjDisp}: ${bi('নিয়মিত', 'Regular')}`;
         btn.addEventListener('click', e => {
           e.stopPropagation();
           selectedEntryId = entry.id;
@@ -872,11 +878,11 @@ export function createWeeklyReport({ store, identity, container }) {
       const ids = normalizeStatuses(live?.statuses);
       const hasAlert = ids.some(id => id !== 'homework-not-assigned');
       if (e.target.checked && !hasAlert) {
-        alert('অভিভাবককে সতর্কতা পাঠাতে আগে ওই বিষয়ের একটি অবস্থা (যেমন: হোমওয়ার্ক হয়নি / মনোযোগ নেই) যোগ করুন।');
+        alert(bi('অভিভাবককে সতর্কতা পাঠাতে আগে ওই বিষয়ের একটি অবস্থা (যেমন: হোমওয়ার্ক হয়নি / মনোযোগ নেই) যোগ করুন।', 'Add a concern status first (e.g., Homework not done) before alerting guardians.'));
         e.target.checked = false;
         return;
       }
-      if (e.target.checked && !confirm(`"${live.subject}"-এর এই আপডেটটি অভিভাবকের সতর্কতা কার্ডে পাঠাবেন?`)) {
+      if (e.target.checked && !confirm(bi(`"${labelBuiltIn(live.subject)}"-এর এই আপডেটটি অভিভাবকের সতর্কতা কার্ডে পাঠাবেন?`, `Send this "${labelBuiltIn(live.subject)}" update to the Guardian alert card?`))) {
         e.target.checked = false;
         return;
       }
@@ -889,7 +895,7 @@ export function createWeeklyReport({ store, identity, container }) {
         const tab = document.createElement('button');
         tab.type = 'button';
         tab.className = `footer-subj-pill ${selectedEntryId === entry.id ? 'active' : ''}`;
-        tab.textContent = entry.subject;
+        tab.textContent = labelBuiltIn(entry.subject);
         tab.addEventListener('click', () => {
           selectedEntryId = entry.id;
           paintStatuses();
@@ -900,15 +906,30 @@ export function createWeeklyReport({ store, identity, container }) {
 
       const live = findLiveEntry(selectedEntryId) || dayEntries[0];
       commentInput.value = live?.comment || '';
-      commentInput.placeholder = `${dayName} · ${live.subject}-এর মন্তব্য লিখুন…`;
+      commentInput.placeholder = `${labelBuiltIn(dayName)} · ${bi(`${labelBuiltIn(live.subject)}-এর মন্তব্য লিখুন…`, `Write a note for ${labelBuiltIn(live.subject)}…`)}`;
       chk.checked = Boolean(live?.notifyGuardian);
-      notifyText.textContent = ` ${live.subject}: অভিভাবককে জানান`;
+      notifyText.textContent = ` ${labelBuiltIn(live.subject)}: ${bi('অভিভাবককে জানান', 'Notify guardian')}`;
     };
 
     paintStatuses();
     paintFooterInputs();
     footer.append(statusRow, subjRow, commentInput, notifyLabel);
     return footer;
+  }
+
+  function groupClassicEntriesByDay(entries) {
+    const buckets = new Map();
+    DAYS.forEach(d => buckets.set(d, []));
+    (entries || []).forEach(entry => {
+      const key = entry.day || '';
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(entry);
+    });
+    const groups = [];
+    for (const [day, items] of buckets.entries()) {
+      if (items.length) groups.push({ day, items });
+    }
+    return groups;
   }
 
   function renderClassicView(entries) {
@@ -919,7 +940,10 @@ export function createWeeklyReport({ store, identity, container }) {
 
     const thead = document.createElement('thead');
     const htr = document.createElement('tr');
-    ['বার', 'সময়', 'বিষয়', 'আজকের পাঠ ও ট্যাগ', 'একাডেমিক', 'হোমওয়ার্ক', 'মনোযোগ', 'অবস্থা', 'মন্তব্য', 'অভিভাবক'].forEach(txt => {
+    const headers = isEn()
+      ? ['Day', 'Time', 'Subject', 'Today’s Lesson & Tags', 'Acad.', 'H.W.', 'Atten.', 'Status', 'Comment', 'Guardian']
+      : ['বার', 'সময়', 'বিষয়', 'আজকের পাঠ ও ট্যাগ', 'একাডেমিক', 'হোমওয়ার্ক', 'মনোযোগ', 'অবস্থা', 'মন্তব্য', 'অভিভাবক'];
+    headers.forEach(txt => {
       const th = document.createElement('th');
       th.textContent = txt;
       htr.appendChild(th);
@@ -928,122 +952,149 @@ export function createWeeklyReport({ store, identity, container }) {
     table.appendChild(thead);
 
     const tbody = document.createElement('tbody');
-    entries.forEach(entry => {
-      const tr = document.createElement('tr');
+    const groups = groupClassicEntriesByDay(entries);
+    groups.forEach(group => {
+      const dayItems = group.items;
+      const firstTime = dayItems[0]?.time || '';
+      const mergeTime = dayItems.length > 1 && dayItems.every(x => (x.time || '') === firstTime);
 
-      const tdDay = document.createElement('td'); tdDay.textContent = entry.day;
-      const tdTime = document.createElement('td'); tdTime.textContent = entry.time || '—';
-      const tdSub = document.createElement('td');
-      const strongSub = document.createElement('strong'); strongSub.textContent = entry.subject;
-      tdSub.appendChild(strongSub);
+      dayItems.forEach((entry, rowIdx) => {
+        const tr = document.createElement('tr');
+        tr.className = rowIdx === 0 ? 'day-group-start' : 'day-group-cont';
 
-      const tdTopic = document.createElement('td');
-      tdTopic.style.minWidth = '220px';
-      const topicWrap = document.createElement('div');
-      topicWrap.style.display = 'flex';
-      topicWrap.style.gap = '6px';
-      const topicInput = document.createElement('input');
-      topicInput.className = 'classic-input';
-      topicInput.value = entry.topic || '';
-      topicInput.placeholder = 'আজকের পাঠ লিখুন';
-      topicInput.addEventListener('input', e => {
-        updateEntry(entry.id, ent => {
-          if (ent.nodeId && ent.topic !== e.target.value) ent.nodeId = null;
-          ent.topic = e.target.value;
-        }, { silent: true, skipDbLog: true });
-      });
-      topicInput.addEventListener('change', e => {
-        const v = e.target.value.trim();
-        const live = findLiveEntry(entry.id);
-        if (live) {
-          CurriculumDB.recordEvaluation({
-            studentId: identity.id,
-            weekKey: getWeekKey(),
-            entry: live,
-            curriculum: studentCurriculum,
-            classNo: studentClassNo
-          });
+        let tdDay = null;
+        if (rowIdx === 0) {
+          tdDay = document.createElement('td');
+          tdDay.className = 'classic-day-cell';
+          tdDay.textContent = labelBuiltIn(entry.day);
+          if (dayItems.length > 1) tdDay.rowSpan = dayItems.length;
         }
-        if (v && !live?.nodeId) {
-          CurriculumDB.upsertCustomTopic({
-            curriculum: studentCurriculum,
-            classNo: studentClassNo,
-            subjectKey: entry.subject,
-            title: v,
-            subtopics: live?.subtopics || []
-          });
+
+        let tdTime = null;
+        if (!mergeTime || rowIdx === 0) {
+          tdTime = document.createElement('td');
+          tdTime.className = 'classic-time-cell';
+          tdTime.textContent = entry.time || '—';
+          if (mergeTime) tdTime.rowSpan = dayItems.length;
         }
+
+        const tdSub = document.createElement('td');
+        const strongSub = document.createElement('strong');
+        strongSub.textContent = labelBuiltIn(entry.subject);
+        tdSub.appendChild(strongSub);
+
+        const tdTopic = document.createElement('td');
+        tdTopic.style.minWidth = '220px';
+        const topicWrap = document.createElement('div');
+        topicWrap.style.display = 'flex';
+        topicWrap.style.gap = '6px';
+        const topicInput = document.createElement('input');
+        topicInput.className = 'classic-input';
+        topicInput.value = entry.topic || '';
+        topicInput.placeholder = bi('আজকের পাঠ লিখুন', 'Write today’s lesson');
+        topicInput.addEventListener('input', e => {
+          updateEntry(entry.id, ent => {
+            if (ent.nodeId && ent.topic !== e.target.value) ent.nodeId = null;
+            ent.topic = e.target.value;
+          }, { silent: true, skipDbLog: true });
+        });
+        topicInput.addEventListener('change', e => {
+          const v = e.target.value.trim();
+          const live = findLiveEntry(entry.id);
+          if (live) {
+            CurriculumDB.recordEvaluation({
+              studentId: identity.id,
+              weekKey: getWeekKey(),
+              entry: live,
+              curriculum: studentCurriculum,
+              classNo: studentClassNo
+            });
+          }
+          if (v && !live?.nodeId) {
+            CurriculumDB.upsertCustomTopic({
+              curriculum: studentCurriculum,
+              classNo: studentClassNo,
+              subjectKey: entry.subject,
+              title: v,
+              subtopics: live?.subtopics || []
+            });
+          }
+        });
+
+        const chipsRow = document.createElement('div');
+        chipsRow.className = 'subtopic-chips-row';
+        renderSubtopicChips(entry.id, chipsRow);
+
+        const syncCtl = createCompletionSyncButton(entry.id, topicInput);
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'btn-pick-curriculum';
+        pickBtn.textContent = '📚';
+        pickBtn.title = bi('বই / প্রশ্নের ধরন থেকে নির্বাচন', 'Pick from book / question patterns');
+        pickBtn.addEventListener('click', () => openPickerFor(entry.id, topicInput, chipsRow, syncCtl.refresh));
+        topicInput.addEventListener('input', () => syncCtl.refresh());
+        topicWrap.append(topicInput, pickBtn, syncCtl.button);
+        tdTopic.append(topicWrap, chipsRow);
+
+        const tdStatus = document.createElement('td');
+        const statusBtn = document.createElement('button');
+        statusBtn.type = 'button';
+        statusBtn.className = 'status-trigger-btn';
+
+        const tdNotify = document.createElement('td');
+        tdNotify.style.textAlign = 'center';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = Boolean(entry.notifyGuardian);
+        chk.addEventListener('change', e => {
+          const ids = normalizeStatuses(findLiveEntry(entry.id)?.statuses);
+          if (e.target.checked && !ids.some(id => id !== 'homework-not-assigned')) {
+            alert(bi('আগে একটি অবস্থা নির্বাচন করুন।', 'Select a status first.'));
+            e.target.checked = false;
+            return;
+          }
+          if (e.target.checked && !confirm(bi(`"${labelBuiltIn(entry.subject)}"-এর এই আপডেটটি অভিভাবকের সতর্কতা কার্ডে পাঠাবেন?`, `Send this "${labelBuiltIn(entry.subject)}" update to Guardian alert card?`))) {
+            e.target.checked = false;
+            return;
+          }
+          updateEntry(entry.id, ent => { ent.notifyGuardian = e.target.checked; }, { silent: true });
+        });
+        tdNotify.appendChild(chk);
+
+        const paintStatusBtn = () => {
+          const live = findLiveEntry(entry.id);
+          const ids = normalizeStatuses(live?.statuses);
+          statusBtn.textContent = ids.length ? `${bi('অবস্থা', 'Status')} (${num(ids.length)})` : bi('নিয়মিত', 'Regular');
+          statusBtn.className = `status-trigger-btn ${ids.length ? 'active' : ''}`;
+          chk.checked = Boolean(live?.notifyGuardian);
+        };
+        paintStatusBtn();
+        statusBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          showStatusPopover(statusBtn, entry.id, paintStatusBtn);
+        });
+        tdStatus.appendChild(statusBtn);
+
+        const tdComment = document.createElement('td');
+        const commentInput = document.createElement('input');
+        commentInput.className = 'classic-input';
+        commentInput.value = entry.comment || '';
+        commentInput.addEventListener('change', e => updateEntry(entry.id, ent => { ent.comment = e.target.value; }, { silent: true }));
+        tdComment.appendChild(commentInput);
+
+        const rowCells = [];
+        if (tdDay) rowCells.push(tdDay);
+        if (tdTime) rowCells.push(tdTime);
+        rowCells.push(
+          tdSub, tdTopic,
+          createClassicRatingTd(entry, 'academic'),
+          createClassicRatingTd(entry, 'homework'),
+          createClassicRatingTd(entry, 'attention'),
+          tdStatus, tdComment, tdNotify
+        );
+        tr.append(...rowCells);
+        tbody.appendChild(tr);
       });
-
-      const chipsRow = document.createElement('div');
-      chipsRow.className = 'subtopic-chips-row';
-      renderSubtopicChips(entry.id, chipsRow);
-
-      const syncCtl = createCompletionSyncButton(entry.id, topicInput);
-      const pickBtn = document.createElement('button');
-      pickBtn.type = 'button';
-      pickBtn.className = 'btn-pick-curriculum';
-      pickBtn.textContent = '📚';
-      pickBtn.title = 'বই / প্রশ্নের ধরন থেকে নির্বাচন';
-      pickBtn.addEventListener('click', () => openPickerFor(entry.id, topicInput, chipsRow, syncCtl.refresh));
-      topicInput.addEventListener('input', () => syncCtl.refresh());
-      topicWrap.append(topicInput, pickBtn, syncCtl.button);
-      tdTopic.append(topicWrap, chipsRow);
-
-      const tdStatus = document.createElement('td');
-      const statusBtn = document.createElement('button');
-      statusBtn.type = 'button';
-      statusBtn.className = 'status-trigger-btn';
-
-      const tdNotify = document.createElement('td');
-      tdNotify.style.textAlign = 'center';
-      const chk = document.createElement('input');
-      chk.type = 'checkbox';
-      chk.checked = Boolean(entry.notifyGuardian);
-      chk.addEventListener('change', e => {
-        const ids = normalizeStatuses(findLiveEntry(entry.id)?.statuses);
-        if (e.target.checked && !ids.some(id => id !== 'homework-not-assigned')) {
-          alert('আগে একটি অবস্থা নির্বাচন করুন।');
-          e.target.checked = false;
-          return;
-        }
-        if (e.target.checked && !confirm(`"${entry.subject}"-এর এই আপডেটটি অভিভাবকের সতর্কতা কার্ডে পাঠাবেন?`)) {
-          e.target.checked = false;
-          return;
-        }
-        updateEntry(entry.id, ent => { ent.notifyGuardian = e.target.checked; }, { silent: true });
-      });
-      tdNotify.appendChild(chk);
-
-      const paintStatusBtn = () => {
-        const live = findLiveEntry(entry.id);
-        const ids = normalizeStatuses(live?.statuses);
-        statusBtn.textContent = ids.length ? `অবস্থা (${num(ids.length)})` : 'নিয়মিত';
-        statusBtn.className = `status-trigger-btn ${ids.length ? 'active' : ''}`;
-        chk.checked = Boolean(live?.notifyGuardian);
-      };
-      paintStatusBtn();
-      statusBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        showStatusPopover(statusBtn, entry.id, paintStatusBtn);
-      });
-      tdStatus.appendChild(statusBtn);
-
-      const tdComment = document.createElement('td');
-      const commentInput = document.createElement('input');
-      commentInput.className = 'classic-input';
-      commentInput.value = entry.comment || '';
-      commentInput.addEventListener('change', e => updateEntry(entry.id, ent => { ent.comment = e.target.value; }, { silent: true }));
-      tdComment.appendChild(commentInput);
-
-      tr.append(
-        tdDay, tdTime, tdSub, tdTopic,
-        createClassicRatingTd(entry, 'academic'),
-        createClassicRatingTd(entry, 'homework'),
-        createClassicRatingTd(entry, 'attention'),
-        tdStatus, tdComment, tdNotify
-      );
-      tbody.appendChild(tr);
     });
 
     table.appendChild(tbody);

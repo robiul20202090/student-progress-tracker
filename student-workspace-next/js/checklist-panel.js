@@ -7,7 +7,7 @@
  * - Synced seamlessly with Syllabus Progress & Weekly Report (✓ সম্পন্ন)
  */
 import { CHECKLIST_SUBJECTS } from './constants.js?v=stage1-1';
-import { num } from './i18n.js?v=stage2-3';
+import { bi, labelBuiltIn, num } from './i18n.js?v=stage2-3';
 import {
   checklistProgress,
   nodeProgress,
@@ -69,7 +69,7 @@ function removeNestedNode(nodes, targetId) {
 function copyNestedNode(nodes, targetId) {
   return (nodes || []).flatMap(n => (
     n.id === targetId
-      ? [n, { ...cloneStepTree(n), name: `${n.name} (কপি)` }]
+      ? [n, { ...cloneStepTree(n), name: `${n.name} (${bi('কপি', 'Copy')})` }]
       : [{ ...n, children: copyNestedNode(n.children || [], targetId) }]
   ));
 }
@@ -138,7 +138,7 @@ export function createChecklistPanel({ store, identity, container }) {
     const inp = document.createElement('input');
     inp.className = 'spt-input';
     inp.value = value || '';
-    inp.placeholder = placeholder || 'নাম লিখুন…';
+    inp.placeholder = placeholder || bi('নাম লিখুন…', 'Enter name…');
     let composing = false;
     inp.addEventListener('compositionstart', () => { composing = true; });
     inp.addEventListener('compositionend', () => { composing = false; });
@@ -151,13 +151,13 @@ export function createChecklistPanel({ store, identity, container }) {
     const saveBtn = document.createElement('button');
     saveBtn.type = 'button';
     saveBtn.className = 'btn primary';
-    saveBtn.textContent = 'সংরক্ষণ';
+    saveBtn.textContent = bi('সংরক্ষণ', 'Save');
     saveBtn.onclick = () => onSubmit(inp.value);
 
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
     cancelBtn.className = 'btn';
-    cancelBtn.textContent = 'বাতিল';
+    cancelBtn.textContent = bi('বাতিল', 'Cancel');
     cancelBtn.onclick = onCancel;
 
     wrap.append(inp, saveBtn, cancelBtn);
@@ -176,7 +176,7 @@ export function createChecklistPanel({ store, identity, container }) {
       btn.type = 'button';
       btn.className = `chk-box-btn ${b.done ? 'done' : ''}`;
       btn.textContent = b.done ? '✓' : num(i + 1);
-      btn.title = b.label ? `${b.label} (${b.done ? 'সম্পন্ন' : 'বাকি'})` : `অনুশীলন বক্স ${num(i + 1)}`;
+      btn.title = b.label ? `${b.label} (${b.done ? bi('সম্পন্ন', 'Done') : bi('বাকি', 'Pending')})` : bi(`অনুশীলন বক্স ${num(i + 1)}`, `Practice box ${num(i + 1)}`);
       btn.onclick = () => onToggle(b.id);
       list.appendChild(btn);
     });
@@ -186,15 +186,15 @@ export function createChecklistPanel({ store, identity, container }) {
     const addB = document.createElement('button');
     addB.type = 'button';
     addB.className = 'chk-mini-btn';
-    addB.textContent = '＋ বক্স';
+    addB.textContent = bi('＋ বক্স', '＋ Box');
     addB.onclick = onAdd;
 
     const rmB = document.createElement('button');
     rmB.type = 'button';
     rmB.className = 'chk-mini-btn';
-    rmB.textContent = '− বক্স';
+    rmB.textContent = bi('− বক্স', '− Box');
     rmB.disabled = !(boxes || []).length;
-    rmB.title = 'আগে খালি বক্স, পরে সম্পন্ন বক্স সরাবে';
+    rmB.title = bi('আগে খালি বক্স, পরে সম্পন্ন বক্স সরাবে', 'Removes empty boxes first, then done boxes');
     rmB.onclick = onRemove;
 
     controls.append(addB, rmB);
@@ -265,13 +265,13 @@ export function createChecklistPanel({ store, identity, container }) {
       };
       actions.append(
         mkBtn('✏️', () => { inlineEditor = { action: 'edit-node', subjectId: subject.id, topicId: topic.id, nodeId: node.id, value: node.name }; render(); }),
-        mkBtn('＋ ধাপ', () => { inlineEditor = { action: 'add-node', subjectId: subject.id, topicId: topic.id, nodeId: node.id, value: '' }; render(); }, depth >= 8),
+        mkBtn(bi('＋ ধাপ', '＋ Step'), () => { inlineEditor = { action: 'add-node', subjectId: subject.id, topicId: topic.id, nodeId: node.id, value: '' }; render(); }, depth >= 8),
         mkBtn('↑', () => { patchChecklist(d => { const t = d.checklist.find(x => x.id === subject.id)?.topics.find(x => x.id === topic.id); if (t) t.subtopics = moveNestedNode(t.subtopics, node.id, -1); }); render(); }),
         mkBtn('↓', () => { patchChecklist(d => { const t = d.checklist.find(x => x.id === subject.id)?.topics.find(x => x.id === topic.id); if (t) t.subtopics = moveNestedNode(t.subtopics, node.id, 1); }); render(); }),
-        mkBtn('কপি', () => { patchChecklist(d => { const t = d.checklist.find(x => x.id === subject.id)?.topics.find(x => x.id === topic.id); if (t) t.subtopics = copyNestedNode(t.subtopics, node.id); }); render(); }),
+        mkBtn(bi('কপি', 'Copy'), () => { patchChecklist(d => { const t = d.checklist.find(x => x.id === subject.id)?.topics.find(x => x.id === topic.id); if (t) t.subtopics = copyNestedNode(t.subtopics, node.id); }); render(); }),
         mkBtn('🗑️', () => {
           const c = countSubItems(node);
-          const msg = c.steps ? `"${node.name}" এবং এর নিচের ${num(c.steps)}টি উপধাপ ও ${num(c.boxes)}টি বক্স মুছবেন?` : `"${node.name}" মুছবেন?`;
+          const msg = c.steps ? bi(`"${node.name}" এবং এর নিচের ${num(c.steps)}টি উপধাপ ও ${num(c.boxes)}টি বক্স মুছবেন?`, `Delete "${node.name}" and its ${num(c.steps)} sub-steps and ${num(c.boxes)} boxes?`) : bi(`"${node.name}" মুছবেন?`, `Delete "${node.name}"?`);
           if (!confirm(msg)) return;
           patchChecklist(d => { const t = d.checklist.find(x => x.id === subject.id)?.topics.find(x => x.id === topic.id); if (t) t.subtopics = removeNestedNode(t.subtopics, node.id); });
           render();
@@ -313,7 +313,7 @@ export function createChecklistPanel({ store, identity, container }) {
       if (inlineEditor && inlineEditor.subjectId === subject.id && inlineEditor.topicId === topic.id && inlineEditor.nodeId === node.id) {
         card.appendChild(buildImeiSafeInput({
           value: inlineEditor.value,
-          placeholder: inlineEditor.action === 'edit-node' ? 'ধাপের নাম…' : 'নতুন উপধাপের নাম…',
+          placeholder: inlineEditor.action === 'edit-node' ? bi('ধাপের নাম…', 'Step name…') : bi('নতুন উপধাপের নাম…', 'New sub-step name…'),
           onSubmit: text => {
             const clean = text.trim();
             if (!clean) return;
@@ -378,7 +378,7 @@ export function createChecklistPanel({ store, identity, container }) {
 
     const badge = document.createElement('span');
     badge.className = `chk-track-pill ${isPattern ? 'pattern' : 'book'}`;
-    badge.textContent = isPattern ? `🎯 ${topic.category || 'প্রশ্ন ধরন'}` : '📖 বই';
+    badge.textContent = isPattern ? `🎯 ${topic.category || bi('প্রশ্ন ধরন', 'Pattern')}` : bi('📖 বই', '📖 Book');
 
     const nameEl = document.createElement('strong');
     nameEl.className = `chk-node-title ${topic.done ? 'done-text' : ''}`;
@@ -411,13 +411,13 @@ export function createChecklistPanel({ store, identity, container }) {
       };
       actions.append(
         mkBtn('✏️', () => { inlineEditor = { action: 'edit-topic', subjectId: subject.id, topicId: topic.id, nodeId: null, value: topic.name }; render(); }),
-        mkBtn('＋ ধাপ', () => { inlineEditor = { action: 'add-node', subjectId: subject.id, topicId: topic.id, nodeId: `topic:${topic.id}`, value: '' }; render(); }),
+        mkBtn(bi('＋ ধাপ', '＋ Step'), () => { inlineEditor = { action: 'add-node', subjectId: subject.id, topicId: topic.id, nodeId: `topic:${topic.id}`, value: '' }; render(); }),
         mkBtn('↑', () => { patchChecklist(d => { const s = d.checklist.find(x => x.id === subject.id); if (s) s.topics = moveSibling(s.topics, topicIdx, -1); }); render(); }, topicIdx === 0),
         mkBtn('↓', () => { patchChecklist(d => { const s = d.checklist.find(x => x.id === subject.id); if (s) s.topics = moveSibling(s.topics, topicIdx, 1); }); render(); }, topicIdx >= subject.topics.length - 1),
-        mkBtn('কপি', () => { patchChecklist(d => { const s = d.checklist.find(x => x.id === subject.id); if (s) s.topics.splice(topicIdx + 1, 0, { ...cloneTopicTree(topic), name: `${topic.name} (কপি)` }); }); render(); }),
+        mkBtn(bi('কপি', 'Copy'), () => { patchChecklist(d => { const s = d.checklist.find(x => x.id === subject.id); if (s) s.topics.splice(topicIdx + 1, 0, { ...cloneTopicTree(topic), name: `${topic.name} (${bi('কপি', 'Copy')})` }); }); render(); }),
         mkBtn('🗑️', () => {
           const c = countSubItems(topic);
-          const msg = c.steps ? `"${topic.name}"-এর সাথে ${num(c.steps)}টি উপধাপ ও ${num(c.boxes)}টি বক্স মুছে যাবে। নিশ্চিত?` : `"${topic.name}" মুছবেন?`;
+          const msg = c.steps ? bi(`"${topic.name}"-এর সাথে ${num(c.steps)}টি উপধাপ ও ${num(c.boxes)}টি বক্স মুছে যাবে। নিশ্চিত?`, `Delete "${topic.name}" with ${num(c.steps)} sub-steps and ${num(c.boxes)} boxes?`) : bi(`"${topic.name}" মুছবেন?`, `Delete "${topic.name}"?`);
           if (!confirm(msg)) return;
           patchChecklist(d => { const s = d.checklist.find(x => x.id === subject.id); if (s) s.topics = s.topics.filter(x => x.id !== topic.id); });
           render();
@@ -453,7 +453,7 @@ export function createChecklistPanel({ store, identity, container }) {
       if (inlineEditor && inlineEditor.subjectId === subject.id && inlineEditor.topicId === topic.id && (!inlineEditor.nodeId || inlineEditor.nodeId === `topic:${topic.id}`)) {
         card.appendChild(buildImeiSafeInput({
           value: inlineEditor.value,
-          placeholder: inlineEditor.action === 'edit-topic' ? 'অধ্যায় / প্রশ্নের ধরনের নাম…' : 'নতুন উপধাপের নাম…',
+          placeholder: inlineEditor.action === 'edit-topic' ? bi('অধ্যায় / প্রশ্নের ধরনের নাম…', 'Chapter / Pattern name…') : bi('নতুন উপধাপের নাম…', 'New sub-step name…'),
           onSubmit: text => {
             const clean = text.trim();
             if (!clean) return;
@@ -483,7 +483,7 @@ export function createChecklistPanel({ store, identity, container }) {
   }
 
   async function openAutoLoadWizard(hostEl) {
-    hostEl.innerHTML = '<div class="chk-wizard"><p class="muted">পাঠ্যবই ও প্রশ্নের ধরন লোড হচ্ছে…</p></div>';
+    hostEl.innerHTML = `<div class="chk-wizard"><p class="muted">${bi('পাঠ্যবই ও প্রশ্নের ধরন লোড হচ্ছে…', 'Loading textbook & question pattern packs…')}</p></div>`;
     let selCur = studentCurriculum;
     let selCls = studentClassNo;
     let incBook = true;
@@ -503,30 +503,33 @@ export function createChecklistPanel({ store, identity, container }) {
 
       const head = document.createElement('div');
       head.className = 'chk-wizard-head';
-      head.innerHTML = '<div><strong>📚 বই ও প্রশ্নের ধরন থেকে স্বয়ংক্রিয় সিলেবাস তৈরি</strong><small class="muted">পুরোনো কোনো টিক-চিহ্ন মুছবে না — শুধু নতুন অধ্যায় ও প্রশ্নের ধরন নিরাপদে যোগ হবে।</small></div>';
+      head.innerHTML = bi(
+        '<div><strong>📚 বই ও প্রশ্নের ধরন থেকে স্বয়ংক্রিয় সিলেবাস তৈরি</strong><small class="muted">পুরোনো কোনো টিক-চিহ্ন মুছবে না — শুধু নতুন অধ্যায় ও প্রশ্নের ধরন নিরাপদে যোগ হবে।</small></div>',
+        '<div><strong>📚 Auto-Build Syllabus from Books & Patterns</strong><small class="muted">Your existing ticks remain safe — only missing chapters and patterns are merged in.</small></div>'
+      );
 
       const controls = document.createElement('div');
       controls.className = 'chk-wizard-grid';
 
       const curLbl = document.createElement('label');
-      curLbl.textContent = 'পাঠ্যক্রম';
+      curLbl.textContent = bi('পাঠ্যক্রম', 'Curriculum');
       const curSel = document.createElement('select');
       curSel.className = 'spt-input';
       CURRICULA_ROWS.forEach(c => {
         const o = document.createElement('option');
-        o.value = c.id; o.textContent = c.nameBn; o.selected = c.id === selCur;
+        o.value = c.id; o.textContent = bi(c.nameBn, c.nameEn || c.nameBn); o.selected = c.id === selCur;
         curSel.appendChild(o);
       });
       curSel.onchange = () => { selCur = curSel.value; paintWizard(); };
       curLbl.appendChild(curSel);
 
       const clsLbl = document.createElement('label');
-      clsLbl.textContent = 'শ্রেণি (১–১০)';
+      clsLbl.textContent = bi('শ্রেণি (১–১০)', 'Class (1–10)');
       const clsSel = document.createElement('select');
       clsSel.className = 'spt-input';
       for (let i = 1; i <= 10; i++) {
         const o = document.createElement('option');
-        o.value = String(i); o.textContent = `শ্রেণি ${num(i)}`; o.selected = i === selCls;
+        o.value = String(i); o.textContent = `${bi('শ্রেণি', 'Class')} ${num(i)}`; o.selected = i === selCls;
         clsSel.appendChild(o);
       }
       clsSel.onchange = () => { selCls = Number(clsSel.value); paintWizard(); };
@@ -544,8 +547,8 @@ export function createChecklistPanel({ store, identity, container }) {
         return l;
       };
       trackBox.append(
-        mkCheck('📖 অফিশিয়াল বইয়ের পাঠ (Chapters)', incBook, v => { incBook = v; }),
-        mkCheck('🎯 প্রশ্নের ধরন (2nd Paper Grammar / CQ-MCQ)', incPattern, v => { incPattern = v; })
+        mkCheck(bi('📖 অফিশিয়াল বইয়ের পাঠ (Chapters)', '📖 Official Textbook Chapters'), incBook, v => { incBook = v; }),
+        mkCheck(bi('🎯 প্রশ্নের ধরন (2nd Paper Grammar / CQ-MCQ)', '🎯 Question Patterns (Grammar / CQ-MCQ)'), incPattern, v => { incPattern = v; })
       );
 
       controls.append(curLbl, clsLbl);
@@ -564,12 +567,12 @@ export function createChecklistPanel({ store, identity, container }) {
         pill.type = 'button';
         const active = selectedSet.has(s.name);
         pill.className = `chk-subj-pick ${active ? 'active' : ''}`;
-        pill.textContent = `${active ? '✓ ' : ''}${s.name}`;
+        pill.textContent = `${active ? '✓ ' : ''}${labelBuiltIn(s.name)}`;
         pill.onclick = () => {
           if (selectedSet.has(s.name)) selectedSet.delete(s.name);
           else selectedSet.add(s.name);
           pill.className = `chk-subj-pick ${selectedSet.has(s.name) ? 'active' : ''}`;
-          pill.textContent = `${selectedSet.has(s.name) ? '✓ ' : ''}${s.name}`;
+          pill.textContent = `${selectedSet.has(s.name) ? '✓ ' : ''}${labelBuiltIn(s.name)}`;
         };
         subjWrap.appendChild(pill);
       });
@@ -577,16 +580,16 @@ export function createChecklistPanel({ store, identity, container }) {
       const foot = document.createElement('div');
       foot.className = 'chk-wizard-foot';
       const cancelB = document.createElement('button');
-      cancelB.type = 'button'; cancelB.className = 'btn'; cancelB.textContent = 'বন্ধ করুন';
+      cancelB.type = 'button'; cancelB.className = 'btn'; cancelB.textContent = bi('বন্ধ করুন', 'Close');
       cancelB.onclick = () => { showAutoWizard = false; render(); };
 
       const applyB = document.createElement('button');
-      applyB.type = 'button'; applyB.className = 'btn primary'; applyB.textContent = '✨ নির্বাচিত বিষয়গুলোতে লোড করুন';
+      applyB.type = 'button'; applyB.className = 'btn primary'; applyB.textContent = bi('✨ নির্বাচিত বিষয়গুলোতে লোড করুন', '✨ Load Selected Subjects');
       applyB.onclick = async () => {
-        if (!selectedSet.size) return alert('অন্তত একটি বিষয় নির্বাচন করুন।');
-        if (!incBook && !incPattern) return alert('বইয়ের পাঠ অথবা প্রশ্নের ধরন—কমপক্ষে একটি চালু রাখুন।');
+        if (!selectedSet.size) return alert(bi('অন্তত একটি বিষয় নির্বাচন করুন।', 'Select at least one subject.'));
+        if (!incBook && !incPattern) return alert(bi('বইয়ের পাঠ অথবা প্রশ্নের ধরন—কমপক্ষে একটি চালু রাখুন।', 'Keep at least one track (Books or Patterns) enabled.'));
         applyB.disabled = true;
-        applyB.textContent = 'লোড হচ্ছে…';
+        applyB.textContent = bi('লোড হচ্ছে…', 'Loading…');
         const draftCopy = clone(store.data);
         if (!Array.isArray(draftCopy.checklist)) draftCopy.checklist = [];
         for (const subjName of selectedSet) {
@@ -634,8 +637,8 @@ export function createChecklistPanel({ store, identity, container }) {
 
     const summaryText = document.createElement('div');
     summaryText.className = 'chk-summary-info';
-    summaryText.innerHTML = `<strong>সামগ্রিক চেকলিস্ট: ${num(overall.done)}/${num(overall.total)}</strong>` +
-      `<span class="muted">বিষয় ${num(counts.subjects)}টি · ধাপ ${num(counts.steps)}টি · অনুশীলন বক্স ${num(counts.boxes)}টি</span>`;
+    summaryText.innerHTML = `<strong>${bi('সামগ্রিক চেকলিস্ট', 'Overall Checklist')}: ${num(overall.done)}/${num(overall.total)}</strong>` +
+      `<span class="muted">${bi('বিষয়', 'Subjects')} ${num(counts.subjects)} · ${bi('ধাপ', 'Steps')} ${num(counts.steps)} · ${bi('অনুশীলন বক্স', 'Practice Boxes')} ${num(counts.boxes)}</span>`;
 
     const topBtns = document.createElement('div');
     topBtns.className = 'chk-top-actions no-print';
@@ -643,13 +646,13 @@ export function createChecklistPanel({ store, identity, container }) {
     const autoBtn = document.createElement('button');
     autoBtn.type = 'button';
     autoBtn.className = 'btn primary';
-    autoBtn.textContent = '✨ বই ও প্রশ্নের ধরন থেকে লোড';
+    autoBtn.textContent = bi('✨ বই ও প্রশ্নের ধরন থেকে লোড', '✨ Auto-Load Books & Patterns');
     autoBtn.onclick = () => { showAutoWizard = !showAutoWizard; render(); };
 
     const printBtn = document.createElement('button');
     printBtn.type = 'button';
     printBtn.className = 'btn';
-    printBtn.textContent = '🖨️ চেকলিস্ট প্রিন্ট';
+    printBtn.textContent = bi('🖨️ চেকলিস্ট প্রিন্ট', '🖨️ Print Checklist');
     printBtn.onclick = () => {
       printingAll = true;
       render();
@@ -676,9 +679,9 @@ export function createChecklistPanel({ store, identity, container }) {
     const filterPills = document.createElement('div');
     filterPills.className = 'chk-filter-pills';
     [
-      ['all', 'সব ট্র্যাক'],
-      ['book', '📖 বইয়ের পাঠ'],
-      ['pattern', '🎯 প্রশ্নের ধরন']
+      ['all', bi('সব ট্র্যাক', 'All Tracks')],
+      ['book', bi('📖 বইয়ের পাঠ', '📖 Book Chapters')],
+      ['pattern', bi('🎯 প্রশ্নের ধরন', '🎯 Question Patterns')]
     ].forEach(([id, label]) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -695,16 +698,16 @@ export function createChecklistPanel({ store, identity, container }) {
     const presetSubjects = [...new Set([...CHECKLIST_SUBJECTS, 'বাংলা ১ম পত্র', 'বাংলা ২য় পত্র', 'ইংরেজি ১ম পত্র', 'ইংরেজি ২য় পত্র', 'আরবি ১ম পত্র', 'আরবি ২য় পত্র'])];
     presetSubjects.forEach(name => {
       const o = document.createElement('option');
-      o.value = name; o.textContent = name;
+      o.value = name; o.textContent = labelBuiltIn(name);
       subSel.appendChild(o);
     });
     const customOpt = document.createElement('option');
-    customOpt.value = '__custom__'; customOpt.textContent = 'তালিকায় নেই? নিজের বিষয়…';
+    customOpt.value = '__custom__'; customOpt.textContent = bi('তালিকায় নেই? নিজের বিষয়…', 'Not listed? Custom subject…');
     subSel.appendChild(customOpt);
 
     const customSubInput = document.createElement('input');
     customSubInput.className = 'spt-input';
-    customSubInput.placeholder = 'বিষয়ের নাম…';
+    customSubInput.placeholder = bi('বিষয়ের নাম…', 'Subject name…');
     customSubInput.hidden = true;
     subSel.onchange = () => {
       customSubInput.hidden = subSel.value !== '__custom__';
@@ -714,12 +717,12 @@ export function createChecklistPanel({ store, identity, container }) {
     const addSubBtn = document.createElement('button');
     addSubBtn.type = 'button';
     addSubBtn.className = 'btn';
-    addSubBtn.textContent = '＋ বিষয় যোগ';
+    addSubBtn.textContent = bi('＋ বিষয় যোগ', '＋ Add Subject');
     addSubBtn.onclick = async () => {
       const name = (subSel.value === '__custom__' ? customSubInput.value : subSel.value).trim();
       if (!name) return;
       if (subjects.some(s => normalizeText(s.name) === normalizeText(name))) {
-        alert('এই বিষয়টি ইতিমধ্যে চেকলিস্টে আছে।');
+        alert(bi('এই বিষয়টি ইতিমধ্যে চেকলিস্টে আছে।', 'This subject is already in the checklist.'));
         return;
       }
       const copy = clone(store.data);
@@ -744,7 +747,10 @@ export function createChecklistPanel({ store, identity, container }) {
     if (!subjects.length) {
       const empty = document.createElement('div');
       empty.className = 'chk-empty-card';
-      empty.innerHTML = '<h3>চেকলিস্ট এখনো খালি</h3><p class="muted">ম্যানুয়ালি প্রতিটি অধ্যায় টাইপ করার দরকার নেই! উপরের <strong>"✨ বই ও প্রশ্নের ধরন থেকে লোড"</strong> বাটনে ক্লিক করে এক ক্লিকে শ্রেণির বই ও প্রশ্নের ধরন (Grammar/CQ/MCQ) নিয়ে আসুন।</p>';
+      empty.innerHTML = bi(
+        '<h3>চেকলিস্ট এখনো খালি</h3><p class="muted">ম্যানুয়ালি প্রতিটি অধ্যায় টাইপ করার দরকার নেই! উপরের <strong>"✨ বই ও প্রশ্নের ধরন থেকে লোড"</strong> বাটনে ক্লিক করে এক ক্লিকে শ্রেণির বই ও প্রশ্নের ধরন (Grammar/CQ/MCQ) নিয়ে আসুন।</p>',
+        '<h3>Checklist is empty</h3><p class="muted">No need to type chapters manually — click <strong>"✨ Auto-Load Books & Patterns"</strong> above to import textbook chapters & question patterns in one click.</p>'
+      );
       root.appendChild(empty);
       container.appendChild(root);
       return;
@@ -772,19 +778,19 @@ export function createChecklistPanel({ store, identity, container }) {
       chev.textContent = open ? '▾' : '▸';
       const titleBox = document.createElement('div');
       const h3 = document.createElement('h3');
-      h3.textContent = subject.name;
+      h3.textContent = labelBuiltIn(subject.name);
       const trackMeta = document.createElement('div');
       trackMeta.className = 'chk-track-meta';
       if (tb.book.total > 0) {
         const bPill = document.createElement('span');
         bPill.className = 'chk-mini-badge book';
-        bPill.textContent = `📖 বই ${num(tb.book.done)}/${num(tb.book.total)} (${num(tb.book.percent)}%)`;
+        bPill.textContent = `📖 ${bi('বই', 'Book')} ${num(tb.book.done)}/${num(tb.book.total)} (${num(tb.book.percent)}%)`;
         trackMeta.appendChild(bPill);
       }
       if (tb.pattern.total > 0) {
         const pPill = document.createElement('span');
         pPill.className = 'chk-mini-badge pattern';
-        pPill.textContent = `🎯 ধরন ${num(tb.pattern.done)}/${num(tb.pattern.total)} (${num(tb.pattern.percent)}%)`;
+        pPill.textContent = `🎯 ${bi('ধরন', 'Pattern')} ${num(tb.pattern.done)}/${num(tb.pattern.total)} (${num(tb.pattern.percent)}%)`;
         trackMeta.appendChild(pPill);
       }
       titleBox.append(h3, trackMeta);
@@ -812,9 +818,9 @@ export function createChecklistPanel({ store, identity, container }) {
           return b;
         };
         sActions.append(
-          mkB('📖 ＋ পাঠ / অধ্যায়', () => { inlineEditor = { action: 'add-topic-book', subjectId: subject.id, topicId: null, nodeId: null, value: '' }; render(); }),
-          mkB('🎯 ＋ প্রশ্নের ধরন', () => { inlineEditor = { action: 'add-topic-pattern', subjectId: subject.id, topicId: null, nodeId: null, value: '' }; render(); }),
-          mkB('✨ বই/প্যাক মার্জ', async () => {
+          mkB(bi('📖 ＋ পাঠ / অধ্যায়', '📖 ＋ Chapter / Lesson'), () => { inlineEditor = { action: 'add-topic-book', subjectId: subject.id, topicId: null, nodeId: null, value: '' }; render(); }),
+          mkB(bi('🎯 ＋ প্রশ্নের ধরন', '🎯 ＋ Question Pattern'), () => { inlineEditor = { action: 'add-topic-pattern', subjectId: subject.id, topicId: null, nodeId: null, value: '' }; render(); }),
+          mkB(bi('✨ বই/প্যাক মার্জ', '✨ Merge Books/Packs'), async () => {
             const copy = clone(store.data);
             const res = await mergeSubjectFromCurriculum({
               draft: copy,
@@ -828,13 +834,13 @@ export function createChecklistPanel({ store, identity, container }) {
               store.update(d => { d.checklist = copy.checklist; }, { silent: true });
               render();
             } else {
-              alert('এই বিষয়ের সব বই ও প্রশ্নের ধরন ইতিমধ্যেই যুক্ত আছে।');
+              alert(bi('এই বিষয়ের সব বই ও প্রশ্নের ধরন ইতিমধ্যেই যুক্ত আছে।', 'All textbook chapters and patterns for this subject are already merged.'));
             }
           }),
-          mkB('✏️ নাম', () => { inlineEditor = { action: 'edit-subject', subjectId: subject.id, topicId: null, nodeId: null, value: subject.name }; render(); }),
-          mkB('🗑️ বিষয়', () => {
+          mkB(bi('✏️ নাম', '✏️ Rename'), () => { inlineEditor = { action: 'edit-subject', subjectId: subject.id, topicId: null, nodeId: null, value: subject.name }; render(); }),
+          mkB(bi('🗑️ বিষয়', '🗑️ Subject'), () => {
             const topicCount = (subject.topics || []).length;
-            if (!confirm(`"${subject.name}" বিষয়টি (${num(topicCount)}টি অধ্যায়/ধরন সহ) মুছে ফেলবেন?`)) return;
+            if (!confirm(bi(`"${labelBuiltIn(subject.name)}" বিষয়টি (${num(topicCount)}টি অধ্যায়/ধরন সহ) মুছে ফেলবেন?`, `Delete subject "${labelBuiltIn(subject.name)}" and its ${num(topicCount)} items?`))) return;
             patchChecklist(d => { d.checklist = d.checklist.filter(x => x.id !== subject.id); });
             render();
           }, true)
@@ -845,8 +851,10 @@ export function createChecklistPanel({ store, identity, container }) {
           sCard.appendChild(buildImeiSafeInput({
             value: inlineEditor.value,
             placeholder: inlineEditor.action === 'edit-subject'
-              ? 'বিষয়ের নতুন নাম…'
-              : (inlineEditor.action === 'add-topic-pattern' ? 'নতুন প্রশ্নের ধরন (সেভ করলে সব শিক্ষার্থীর জন্য প্যাকে থাকবে)…' : 'নতুন পাঠ বা অধ্যায়ের নাম…'),
+              ? bi('বিষয়ের নতুন নাম…', 'New subject name…')
+              : (inlineEditor.action === 'add-topic-pattern'
+                ? bi('নতুন প্রশ্নের ধরন (সেভ করলে সব শিক্ষার্থীর জন্য প্যাকে থাকবে)…', 'New question pattern (saved to reusable pack)…')
+                : bi('নতুন পাঠ বা অধ্যায়ের নাম…', 'New chapter or lesson name…')),
             onSubmit: text => {
               const clean = text.trim();
               if (!clean) return;
@@ -907,7 +915,7 @@ export function createChecklistPanel({ store, identity, container }) {
           const p = document.createElement('p');
           p.className = 'muted';
           p.style.padding = '8px 4px';
-          p.textContent = 'এই ফিল্টারে কোনো অধ্যায় বা প্রশ্নের ধরন নেই।';
+          p.textContent = bi('এই ফিল্টারে কোনো অধ্যায় বা প্রশ্নের ধরন নেই।', 'No chapters or question patterns match this filter.');
           topicsList.appendChild(p);
         } else {
           visibleTopics.forEach(t => {

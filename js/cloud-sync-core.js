@@ -1,0 +1,369 @@
+/**
+ * Shared Cloud Sync Core (Firebase config, full backup payload builder/restorer,
+ * conflict-safe Firestore push/pull, Guardian snapshot sync, and status icon markup).
+ * Works completely offline without static external Firebase imports.
+ */
+import { buildGuardianSnapshot } from './guardian-report-html.js';
+
+export const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyD7Qg8QLnIIhmSAyJUQUkDkgjvVH0nfXbo',
+  authDomain: 'educational-progress--v3.firebaseapp.com',
+  projectId: 'educational-progress--v3',
+  storageBucket: 'educational-progress--v3.firebasestorage.app',
+  messagingSenderId: '968211421497',
+  appId: '1:968211421497:web:32e1665aeb6c09b09170e8'
+};
+
+export const FIREBASE_SDK_URLS = {
+  app: 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js',
+  auth: 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js',
+  firestore: 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'
+};
+
+export const CLOUD_KEYS = {
+  accessIndex: 'spt-guardian-access-index-v2',
+  portalLocale: 'spt-guardian-locale-v2',
+  lastInvite: 'spt-guardian-last-invite-v1',
+  syncDirty: 'spt-cloud-local-dirty-v1',
+  syncFingerprint: 'spt-cloud-last-fingerprint-v1',
+  lastCloudSyncAt: 'spt-cloud-last-synced-at',
+  lastCloudMeta: 'spt-cloud-status-meta-v1',
+  dashboard: 'spt-dashboard-v5-data',
+  relationalDb: 'scholastic-ledger.relational-db.v1',
+  relationalForceMirror: 'scholastic-ledger.relational-db.force-mirror',
+  workspaceChanged: 'spt-workspace-changed-v1',
+  routinesV1: 'scholastic-ledger.teacher-routines.v1',
+  routinesV2: 'scholastic-ledger.teacher-routines-next.v2'
+};
+
+export const workspaceKey = id => `scholastic-ledger.workspace.${id}.v1`;
+export const workspaceNextKey = id => `scholastic-ledger.workspace-next.${id}.v2`;
+
+export function safeHtml(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;'
+  }[char]));
+}
+
+export function safeSameOriginUrl(url) {
+  if (!url) return '';
+  try {
+    const base = typeof location !== 'undefined' ? location.href : 'http://localhost/';
+    const u = new URL(url, base);
+    return typeof location === 'undefined' || u.origin === location.origin ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
+export function extractRoutines(raw) {
+  if (Array.isArray(raw)) return raw;
+  if (Array.isArray(raw?.routines)) return raw.routines;
+  return null;
+}
+
+export function stableData(value) {
+  if (Array.isArray(value)) return value.map(stableData);
+  if (value && typeof value === 'object') {
+    return Object.keys(value).sort().reduce((out, key) => {
+      if (key !== 'exportedAt') out[key] = stableData(value[key]);
+      return out;
+    }, {});
+  }
+  return value;
+}
+
+export function fingerprint(value) {
+  return JSON.stringify(stableData(value || {}));
+}
+
+export function hasTeacherData(payload) {
+  return Boolean(
+    (payload?.dashboard?.students || []).length ||
+    (payload?.dashboard?.batches || []).length ||
+    (payload?.dashboard?.trash || []).length ||
+    Object.keys(payload?.workspaces || {}).length ||
+    Object.keys(payload?.workspacesNext || {}).length ||
+    (payload?.routines || []).length ||
+    (extractRoutines(payload?.routinesNext) || []).length
+  );
+}
+
+export function buildFullPayloadFromStorage() {
+  if (typeof globalThis.window?.SPTDashboard?.fullExport === 'function') {
+    return globalThis.window.SPTDashboard.fullExport();
+  }
+  const readJson = key => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  };
+  const dashboard = readJson(CLOUD_KEYS.dashboard);
+  if (!dashboard) return null;
+
+  const workspaces = {};
+  const workspacesNext = {};
+  (dashboard.students || []).forEach(s => {
+    if (!s?.id) return;
+    const v1 = readJson(workspaceKey(s.id));
+    if (v1) workspaces[s.id] = v1;
+    const v2 = readJson(workspaceNextKey(s.id));
+    if (v2) workspacesNext[s.id] = v2;
+  });
+
+  // Only scan keys matching real workspace prefixes (not .bak safety backups)
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || '';
+      if (k.startsWith('scholastic-ledger.workspace.') && k.endsWith('.v1')) {
+        const sid = k.slice('scholastic-ledger.workspace.'.length, -3);
+        if (sid && !workspaces[sid]) {
+          const v1 = readJson(k);
+          if (v1) workspaces[sid] = v1;
+        }
+      } else if (k.startsWith('scholastic-ledger.workspace-next.') && k.endsWith('.v2')) {
+        const sid = k.slice('scholastic-ledger.workspace-next.'.length, -3);
+        if (sid && !workspacesNext[sid]) {
+          const v2 = readJson(k);
+          if (v2) workspacesNext[sid] = v2;
+        }
+      }
+    }
+  } catch { /* ignore */ }
+
+  return {
+    format: 'student-progress-full-backup',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    dashboard,
+    workspaces,
+    workspacesNext,
+    routines: readJson(CLOUD_KEYS.routinesV1),
+    routinesNext: readJson(CLOUD_KEYS.routinesV2),
+    changedMarker: readJson(CLOUD_KEYS.workspaceChanged),
+    relationalDB: readJson(CLOUD_KEYS.relationalDb)
+  };
+}
+
+export function applyCloudPayloadToStorage(remote) {
+  if (!remote || !remote.dashboard) return;
+
+  const incomingV1Ids = new Set(Object.keys(remote.workspaces || {}));
+  const incomingV2Ids = new Set(Object.keys(remote.workspacesNext || {}));
+
+  // Remove orphaned workspace entries not present in the authoritative remote snapshot
+  try {
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || '';
+      if (k.startsWith('scholastic-ledger.workspace.') && k.endsWith('.v1')) {
+        const sid = k.slice('scholastic-ledger.workspace.'.length, -3);
+        if (!incomingV1Ids.has(sid)) toRemove.push(k);
+      } else if (k.startsWith('scholastic-ledger.workspace-next.') && k.endsWith('.v2')) {
+        const sid = k.slice('scholastic-ledger.workspace-next.'.length, -3);
+        if (!incomingV2Ids.has(sid)) toRemove.push(k);
+      }
+    }
+    toRemove.forEach(k => localStorage.removeItem(k));
+  } catch { /* ignore */ }
+
+  Object.entries(remote.workspaces || {}).forEach(([id, data]) => {
+    try { localStorage.setItem(workspaceKey(id), JSON.stringify(data)); } catch { /* ignore */ }
+  });
+  Object.entries(remote.workspacesNext || {}).forEach(([id, data]) => {
+    try { localStorage.setItem(workspaceNextKey(id), JSON.stringify(data)); } catch { /* ignore */ }
+  });
+
+  if (remote.routines !== undefined && remote.routines !== null) {
+    try { localStorage.setItem(CLOUD_KEYS.routinesV1, JSON.stringify(remote.routines)); } catch { /* ignore */ }
+  } else {
+    try { localStorage.removeItem(CLOUD_KEYS.routinesV1); } catch { /* ignore */ }
+  }
+
+  if (remote.routinesNext !== undefined && remote.routinesNext !== null) {
+    try { localStorage.setItem(CLOUD_KEYS.routinesV2, JSON.stringify(remote.routinesNext)); } catch { /* ignore */ }
+  } else {
+    try { localStorage.removeItem(CLOUD_KEYS.routinesV2); } catch { /* ignore */ }
+  }
+
+  if (remote.relationalDB !== undefined && remote.relationalDB !== null) {
+    try {
+      localStorage.setItem(CLOUD_KEYS.relationalDb, JSON.stringify(remote.relationalDB));
+      localStorage.setItem(CLOUD_KEYS.relationalForceMirror, '1');
+      globalThis.SPTCurriculumDB?.importUserState?.(remote.relationalDB);
+    } catch { /* ignore */ }
+  } else {
+    try { localStorage.removeItem(CLOUD_KEYS.relationalDb); } catch { /* ignore */ }
+    try {
+      globalThis.SPTCurriculumDB?.importUserState?.({
+        editionsMeta: {},
+        customAliases: {},
+        customLibrary: [],
+        patternLibrary: [],
+        lessonRecords: []
+      });
+    } catch { /* ignore */ }
+  }
+
+  if (remote.changedMarker !== undefined && remote.changedMarker !== null) {
+    try { localStorage.setItem(CLOUD_KEYS.workspaceChanged, JSON.stringify(remote.changedMarker)); } catch { /* ignore */ }
+  } else {
+    try { localStorage.removeItem(CLOUD_KEYS.workspaceChanged); } catch { /* ignore */ }
+  }
+
+  if (typeof globalThis.window?.SPTDashboard?.setState === 'function') {
+    globalThis.window.SPTDashboard.setState(remote.dashboard);
+  } else {
+    try { localStorage.setItem(CLOUD_KEYS.dashboard, JSON.stringify(remote.dashboard)); } catch { /* ignore */ }
+  }
+
+  const normalizedAfterApply = buildFullPayloadFromStorage() || remote;
+  try {
+    localStorage.setItem(CLOUD_KEYS.syncFingerprint, fingerprint(normalizedAfterApply));
+    localStorage.setItem(CLOUD_KEYS.lastCloudSyncAt, String(Date.now()));
+    localStorage.removeItem(CLOUD_KEYS.syncDirty);
+  } catch { /* ignore */ }
+}
+
+export async function pushGuardianSnapshotsForPayload({ sdk, uid, payload }) {
+  if (!sdk || !uid || !payload) return;
+  const access = await sdk.fbDb.getDocs(
+    sdk.fbDb.query(sdk.fbDb.collection(sdk.db, 'guardianAccess'), sdk.fbDb.where('ownerUid', '==', uid))
+  );
+  if (access.empty) return;
+  const batch = sdk.fbDb.writeBatch(sdk.db);
+  let updates = 0;
+  access.docs.forEach(item => {
+    const current = item.data();
+    const snapshot = buildGuardianSnapshot(current.studentId, payload);
+    if (snapshot) {
+      batch.update(item.ref, { snapshot, updatedAt: sdk.fbDb.serverTimestamp() });
+      updates++;
+    }
+  });
+  if (updates > 0) await batch.commit();
+}
+
+export async function pushTeacherAndGuardianSnapshots({ sdk, uid, payload }) {
+  await sdk.fbDb.setDoc(
+    sdk.fbDb.doc(sdk.db, 'teachers', uid, 'snapshots', 'current'),
+    { ownerUid: uid, savedAt: new Date().toISOString(), payload }
+  );
+  await pushGuardianSnapshotsForPayload({ sdk, uid, payload });
+  try {
+    localStorage.setItem(CLOUD_KEYS.syncFingerprint, fingerprint(payload));
+    localStorage.setItem(CLOUD_KEYS.lastCloudSyncAt, String(Date.now()));
+    localStorage.removeItem(CLOUD_KEYS.syncDirty);
+  } catch { /* ignore */ }
+}
+
+/**
+ * Conflict-guarded push for background/sub-page editors: checks whether cloud changed
+ * since last synced fingerprint before writing, and updates both teacher & guardian snapshots.
+ */
+export async function pushWithConflictGuard({ sdk, uid, payload }) {
+  if (!sdk || !uid || !payload) return { ok: false, reason: 'missing' };
+  const ref = sdk.fbDb.doc(sdk.db, 'teachers', uid, 'snapshots', 'current');
+  const remoteSnap = await sdk.fbDb.getDoc(ref);
+  const remote = remoteSnap.exists() ? remoteSnap.data()?.payload : null;
+  if (remote && hasTeacherData(remote)) {
+    const remoteFp = fingerprint(remote);
+    const localFp = fingerprint(payload);
+    const baseFp = localStorage.getItem(CLOUD_KEYS.syncFingerprint) || '';
+    if (remoteFp === localFp) {
+      await pushGuardianSnapshotsForPayload({ sdk, uid, payload });
+      try {
+        localStorage.setItem(CLOUD_KEYS.syncFingerprint, localFp);
+        localStorage.setItem(CLOUD_KEYS.lastCloudSyncAt, String(Date.now()));
+        localStorage.removeItem(CLOUD_KEYS.syncDirty);
+      } catch { /* ignore */ }
+      return { ok: true, reason: 'already-synced' };
+    }
+    if (!baseFp || remoteFp !== baseFp) {
+      return { ok: false, reason: 'conflict', remote };
+    }
+  }
+  await pushTeacherAndGuardianSnapshots({ sdk, uid, payload });
+  return { ok: true, reason: 'pushed' };
+}
+
+export function saveCloudMetaCache(meta) {
+  try {
+    localStorage.setItem(CLOUD_KEYS.lastCloudMeta, JSON.stringify({
+      signedIn: Boolean(meta?.signedIn),
+      email: String(meta?.email || ''),
+      uid: String(meta?.uid || ''),
+      kind: meta?.kind || 'offline',
+      errorCode: String(meta?.errorCode || ''),
+      at: Date.now()
+    }));
+  } catch { /* ignore */ }
+}
+
+export function readCloudMetaCache() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CLOUD_KEYS.lastCloudMeta) || 'null');
+    if (raw && typeof raw === 'object') return raw;
+  } catch { /* ignore */ }
+  return { signedIn: false, email: '', uid: '', kind: 'offline', errorCode: '', at: 0 };
+}
+
+export function inferOfflineCloudKind() {
+  const cached = readCloudMetaCache();
+  const dirty = localStorage.getItem(CLOUD_KEYS.syncDirty) === '1';
+  if (!cached.signedIn) return 'offline';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'err';
+  if (cached.kind === 'err') return 'err';
+  if (dirty) return 'wait';
+  return cached.kind || 'ok';
+}
+
+export function cloudStatusCopy(kind, { signedIn = false, email = '', lang = 'bn', errorCode = '' } = {}) {
+  const en = lang === 'en';
+  if (!signedIn || kind === 'offline') {
+    return {
+      title: en ? 'Cloud not connected' : 'ক্লাউড সংযুক্ত নয়',
+      detail: en ? 'Sign in with Google' : 'Google দিয়ে সাইন-ইন'
+    };
+  }
+  if (kind === 'ok') {
+    return {
+      title: en ? 'Cloud synced' : 'ক্লাউড সিঙ্ক হয়েছে',
+      detail: email || (en ? 'Up to date' : 'সর্বশেষ তথ্য সংরক্ষিত')
+    };
+  }
+  if (kind === 'wait') {
+    return {
+      title: en ? 'Saving to cloud…' : 'ক্লাউডে সংরক্ষণ হচ্ছে…',
+      detail: email || (en ? 'Syncing changes' : 'পরিবর্তন পাঠানো হচ্ছে')
+    };
+  }
+  if (errorCode === 'permission-denied') {
+    return {
+      title: en ? 'Cloud permission problem' : 'ক্লাউড অনুমতি সমস্যা',
+      detail: email || (en ? 'Local data remains available' : 'স্থানীয় তথ্য ব্যবহার করা যাবে')
+    };
+  }
+  if (errorCode === 'conflict' || errorCode === 'conflict-skipped') {
+    return {
+      title: en ? 'Cloud conflict — resolve on Dashboard' : 'ক্লাউড দ্বন্দ্ব — ড্যাশবোর্ডে মিলিয়ে নিন',
+      detail: email || (en ? 'Open Dashboard to sync safely' : 'নিরাপদ সিঙ্কের জন্য ড্যাশবোর্ড খুলুন')
+    };
+  }
+  return {
+    title: en ? 'Cloud offline / sync failed' : 'অফলাইন / ক্লাউড সিঙ্ক হয়নি',
+    detail: email || (en ? 'Local data remains available' : 'স্থানীয় তথ্য ব্যবহার করা যাবে')
+  };
+}
+
+export function cloudIconSvgMarkup(kind = 'offline') {
+  const safeKind = kind === 'ok' || kind === 'wait' || kind === 'err' ? kind : 'offline';
+  return `<span class="cloud-icon-status ${safeKind}" aria-hidden="true"><svg viewBox="0 0 48 36" focusable="false"><path d="M14.5 29.5h20.3a8.2 8.2 0 0 0 1.2-16.3A12.5 12.5 0 0 0 12.2 16a6.8 6.8 0 0 0 2.3 13.5Z"/></svg><i class="cloud-dot"></i></span>`;
+}

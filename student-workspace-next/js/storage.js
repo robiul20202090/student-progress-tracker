@@ -39,8 +39,9 @@ export function createStore({ studentId, storage = globalThis.localStorage, win 
         storage.setItem(newKey, text); lastWritten = text; dirty = false;
       }
       if (routinesDirty) { storage.setItem(KEYS.newRoutines, JSON.stringify({ schemaVersion: SCHEMA_VERSION, routines })); routinesDirty = false; }
-      // Durable marker: any page can read this to learn "workspace data changed on this device".
+      // Durable markers: any page can read these to learn "workspace data changed on this device".
       storage.setItem(KEYS.changedMarker, JSON.stringify({ studentId, at: now(), source: 'workspace-next', schemaVersion: SCHEMA_VERSION }));
+      storage.setItem('spt-cloud-local-dirty-v1', '1');
       if (win?.dispatchEvent && win.CustomEvent) {
         win.dispatchEvent(new win.CustomEvent('spt-workspace-saved', { detail: { studentId } }));
         win.dispatchEvent(new win.CustomEvent('spt-workspace-next-saved', { detail: { studentId } }));
