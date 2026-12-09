@@ -26,6 +26,11 @@ const toast = (message, kind = 'success') => dashboard()?.toast?.(message, kind)
 const teacherLocale = () => window.SPTLocale?.get?.() || 'bn';
 const workspaceKey = id => `scholastic-ledger.workspace.${id}.v1`;
 const workspaceNextKey = id => `scholastic-ledger.workspace-next.${id}.v2`;
+const ROUTINES_V1_KEY = 'scholastic-ledger.teacher-routines.v1';
+const ROUTINES_V2_KEY = 'scholastic-ledger.teacher-routines-next.v2';
+const RELATIONAL_DB_KEY = 'scholastic-ledger.relational-db.v1';
+const WORKSPACE_CHANGED_KEY = 'spt-workspace-changed-v1';
+const LAST_CLOUD_SYNC_AT_KEY = 'spt-cloud-last-synced-at';
 const full = () => dashboard()?.fullExport?.() || null;
 const t = (lang, key) => ({
   bn: {
@@ -73,7 +78,19 @@ const scoreLabel = (score, lang) => {
   const words = lang === 'en' ? (numeric <= 1 ? 'Needs attention' : numeric <= 3 ? 'Fair' : 'Good') : (numeric <= 1 ? 'আরও মনোযোগ প্রয়োজন' : numeric <= 3 ? 'মোটামুটি' : 'ভালো');
   return `${numeric}/5 · ${words}`;
 };
-const readRoutines = backup => { if (backup?.routinesNext) return backup.routinesNext; if (backup?.routines) return backup.routines; try { return JSON.parse(localStorage.getItem('scholastic-ledger.teacher-routines-next.v2') || localStorage.getItem('scholastic-ledger.teacher-routines.v1') || '[]'); } catch { return []; } };
+const extractRoutines = raw => (Array.isArray(raw) ? raw : Array.isArray(raw?.routines) ? raw.routines : null);
+const readRoutines = backup => {
+  const fromNext = extractRoutines(backup?.routinesNext);
+  if (fromNext) return fromNext;
+  const fromOld = extractRoutines(backup?.routines);
+  if (fromOld) return fromOld;
+  try {
+    const v2 = extractRoutines(JSON.parse(localStorage.getItem('scholastic-ledger.teacher-routines-next.v2') || 'null'));
+    if (v2) return v2;
+    const v1 = extractRoutines(JSON.parse(localStorage.getItem('scholastic-ledger.teacher-routines.v1') || 'null'));
+    return v1 || [];
+  } catch { return []; }
+};
 
 function deriveUpdates(workspace) {
   const updates = [];
@@ -90,7 +107,10 @@ function deriveUpdates(workspace) {
 function publicSnapshot(studentId) {
   const backup = full();
   const student = backup?.dashboard?.students?.find(item => item.id === studentId);
-  const workspace = backup?.workspacesNext?.[studentId] || backup?.workspaces?.[studentId];
+  const v1 = backup?.workspaces?.[studentId] || null;
+  const v2Rec = backup?.workspacesNext?.[studentId] || null;
+  const v2 = v2Rec?.data || v2Rec || null;
+  const workspace = v1 || v2;
   if (!student || !workspace) return null;
   const safeWorkspace = {
     activeRoutineId: workspace.activeRoutineId || '', activeMonthId: workspace.activeMonthId || '', months: workspace.months || [],
@@ -225,16 +245,18 @@ async function guardianPortal(inviteId) {
   const requestId = localStorage.getItem(requestKey);
   if (!requestId) {
     outlet.innerHTML = `<p>${lang === 'en' ? 'Request access to this read-only student workspace.' : 'এই শুধুমাত্র দেখার শিক্ষার্থী কর্মক্ষেত্রের অনুমতি চান।'}</p><p class="guardian-warning">${t(lang, 'help')}</p><label>${t(lang, 'name')}<input id="guardianName" maxlength="80" autocomplete="name"></label><label>${lang === 'en' ? 'Relationship (optional)' : 'সম্পর্ক (ঐচ্ছিক)'}<select id="guardianRelationship"><option value="">${lang === 'en' ? 'Not specified' : 'উল্লেখ নেই'}</option><option value="mother">${lang === 'en' ? 'Mother' : 'মা'}</option><option value="father">${lang === 'en' ? 'Father' : 'বাবা'}</option><option value="guardian">${lang === 'en' ? 'Guardian' : 'অভিভাবক'}</option><option value="other">${lang === 'en' ? 'Other' : 'অন্যান্য'}</option></select></label><button class="btn teal" id="guardianRequest">${t(lang, 'request')}</button>`;
-    outlet.querySelector('#guardianRequest').onclick = async () => { const guardianName = outlet.querySelector('#guardianName').value.trim(), relationship = outlet.querySelector('#guardianRelationship').value; if (!guardianName) return; const ref = await addDoc(collection(db, 'guardianRequests', inviteId, 'items'), { guardianName, relationship, state: 'pending', requestedAt: serverTimestamp() }); localStorage.setItem(requestKey, ref.id); guardianPortal(inviteId); };
+    outlet.querySelector('#guardianRequest').onclick = async () => { try { const guardianName = outlet.querySelector('#guardianName').value.trim(), relationship = outlet.querySelector('#guardianRelationship').value; if (!guardianName) return; const ref = await addDoc(collection(db, 'guardianRequests', inviteId, 'items'), { guardianName, relationship, state: 'pending', requestedAt: serverTimestamp() }); localStorage.setItem(requestKey, ref.id); guardianPortal(inviteId); } catch (error) { console.error(error); alert(lang === 'en' ? 'Could not send request. Please try again.' : 'অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।'); } };
     return;
   }
   outlet.innerHTML = `<p class="guardian-warning">${t(lang, 'pending')}</p>`;
   stopGuardianRequest?.();
   stopGuardianRequest = onSnapshot(doc(db, 'guardianRequests', inviteId, 'items', requestId), async snap => {
-    const request = snap.data(); if (!request) return;
-    if (request.state === 'rejected' || request.state === 'revoked') { outlet.innerHTML = `<p class="guardian-warning">${t(lang, 'rejected')}</p>`; return; }
-    if (request.state === 'approved' && request.accessToken) { const access = await getDoc(doc(db, 'guardianAccess', request.accessToken)); if (!access.exists()) return; const all = accessIndex().filter(item => item.inviteId !== inviteId); saveAccessIndex([...all, { inviteId, token: request.accessToken }]); stopGuardianRequest?.(); renderGuardianWorkspace(request.accessToken, access.data()); }
-  });
+    try {
+      const request = snap.data(); if (!request) return;
+      if (request.state === 'rejected' || request.state === 'revoked') { outlet.innerHTML = `<p class="guardian-warning">${t(lang, 'rejected')}</p>`; return; }
+      if (request.state === 'approved' && request.accessToken) { const access = await getDoc(doc(db, 'guardianAccess', request.accessToken)); if (!access.exists()) return; const all = accessIndex().filter(item => item.inviteId !== inviteId); saveAccessIndex([...all, { inviteId, token: request.accessToken }]); stopGuardianRequest?.(); renderGuardianWorkspace(request.accessToken, access.data()); }
+    } catch (error) { console.error(error); }
+  }, error => console.error(error));
 }
 
 async function pushGuardianSnapshots() {
@@ -245,19 +267,23 @@ async function pushGuardianSnapshots() {
 }
 async function approveGuardianRequest(inviteId, requestId) {
   if (!user) return;
-  const inviteSnap = await getDoc(doc(db, 'guardianInvites', inviteId)), invite = inviteSnap.data();
-  if (!invite || invite.ownerUid !== user.uid) return;
-  const token = randomId('g'), batch = writeBatch(db), requestRef = doc(db, 'guardianRequests', inviteId, 'items', requestId);
-  batch.set(doc(db, 'guardianAccess', token), { ownerUid: user.uid, studentId: invite.studentId, inviteId, requestId, snapshot: publicSnapshot(invite.studentId), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-  batch.update(requestRef, { state: 'approved', accessToken: token, approvedAt: serverTimestamp() }); await batch.commit(); toast(teacherLocale() === 'en' ? 'Guardian request approved.' : 'অভিভাবকের অনুরোধ অনুমোদন হয়েছে।'); guardianManager();
+  try {
+    const inviteSnap = await getDoc(doc(db, 'guardianInvites', inviteId)), invite = inviteSnap.data();
+    if (!invite || invite.ownerUid !== user.uid) return;
+    const token = randomId('g'), batch = writeBatch(db), requestRef = doc(db, 'guardianRequests', inviteId, 'items', requestId);
+    batch.set(doc(db, 'guardianAccess', token), { ownerUid: user.uid, studentId: invite.studentId, inviteId, requestId, snapshot: publicSnapshot(invite.studentId), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    batch.update(requestRef, { state: 'approved', accessToken: token, approvedAt: serverTimestamp() }); await batch.commit(); toast(teacherLocale() === 'en' ? 'Guardian request approved.' : 'অভিভাবকের অনুরোধ অনুমোদন হয়েছে।'); guardianManager();
+  } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Could not approve request.' : 'অনুরোধ অনুমোদন করা যায়নি।', 'error'); }
 }
-async function rejectGuardianRequest(inviteId, requestId) { if (!user) return; await updateDoc(doc(db, 'guardianRequests', inviteId, 'items', requestId), { state: 'rejected', rejectedAt: serverTimestamp() }); guardianManager(); }
-async function revokeGuardianAccess(inviteId, requestId, token) { if (!user) return; const batch = writeBatch(db); if (token) batch.delete(doc(db, 'guardianAccess', token)); batch.update(doc(db, 'guardianRequests', inviteId, 'items', requestId), { state: 'revoked', revokedAt: serverTimestamp(), accessToken: null }); await batch.commit(); guardianManager(); }
+async function rejectGuardianRequest(inviteId, requestId) { if (!user) return; try { await updateDoc(doc(db, 'guardianRequests', inviteId, 'items', requestId), { state: 'rejected', rejectedAt: serverTimestamp() }); guardianManager(); } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Action failed.' : 'কাজটি সম্পন্ন হয়নি।', 'error'); } }
+async function revokeGuardianAccess(inviteId, requestId, token) { if (!user) return; try { const batch = writeBatch(db); if (token) batch.delete(doc(db, 'guardianAccess', token)); batch.update(doc(db, 'guardianRequests', inviteId, 'items', requestId), { state: 'revoked', revokedAt: serverTimestamp(), accessToken: null }); await batch.commit(); guardianManager(); } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Could not revoke device.' : 'ডিভাইস বাতিল করা যায়নি।', 'error'); } }
 async function endGuardianRoom(inviteId, studentId) {
   if (!user || !confirm(teacherLocale() === 'en' ? 'End this guardian room and remove all approved devices?' : 'এই অভিভাবক রুম শেষ করে সব অনুমোদিত ডিভাইস বাতিল করবেন?')) return;
-  const access = await getDocs(query(collection(db, 'guardianAccess'), where('ownerUid', '==', user.uid))), batch = writeBatch(db);
-  batch.update(doc(db, 'guardianInvites', inviteId), { active: false, endedAt: serverTimestamp() }); access.docs.filter(item => item.data().inviteId === inviteId).forEach(item => batch.delete(item.ref)); await batch.commit();
-  const state = dashboard()?.getState?.(), student = state?.students?.find(item => item.id === studentId); if (student) { student.room = null; dashboard().setState(state); } guardianManager();
+  try {
+    const access = await getDocs(query(collection(db, 'guardianAccess'), where('ownerUid', '==', user.uid))), batch = writeBatch(db);
+    batch.update(doc(db, 'guardianInvites', inviteId), { active: false, endedAt: serverTimestamp() }); access.docs.filter(item => item.data().inviteId === inviteId).forEach(item => batch.delete(item.ref)); await batch.commit();
+    const state = dashboard()?.getState?.(), student = state?.students?.find(item => item.id === studentId); if (student) { student.room = null; dashboard().setState(state); } guardianManager();
+  } catch (error) { console.error(error); toast(teacherLocale() === 'en' ? 'Could not end guardian room.' : 'অভিভাবক রুম শেষ করা যায়নি।', 'error'); }
 }
 async function guardianManager() {
   const target = document.querySelector('#appMain'); if (!target || !user) return;
@@ -313,14 +339,39 @@ const downloadLocalBackup = () => {
 const applyCloudPayload = remote => {
   dashboard().setState(remote.dashboard);
   Object.entries(remote.workspaces || {}).forEach(([id, data]) => localStorage.setItem(workspaceKey(id), JSON.stringify(data)));
+  Object.entries(remote.workspacesNext || {}).forEach(([id, data]) => localStorage.setItem(workspaceNextKey(id), JSON.stringify(data)));
+  if (remote.routines !== undefined && remote.routines !== null) localStorage.setItem(ROUTINES_V1_KEY, JSON.stringify(remote.routines));
+  if (remote.routinesNext !== undefined && remote.routinesNext !== null) localStorage.setItem(ROUTINES_V2_KEY, JSON.stringify(remote.routinesNext));
+  if (remote.relationalDB !== undefined && remote.relationalDB !== null) {
+    localStorage.setItem(RELATIONAL_DB_KEY, JSON.stringify(remote.relationalDB));
+    localStorage.setItem('scholastic-ledger.relational-db.force-mirror', '1');
+  }
+  if (remote.changedMarker !== undefined && remote.changedMarker !== null) localStorage.setItem(WORKSPACE_CHANGED_KEY, JSON.stringify(remote.changedMarker));
   localStorage.setItem(SYNC_FINGERPRINT_KEY, fingerprint(remote));
+  localStorage.setItem(LAST_CLOUD_SYNC_AT_KEY, String(Date.now()));
   clearLocalDirty();
 };
-async function push() { if (!user || !dashboard()) return; const payload = full(); if (!payload) return; try { await setDoc(doc(db, 'teachers', user.uid, 'snapshots', 'current'), { ownerUid: user.uid, savedAt: new Date().toISOString(), payload }); await pushGuardianSnapshots(); localStorage.setItem(SYNC_FINGERPRINT_KEY, fingerprint(payload)); clearLocalDirty(); setStatus('ok', t(teacherLocale(), 'synced')); } catch (error) { console.error(error); markLocalDirty(); const code = syncError(error); setStatus('err', t(teacherLocale(), 'failed'), code); toast(code === 'permission-denied' ? (teacherLocale() === 'en' ? 'Cloud permission was denied. Local data is still safe on this device.' : 'ক্লাউড অনুমতি পাওয়া যায়নি। স্থানীয় তথ্য এই ডিভাইসে নিরাপদে আছে।') : (teacherLocale() === 'en' ? 'Cloud sync failed. Local data is still available.' : 'ক্লাউড সিঙ্ক হয়নি। স্থানীয় তথ্য ব্যবহার করা যাবে।'), 'error'); } }
+async function push() { if (!user || !dashboard()) return; const payload = full(); if (!payload) return; try { await setDoc(doc(db, 'teachers', user.uid, 'snapshots', 'current'), { ownerUid: user.uid, savedAt: new Date().toISOString(), payload }); await pushGuardianSnapshots(); localStorage.setItem(SYNC_FINGERPRINT_KEY, fingerprint(payload)); localStorage.setItem(LAST_CLOUD_SYNC_AT_KEY, String(Date.now())); clearLocalDirty(); setStatus('ok', t(teacherLocale(), 'synced')); } catch (error) { console.error(error); markLocalDirty(); const code = syncError(error); setStatus('err', t(teacherLocale(), 'failed'), code); toast(code === 'permission-denied' ? (teacherLocale() === 'en' ? 'Cloud permission was denied. Local data is still safe on this device.' : 'ক্লাউড অনুমতি পাওয়া যায়নি। স্থানীয় তথ্য এই ডিভাইসে নিরাপদে আছে।') : (teacherLocale() === 'en' ? 'Cloud sync failed. Local data is still available.' : 'ক্লাউড সিঙ্ক হয়নি। স্থানীয় তথ্য ব্যবহার করা যাবে।'), 'error'); } }
 function queue() { markLocalDirty(); if (!user) return; clearTimeout(syncTimer); setStatus('wait', t(teacherLocale(), 'saving')); syncTimer = setTimeout(push, 1200); }
-const hasTeacherData = payload => Boolean((payload?.dashboard?.students || []).length || (payload?.dashboard?.batches || []).length || Object.keys(payload?.workspaces || {}).length);
+const hasTeacherData = payload => Boolean(
+  (payload?.dashboard?.students || []).length ||
+  (payload?.dashboard?.batches || []).length ||
+  (payload?.dashboard?.trash || []).length ||
+  Object.keys(payload?.workspaces || {}).length ||
+  Object.keys(payload?.workspacesNext || {}).length ||
+  (payload?.routines || []).length ||
+  (extractRoutines(payload?.routinesNext) || []).length
+);
+function checkCrossPageWorkspaceChange() {
+  try {
+    const marker = JSON.parse(localStorage.getItem(WORKSPACE_CHANGED_KEY) || 'null');
+    const lastSyncAt = Number(localStorage.getItem(LAST_CLOUD_SYNC_AT_KEY) || 0);
+    if (marker?.at && Number(marker.at) > lastSyncAt) markLocalDirty();
+  } catch { /* ignore */ }
+}
 async function syncOnLogin() {
   if (!user) return;
+  checkCrossPageWorkspaceChange();
   const reference = doc(db, 'teachers', user.uid, 'snapshots', 'current');
   setStatus('wait', t(teacherLocale(), 'saving'));
   try {
@@ -377,6 +428,11 @@ async function syncOnLogin() {
 // Google is the only supported cloud provider. A function declaration (not a const) is used so
 // the header control and the entry gate can both reach it regardless of evaluation order.
 async function signIn() {
+  const isNative = Boolean(globalThis.Capacitor?.isNativePlatform?.() || globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__);
+  if (isNative) {
+    toast(teacherLocale() === 'en' ? 'Packaged app uses local offline storage first; native OAuth bridge is configured at build time.' : 'প্যাকেজড অ্যাপে স্থানীয় স্টোরেজ সক্রিয় আছে; নেটিভ Google সাইন-ইন আলাদা বিল্ড অ্যাডাপ্টারে যুক্ত হবে।', 'error');
+    return;
+  }
   try {
     await signInWithPopup(auth, new GoogleAuthProvider());
   } catch (error) {
@@ -433,7 +489,7 @@ try {
       setTimeout(() => {
         decorate();
         if (user) syncOnLogin();
-        else resumeGuardian();
+        else Promise.resolve(resumeGuardian()).catch(error => console.error('Resume guardian failed', error));
         guardianManager();
       }, 0);
     } catch (error) {

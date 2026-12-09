@@ -17,7 +17,7 @@ const D = {
   'teacher.line': ['শিক্ষক: {name}', 'Teacher: {name}'],
   'test.badge': ['পরীক্ষামূলক সংস্করণ', 'TEST VERSION'],
   'test.banner': ['এটি নতুন কর্মক্ষেত্রের পরীক্ষামূলক সংস্করণ। পুরোনো কর্মক্ষেত্রের তথ্য এখানে কপি করা হয়েছে। এখানকার পরিবর্তন পুরোনোটিতে যায় না, পুরোনোটির নতুন পরিবর্তনও এখানে আসে না।', 'This is the test version of the new workspace. Your data was copied from the old workspace. Changes here do not reach the old one, and new changes in the old one do not appear here.'],
-  'stage.coming': ['এই অংশটি পরবর্তী ধাপে তৈরি হবে। নিচে এই শিক্ষার্থীর বর্তমান তথ্য শুধু দেখার জন্য দেখানো হয়েছে।', 'This part is built in a later stage. Below is this student’s current data, shown read-only.'],
+  'stage.coming': ['বই-ভিত্তিক সিলেবাস, প্রশ্নের ধরন এবং স্বয়ংক্রিয় অগ্রগতিসহ পূর্ণাঙ্গ মডিউল।', 'Book-first syllabus, question patterns, and synced progress modules.'],
   'stat.month': ['সক্রিয় মাস', 'Active month'],
   'stat.weeks': ['সপ্তাহ', 'Weeks'],
   'stat.rows': ['মোট সারি', 'Total rows'],

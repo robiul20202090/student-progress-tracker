@@ -12,3 +12,18 @@
 @media (max-width: 380px) {
   .fee-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Student card Old / New / Compare strip + 30-day Trash modal */
+.student-compare-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.student-compare-strip .mini-add { flex: 1 1 82px; text-align: center; }
+.student-footer-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.student-footer-actions .avatar-change { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border: 1px solid #d5e2df; border-radius: 999px; background: #f6fbfa; color: var(--teal); text-decoration: none; font-weight: 700; font-size: 11px; line-height: 1.2; transition: background-color 0.15s ease, border-color 0.15s ease; }
+.student-footer-actions .avatar-change:hover { background: #e8f4f2; border-color: var(--teal); }
+.student-footer-actions .danger-link { color: #a14137 !important; border-color: #ecc9c4; background: #fff7f6; }
+.student-footer-actions .danger-link:hover { background: #fdecea; border-color: #c96d62; }
+.danger-link { color: #a14137 !important; }
+.trash-list { display: grid; gap: 8px; max-height: 360px; overflow-y: auto; margin: 12px 0; }
+.trash-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.trash-row strong { display: block; font-size: 14px; }
+.trash-row small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.trash-actions { display: flex; gap: 6px; flex-wrap: wrap; }

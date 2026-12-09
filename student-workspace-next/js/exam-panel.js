@@ -1,0 +1,514 @@
+/**
+ * Book-Aware Exam Results Screen (Stage 2)
+ * Restores full original exam split UI (+ নতুন পরীক্ষা, তারিখ, নম্বর টেবিল, প্রাপ্ত<=পূর্ণ যাচাই, সম্পন্ন/ড্রাফট, সামগ্রিক ডোনাট)
+ * + Upgrades:
+ *   1. 1-click "রুটিন ও বই থেকে সব বিষয় আনুন" (Zero manual typing)
+ *   2. Optional Exam Syllabus Scope selector (link specific Book Chapters / Question Patterns tested)
+ *   3. Subject Marks Comparison Chart + Clean Print Exam Sheet
+ */
+import { EXAM_SUBJECTS } from './constants.js?v=stage1-1';
+import { num, t } from './i18n.js?v=stage2-3';
+import { examIsComplete, examLabelKey, examSubjectPercent, examTotals, tone } from './logic.js?v=stage2-3';
+import { makeId } from './model.js?v=stage2-3';
+import { suggestStudentSubjects } from './checklist-sync.js?v=stage2-3';
+import { normalizeCurriculum, normalizeText, parseClassNo } from '../../js/curriculum-db.js';
+
+export function createExamPanel({ store, identity, container }) {
+  const studentCurriculum = normalizeCurriculum(identity.curriculum || 'madrasa');
+  const studentClassNo = parseClassNo(identity.grade || 1);
+
+  let selectedExamId = store.data?.exams?.[0]?.id || null;
+  let subjectPickValue = EXAM_SUBJECTS[0];
+  let customSubjectValue = '';
+  let showScopePicker = false;
+
+  const getExams = () => (Array.isArray(store.data?.exams) ? store.data.exams : []);
+  const getExam = () => getExams().find(e => e.id === selectedExamId) || null;
+
+  function patchExams(fn) {
+    store.update(draft => {
+      if (!Array.isArray(draft.exams)) draft.exams = [];
+      fn(draft);
+    }, { silent: true });
+  }
+
+  function updateCurrentExam(updater, opts = { silent: true }) {
+    const id = selectedExamId;
+    if (!id) return;
+    store.update(draft => {
+      if (!Array.isArray(draft.exams)) draft.exams = [];
+      draft.exams = draft.exams.map(e => (e.id === id ? { ...updater(e), updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' ') } : e));
+    }, { silent: true, ...opts });
+  }
+
+  function createNewExam() {
+    const exam = {
+      id: makeId('exam'),
+      title: 'নতুন পরীক্ষা',
+      date: new Date().toISOString().slice(0, 10),
+      note: '',
+      status: 'draft',
+      subjects: [],
+      scopeNodes: [],
+      updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+    };
+    patchExams(d => { d.exams.unshift(exam); });
+    selectedExamId = exam.id;
+    render();
+  }
+
+  async function autoFillExamSubjects() {
+    const exam = getExam();
+    if (!exam) return;
+    const suggestions = await suggestStudentSubjects({
+      data: store.data,
+      routines: store.routines,
+      curriculum: studentCurriculum,
+      classNo: studentClassNo
+    });
+    const existingNorm = new Set((exam.subjects || []).map(s => normalizeText(s.name)));
+    const added = [];
+    suggestions.forEach(s => {
+      const norm = normalizeText(s.name);
+      if (!existingNorm.has(norm)) {
+        existingNorm.add(norm);
+        added.push({
+          id: makeId('exam-subj'),
+          name: s.name,
+          obtained: '',
+          full: '100',
+          comment: ''
+        });
+      }
+    });
+    if (!added.length) {
+      alert('শিক্ষার্থীর রুটিন ও চেকলিস্টের সব বিষয় ইতিমধ্যেই এই পরীক্ষায় যুক্ত আছে।');
+      return;
+    }
+    updateCurrentExam(e => ({ ...e, subjects: [...(e.subjects || []), ...added] }));
+    render();
+  }
+
+  function saveCurrentExam() {
+    const exam = getExam();
+    if (!exam) return;
+    const complete = examIsComplete(exam);
+    updateCurrentExam(e => ({ ...e, status: complete ? 'complete' : 'draft' }));
+    store.flush();
+    alert(complete ? '✓ পরীক্ষার ফলাফল "সম্পন্ন" হিসেবে সংরক্ষিত হয়েছে।' : '⚠️ সব বিষয়ের পূর্ণ নম্বর ও বৈধ প্রাপ্ত নম্বর না থাকায় পরীক্ষাটি "ড্রাফট" হিসেবে সংরক্ষিত হয়েছে।');
+    render();
+  }
+
+  function deleteCurrentExam(examId) {
+    if (!confirm('এই পরীক্ষার শিরোনাম, সব বিষয় ও নম্বর মুছে যাবে। আপনি কি নিশ্চিত?')) return;
+    patchExams(d => { d.exams = d.exams.filter(e => e.id !== examId); });
+    selectedExamId = getExams()[0]?.id || null;
+    render();
+  }
+
+  function render() {
+    container.innerHTML = '';
+    const exams = getExams();
+    if (selectedExamId && !exams.some(e => e.id === selectedExamId)) {
+      selectedExamId = exams[0]?.id || null;
+    }
+    const current = getExam();
+
+    const root = document.createElement('div');
+    root.className = 'exam-layout';
+
+    // 1. Left / Top Exam List
+    const aside = document.createElement('aside');
+    aside.className = 'exam-list-panel no-print';
+
+    const listHead = document.createElement('div');
+    listHead.className = 'exam-list-head';
+    listHead.innerHTML = '<div><p class="kicker">সংরক্ষিত পরীক্ষা</p><h3>পরীক্ষার তালিকা</h3></div>';
+    const newBtn = document.createElement('button');
+    newBtn.type = 'button';
+    newBtn.className = 'btn primary';
+    newBtn.textContent = '＋ নতুন পরীক্ষা';
+    newBtn.onclick = createNewExam;
+    listHead.appendChild(newBtn);
+    aside.appendChild(listHead);
+
+    if (!exams.length) {
+      const empty = document.createElement('div');
+      empty.className = 'exam-empty-box';
+      empty.innerHTML = '<p class="muted">এখনও কোনো পরীক্ষা তৈরি করা হয়নি।</p>';
+      const cta = document.createElement('button');
+      cta.type = 'button'; cta.className = 'btn primary'; cta.textContent = '＋ প্রথম পরীক্ষা তৈরি করুন';
+      cta.onclick = createNewExam;
+      empty.appendChild(cta);
+      aside.appendChild(empty);
+    } else {
+      const list = document.createElement('div');
+      list.className = 'exam-list-items';
+      exams.forEach(e => {
+        const tot = examTotals(e);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.examItemId = e.id;
+        btn.className = `exam-list-btn ${e.id === selectedExamId ? 'selected' : ''}`;
+        btn.onclick = () => { selectedExamId = e.id; showScopePicker = false; render(); };
+
+        const left = document.createElement('div');
+        const st = document.createElement('strong'); st.textContent = e.title || 'নামহীন পরীক্ষা';
+        const sm = document.createElement('small');
+        sm.textContent = `${e.date || 'তারিখ নেই'} · ${num((e.subjects || []).length)}টি বিষয়`;
+        left.append(st, sm);
+
+        const right = document.createElement('div');
+        right.className = 'exam-list-right';
+        const statusPill = document.createElement('span');
+        statusPill.className = `pill ${e.status === 'complete' ? 'status-green' : 'status-amber'}`;
+        statusPill.textContent = e.status === 'complete' ? 'সম্পন্ন' : 'ড্রাফট';
+        const pctTag = document.createElement('b');
+        pctTag.className = `status-${tone(tot.percent)}`;
+        pctTag.textContent = tot.full ? `${num(tot.percent)}%` : '—';
+        right.append(statusPill, pctTag);
+
+        btn.append(left, right);
+        list.appendChild(btn);
+      });
+      aside.appendChild(list);
+    }
+
+    // 2. Right / Main Workspace
+    const main = document.createElement('div');
+    main.className = 'exam-editor-panel';
+
+    if (!current) {
+      const welcome = document.createElement('div');
+      welcome.className = 'chk-empty-card';
+      welcome.innerHTML = '<h3>পরীক্ষার তথ্য ও নম্বর সহজভাবে সংরক্ষণ করুন</h3><p class="muted">বাম পাশ থেকে একটি পরীক্ষা বেছে নিন বা নতুন পরীক্ষা তৈরি করুন—বই ও রুটিন থেকে সব বিষয় এক ক্লিকে যোগ করা যাবে।</p>';
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn primary'; btn.textContent = '＋ নতুন পরীক্ষা তৈরি করুন';
+      btn.onclick = createNewExam;
+      welcome.appendChild(btn);
+      main.appendChild(welcome);
+      root.append(aside, main);
+      container.appendChild(root);
+      return;
+    }
+
+    const head = document.createElement('div');
+    head.className = 'exam-editor-head';
+    const hBox = document.createElement('div');
+    const hKicker = document.createElement('p'); hKicker.className = 'kicker'; hKicker.textContent = 'পরীক্ষা তৈরি ও মূল্যায়ন';
+    const hTitle = document.createElement('h3'); hTitle.textContent = current.title || 'নতুন পরীক্ষা';
+    hBox.append(hKicker, hTitle);
+
+    const headActions = document.createElement('div');
+    headActions.className = 'exam-head-actions no-print';
+
+    const printBtn = document.createElement('button');
+    printBtn.type = 'button'; printBtn.className = 'btn'; printBtn.textContent = '🖨️ প্রিন্ট';
+    printBtn.onclick = () => window.print();
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button'; delBtn.className = 'btn warn'; delBtn.textContent = '🗑️ মুছুন';
+    delBtn.onclick = () => deleteCurrentExam(current.id);
+
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button'; saveBtn.className = 'btn primary'; saveBtn.textContent = '✓ সংরক্ষণ';
+    saveBtn.onclick = saveCurrentExam;
+
+    headActions.append(printBtn, delBtn, saveBtn);
+    head.append(hBox, headActions);
+
+    // Metadata Inputs (Title, Date, Note)
+    const defGrid = document.createElement('div');
+    defGrid.className = 'exam-def-grid';
+
+    const mkField = (lbl, value, type, placeholder, onChange, wide = false) => {
+      const l = document.createElement('label');
+      l.className = `spt-field-lbl ${wide ? 'wide' : ''}`;
+      l.textContent = lbl;
+      const inp = document.createElement('input');
+      inp.className = 'spt-input';
+      inp.type = type;
+      inp.value = value || '';
+      if (placeholder) inp.placeholder = placeholder;
+      inp.oninput = e => onChange(e.target.value);
+      l.appendChild(inp);
+      return l;
+    };
+
+    defGrid.append(
+      mkField('পরীক্ষার নাম', current.title, 'text', 'যেমন: ১ম সাময়িক / সাপ্তাহিক টেস্ট', val => {
+        updateCurrentExam(e => ({ ...e, title: val }), { silent: true });
+        hTitle.textContent = val || 'নতুন পরীক্ষা';
+        const sideTitle = [...aside.querySelectorAll('[data-exam-item-id]')].find(el => el.dataset.examItemId === current.id)?.querySelector('strong');
+        if (sideTitle) sideTitle.textContent = val || 'নামহীন পরীক্ষা';
+      }),
+      mkField('তারিখ', current.date, 'date', '', val => updateCurrentExam(e => ({ ...e, date: val }), { silent: true })),
+      mkField('নোট (ঐচ্ছিক)', current.note, 'text', 'যেমন: মাসিক মূল্যায়ন', val => updateCurrentExam(e => ({ ...e, note: val }), { silent: true }), true)
+    );
+
+    // Book-First Subject Bar + Syllabus Scope Toggle
+    const subjBar = document.createElement('div');
+    subjBar.className = 'exam-subj-bar no-print';
+
+    const autoAllBtn = document.createElement('button');
+    autoAllBtn.type = 'button'; autoAllBtn.className = 'btn primary';
+    autoAllBtn.textContent = '📚 রুটিন ও বই থেকে সব বিষয় আনুন';
+    autoAllBtn.onclick = autoFillExamSubjects;
+
+    const addSingleWrap = document.createElement('div');
+    addSingleWrap.className = 'exam-add-single';
+    const sel = document.createElement('select');
+    sel.className = 'spt-input';
+    [...new Set([...(store.data?.checklist || []).map(s => s.name), ...EXAM_SUBJECTS])].forEach(name => {
+      const o = document.createElement('option');
+      o.value = name; o.textContent = name;
+      if (name === subjectPickValue) o.selected = true;
+      sel.appendChild(o);
+    });
+    const custOpt = document.createElement('option');
+    custOpt.value = '__custom__'; custOpt.textContent = 'নিজের বিষয়…';
+    if (subjectPickValue === '__custom__') custOpt.selected = true;
+    sel.appendChild(custOpt);
+
+    const custInput = document.createElement('input');
+    custInput.className = 'spt-input';
+    custInput.placeholder = 'বিষয়ের নাম…';
+    custInput.value = customSubjectValue;
+    custInput.hidden = subjectPickValue !== '__custom__';
+    custInput.oninput = e => { customSubjectValue = e.target.value; };
+    sel.onchange = e => {
+      subjectPickValue = e.target.value;
+      custInput.hidden = subjectPickValue !== '__custom__';
+    };
+
+    const addOneBtn = document.createElement('button');
+    addOneBtn.type = 'button'; addOneBtn.className = 'btn';
+    addOneBtn.textContent = '＋ বিষয় যোগ';
+    addOneBtn.onclick = () => {
+      const name = (subjectPickValue === '__custom__' ? customSubjectValue : subjectPickValue).trim();
+      if (!name) return alert('বিষয়ের নাম দিন।');
+      if ((current.subjects || []).some(s => normalizeText(s.name) === normalizeText(name))) {
+        return alert('এই বিষয়টি ইতিমধ্যে এই পরীক্ষায় যোগ করা আছে।');
+      }
+      updateCurrentExam(e => ({
+        ...e,
+        subjects: [...(e.subjects || []), { id: makeId('exam-subj'), name, obtained: '', full: '100', comment: '' }]
+      }));
+      customSubjectValue = '';
+      render();
+    };
+    addSingleWrap.append(sel, custInput, addOneBtn);
+
+    const scopeBtn = document.createElement('button');
+    scopeBtn.type = 'button'; scopeBtn.className = 'btn';
+    const scopeCount = (current.scopeNodes || []).length;
+    scopeBtn.textContent = `🎯 সিলেবাস / ধরন (${num(scopeCount)})`;
+    scopeBtn.onclick = () => { showScopePicker = !showScopePicker; render(); };
+
+    subjBar.append(autoAllBtn, addSingleWrap, scopeBtn);
+
+    // Optional Syllabus Scope Selector (Chapters / Patterns from Checklist)
+    const scopeSection = document.createElement('div');
+    if (showScopePicker || scopeCount > 0) {
+      scopeSection.className = 'exam-scope-box';
+      const scopeHead = document.createElement('div');
+      scopeHead.className = 'exam-scope-head';
+      scopeHead.innerHTML = '<strong>🎯 পরীক্ষার সিলেবাস ও প্রশ্নের ধরন</strong>';
+      scopeSection.appendChild(scopeHead);
+
+      if (scopeCount > 0) {
+        const chosenPills = document.createElement('div');
+        chosenPills.className = 'exam-scope-pills';
+        current.scopeNodes.forEach(sn => {
+          const chip = document.createElement('span');
+          chip.className = 'spt-routine-chip';
+          chip.textContent = `${sn.track === 'pattern' ? '🎯' : '📖'} ${sn.subjectName}: ${sn.title} `;
+          const rm = document.createElement('button');
+          rm.type = 'button'; rm.textContent = '×'; rm.className = 'no-print';
+          rm.onclick = () => {
+            updateCurrentExam(e => ({ ...e, scopeNodes: (e.scopeNodes || []).filter(x => x.id !== sn.id) }));
+            render();
+          };
+          chip.appendChild(rm);
+          chosenPills.appendChild(chip);
+        });
+        scopeSection.appendChild(chosenPills);
+      }
+
+      if (showScopePicker) {
+        const checklist = store.data?.checklist || [];
+        if (!checklist.length) {
+          const p = document.createElement('p');
+          p.className = 'muted';
+          p.textContent = 'চেকলিস্টে অধ্যায় বা প্রশ্নের ধরন লোড করলে এখান থেকে পরীক্ষার সিলেবাস ট্যাগ করা যাবে।';
+          scopeSection.appendChild(p);
+        } else {
+          const avail = document.createElement('div');
+          avail.className = 'exam-scope-avail no-print';
+          checklist.forEach(sub => {
+            (sub.topics || []).forEach(tp => {
+              const scopeKey = `${sub.name}::${tp.name}`;
+              const active = (current.scopeNodes || []).some(x => x.scopeKey === scopeKey);
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = `chk-subj-pick ${active ? 'active' : ''}`;
+              b.textContent = `${active ? '✓ ' : ''}${sub.name}: ${tp.name}`;
+              b.onclick = () => {
+                updateCurrentExam(e => {
+                  const list = [...(e.scopeNodes || [])];
+                  if (active) return { ...e, scopeNodes: list.filter(x => x.scopeKey !== scopeKey) };
+                  list.push({
+                    id: makeId('scope'),
+                    scopeKey,
+                    subjectName: sub.name,
+                    title: tp.name,
+                    track: tp.track || 'book',
+                    nodeId: tp.nodeId || null,
+                    patternId: tp.patternId || null
+                  });
+                  return { ...e, scopeNodes: list };
+                });
+                render();
+              };
+              avail.appendChild(b);
+            });
+          });
+          scopeSection.appendChild(avail);
+        }
+      }
+    }
+
+    // Marks Entry Rows + Live Summary Box
+    const marksWrap = document.createElement('div');
+    marksWrap.className = 'exam-marks-wrap';
+
+    const tot = examTotals(current);
+    const summaryCard = document.createElement('div');
+    summaryCard.className = 'exam-summary-card';
+    const sumRing = document.createElement('div');
+    sumRing.className = `ring tone-${tone(tot.percent)}`;
+    sumRing.style.setProperty('--p', `${Math.max(0, Math.min(100, tot.percent))}%`);
+    sumRing.style.setProperty('--size', '88px');
+    sumRing.innerHTML = `<div class="ring-hole"><strong>${num(tot.percent)}%</strong></div>`;
+
+    const sumMeta = document.createElement('div');
+    sumMeta.className = 'exam-summary-meta';
+    const lblTot = document.createElement('span'); lblTot.className = 'muted'; lblTot.textContent = 'মোট প্রাপ্ত নম্বর';
+    const valTot = document.createElement('strong'); valTot.textContent = `${num(tot.obtained)} / ${tot.full ? num(tot.full) : '—'}`;
+    const verdict = document.createElement('b');
+    verdict.className = `status-${tone(tot.percent)}`;
+    verdict.textContent = t(examLabelKey(tot.percent, tot.full));
+    const upd = document.createElement('small'); upd.className = 'muted'; upd.textContent = `আপডেট: ${current.updatedAt || '—'}`;
+    sumMeta.append(lblTot, valTot, verdict, upd);
+
+    const refreshSummaryUI = () => {
+      const liveExam = getExam() || current;
+      const tNow = examTotals(liveExam);
+      sumRing.className = `ring tone-${tone(tNow.percent)}`;
+      sumRing.style.setProperty('--p', `${Math.max(0, Math.min(100, tNow.percent))}%`);
+      sumRing.querySelector('strong').textContent = `${num(tNow.percent)}%`;
+      valTot.textContent = `${num(tNow.obtained)} / ${tNow.full ? num(tNow.full) : '—'}`;
+      verdict.className = `status-${tone(tNow.percent)}`;
+      verdict.textContent = t(examLabelKey(tNow.percent, tNow.full));
+      const sidePct = [...aside.querySelectorAll('[data-exam-item-id]')].find(el => el.dataset.examItemId === current.id)?.querySelector('.exam-list-right b');
+      if (sidePct) {
+        sidePct.className = `status-${tone(tNow.percent)}`;
+        sidePct.textContent = tNow.full ? `${num(tNow.percent)}%` : '—';
+      }
+    };
+
+    if (!(current.subjects || []).length) {
+      const emptyM = document.createElement('div');
+      emptyM.className = 'chk-empty-card';
+      emptyM.innerHTML = '<strong>এখনও কোনো বিষয় যোগ করা হয়নি</strong><p class="muted">উপরের "📚 রুটিন ও বই থেকে সব বিষয় আনুন" বোতামে চাপ দিলে এক সাথে সব বিষয় চলে আসবে।</p>';
+      marksWrap.appendChild(emptyM);
+    } else {
+      current.subjects.forEach(sub => {
+        const sp = examSubjectPercent(sub);
+        const row = document.createElement('div');
+        row.className = 'exam-marks-row';
+
+        const nameCol = document.createElement('div');
+        nameCol.className = 'exam-marks-name';
+        const strong = document.createElement('strong'); strong.textContent = sub.name;
+        const pctPill = document.createElement('span');
+        pctPill.className = `pill status-${tone(sp.percent)}`;
+        pctPill.textContent = sp.hasFull ? `${num(sp.percent)}%` : '—';
+        nameCol.append(strong, pctPill);
+
+        const obtWrap = document.createElement('label');
+        obtWrap.className = 'spt-field-lbl';
+        obtWrap.textContent = 'প্রাপ্ত নম্বর';
+        const obtIn = document.createElement('input');
+        obtIn.type = 'number'; obtIn.min = '0'; obtIn.className = 'spt-input';
+        obtIn.placeholder = '০';
+        obtIn.value = sub.obtained ?? '';
+        obtWrap.appendChild(obtIn);
+
+        const fullWrap = document.createElement('label');
+        fullWrap.className = 'spt-field-lbl';
+        fullWrap.textContent = 'পূর্ণ নম্বর';
+        const fullIn = document.createElement('input');
+        fullIn.type = 'number'; fullIn.min = '1'; fullIn.className = 'spt-input';
+        fullIn.placeholder = '১০০';
+        fullIn.value = sub.full ?? '';
+        fullWrap.appendChild(fullIn);
+
+        const comWrap = document.createElement('label');
+        comWrap.className = 'spt-field-lbl wide';
+        comWrap.textContent = 'মন্তব্য';
+        const comIn = document.createElement('input');
+        comIn.type = 'text'; comIn.className = 'spt-input';
+        comIn.placeholder = 'ঐচ্ছিক মন্তব্য';
+        comIn.value = sub.comment || '';
+        comIn.oninput = e => {
+          updateCurrentExam(ex => ({
+            ...ex,
+            subjects: ex.subjects.map(item => item.id === sub.id ? { ...item, comment: e.target.value } : item)
+          }), { silent: true });
+        };
+        comWrap.appendChild(comIn);
+
+        const errMsg = document.createElement('small');
+        errMsg.className = 'exam-row-error';
+        errMsg.hidden = !sp.exceeds;
+        errMsg.textContent = 'প্রাপ্ত নম্বর পূর্ণ নম্বরের চেয়ে বেশি হতে পারবে না।';
+
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button'; rmBtn.className = 'btn warn no-print';
+        rmBtn.textContent = '✕';
+        rmBtn.setAttribute('aria-label', `${sub.name} মুছুন`);
+        rmBtn.onclick = () => {
+          if (!confirm(`"${sub.name}" বিষয়টি এই পরীক্ষা থেকে সরাবেন?`)) return;
+          updateCurrentExam(ex => ({ ...ex, subjects: ex.subjects.filter(item => item.id !== sub.id) }));
+          render();
+        };
+
+        const syncSubRow = (patchObj) => {
+          updateCurrentExam(ex => ({
+            ...ex,
+            subjects: ex.subjects.map(item => item.id === sub.id ? { ...item, ...patchObj } : item)
+          }), { silent: true });
+          const nextStats = examSubjectPercent({ ...sub, obtained: obtIn.value, full: fullIn.value });
+          pctPill.className = `pill status-${tone(nextStats.percent)}`;
+          pctPill.textContent = nextStats.hasFull ? `${num(nextStats.percent)}%` : '—';
+          errMsg.hidden = !nextStats.exceeds;
+          refreshSummaryUI();
+        };
+
+        obtIn.oninput = e => syncSubRow({ obtained: e.target.value });
+        fullIn.oninput = e => syncSubRow({ full: e.target.value });
+
+        row.append(nameCol, obtWrap, fullWrap, comWrap, rmBtn, errMsg);
+        marksWrap.appendChild(row);
+      });
+    }
+
+    summaryCard.append(sumRing, sumMeta);
+    main.append(head, defGrid, subjBar, scopeSection, marksWrap, summaryCard);
+    root.append(aside, main);
+    container.appendChild(root);
+  }
+
+  render();
+}

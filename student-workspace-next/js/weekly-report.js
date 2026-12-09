@@ -1,54 +1,454 @@
-// Weekly Report Screen Component (Stage 2)
-// Implements:
-// 1. Modern Mobile Day-Block View (Teacher's Sketch)
-// 2. Classic Table View
-// 3. View Switcher with zero data loss
-// 4. Unified Day Time vs Individual Subject Time
-// 5. Syllabus Sub-topic Chips + Curriculum Picker
+/**
+ * Weekly Report Screen Component (Stage 2 — Rebuilt Mobile Sketch + Relational DB)
+ * Implements:
+ * 1. Modern Mobile Day-Block View (Teacher's Sketch: sideways sticky labels, 3-col phone fit, horizontal >3 swipe)
+ * 2. Classic Table View with full parity
+ * 3. Canonical STATUS_TAGS IDs, per-subject isolation, and safe Routine Apply
+ * 4. Relational CurriculumDB + Auto-Library + Tag History Index
+ * 5. Blank / Completed Print pair
+ */
+import { DAYS, MONTHS_BN, STATUS_TAGS } from './constants.js?v=stage1-1';
+import { num } from './i18n.js?v=stage2-3';
+import { ratingRail, ratingTone, scoreOf } from './logic.js?v=stage2-3';
+import { entriesFromRoutine, makeId, newWeekKeys } from './model.js?v=stage2-3';
+import { openCurriculumPicker } from './curriculum-picker.js?v=stage2-3';
+import { openRoutineEditor } from './routine-modal.js?v=stage2-3';
+import { isEntryCompletedInChecklist, syncWeeklyEntryToChecklist } from './checklist-sync.js?v=stage2-3';
+import { CurriculumDB, normalizeCurriculum, parseClassNo } from '../../js/curriculum-db.js';
 
-import { DAYS, STATUS_TAGS } from './constants.js?v=stage1-1';
-import { num } from './i18n.js?v=stage1-1';
+const LABEL_BY_ID = new Map(STATUS_TAGS.map(t => [t.id, t]));
+const ID_BY_LABEL = new Map(STATUS_TAGS.map(t => [t.label, t.id]));
+
+function normalizeStatuses(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  raw.forEach(item => {
+    const id = LABEL_BY_ID.has(item) ? item : ID_BY_LABEL.get(item);
+    if (id && !out.includes(id)) out.push(id);
+  });
+  return out;
+}
+
+function toggleStatusId(currentIds, targetId) {
+  const list = [...normalizeStatuses(currentIds)];
+  const idx = list.indexOf(targetId);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    return list;
+  }
+  if (targetId === 'homework-not-assigned') {
+    return [...list.filter(x => x !== 'homework-not-done' && x !== 'homework-partial'), targetId];
+  }
+  if (targetId === 'homework-not-done' || targetId === 'homework-partial') {
+    return [...list.filter(x => x !== 'homework-not-assigned'), targetId];
+  }
+  return [...list, targetId];
+}
+
+function buildSideLabel(bn, en) {
+  const th = document.createElement('th');
+  th.className = 'label-col';
+  const inner = document.createElement('span');
+  inner.className = 'label-vertical';
+  inner.textContent = bn;
+  inner.title = `${bn} (${en})`;
+  th.appendChild(inner);
+  return th;
+}
 
 export function createWeeklyReport({ store, identity, container }) {
+  CurriculumDB.init().catch(() => {});
+
   let activeMonthId = store.data?.activeMonthId || store.data?.months?.[0]?.id || '';
   let activeMonth = store.data?.months?.find(m => m.id === activeMonthId) || store.data?.months?.[0];
   let activeWeekIndex = 0;
   let viewMode = localStorage.getItem('spt-weekly-view-mode') || 'modern';
+  const studentCurriculum = normalizeCurriculum(identity.curriculum || 'madrasa');
+  const studentClassNo = parseClassNo(identity.grade || 1);
 
-  function getWeekKey() {
-    return activeMonth?.weeks?.[activeWeekIndex] || activeMonth?.weeks?.[0];
-  }
-
-  function getEntries() {
+  const getWeekKey = () => activeMonth?.weeks?.[activeWeekIndex] || activeMonth?.weeks?.[0];
+  const getEntries = () => {
     const key = getWeekKey();
-    if (!key) return [];
-    return store.data?.weeks?.[key] || [];
+    return key ? (store.data?.weeks?.[key] || []) : [];
+  };
+  const findLiveEntry = entryId => getEntries().find(e => e.id === entryId);
+
+  function updateEntry(entryId, updater, opts = {}) {
+    const key = getWeekKey();
+    if (!key) return;
+    store.update(draft => {
+      const list = draft.weeks?.[key];
+      if (!Array.isArray(list)) return;
+      const target = list.find(e => e.id === entryId);
+      if (target) updater(target);
+    }, opts);
+    if (!opts.skipDbLog) {
+      const live = findLiveEntry(entryId);
+      if (live) {
+        CurriculumDB.recordEvaluation({
+          studentId: identity.id,
+          weekKey: key,
+          entry: live,
+          curriculum: studentCurriculum,
+          classNo: studentClassNo
+        });
+      }
+    }
   }
 
-  function updateEntry(entryId, updater) {
-    store.update(draft => {
-      const key = getWeekKey();
-      if (!key || !draft.weeks?.[key]) return;
-      const idx = draft.weeks[key].findIndex(e => e.id === entryId);
-      if (idx !== -1) {
-        updater(draft.weeks[key][idx]);
+  let activeCloser = null;
+  function closePopovers() {
+    document.querySelectorAll('.ws-floating-pop').forEach(p => p.remove());
+    if (activeCloser) {
+      document.removeEventListener('click', activeCloser, true);
+      activeCloser = null;
+    }
+  }
+
+  function placeFloatingPopover(pop, anchorEl) {
+    closePopovers();
+    pop.classList.add('ws-floating-pop');
+    document.body.appendChild(pop);
+    const rect = anchorEl.getBoundingClientRect();
+    const popRect = pop.getBoundingClientRect();
+    const left = Math.min(Math.max(8, rect.left), window.innerWidth - popRect.width - 8);
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const top = spaceBelow >= popRect.height + 10
+      ? rect.bottom + 6
+      : Math.max(8, rect.top - popRect.height - 6);
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+
+    activeCloser = ev => {
+      if (!pop.contains(ev.target) && !anchorEl.contains(ev.target)) closePopovers();
+    };
+    setTimeout(() => { if (activeCloser) document.addEventListener('click', activeCloser, true); }, 0);
+  }
+
+  function showRatingPopover(targetBtn, currentVal, onSelect) {
+    const pop = document.createElement('div');
+    pop.className = 'rating-popover';
+    [5, 4, 3, 2, 1, 0].forEach(val => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      if (currentVal === val) b.className = 'selected';
+      b.textContent = num(val);
+      b.addEventListener('click', e => {
+        e.stopPropagation();
+        onSelect(val);
+        closePopovers();
+      });
+      pop.appendChild(b);
+    });
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.textContent = '✕';
+    clearBtn.title = 'মুছুন';
+    clearBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      onSelect(null);
+      closePopovers();
+    });
+    pop.appendChild(clearBtn);
+    placeFloatingPopover(pop, targetBtn);
+  }
+
+  function showStatusPopover(targetBtn, entryId, onChanged) {
+    const live = findLiveEntry(entryId);
+    if (!live) return;
+    let statuses = normalizeStatuses(live.statuses);
+
+    const pop = document.createElement('div');
+    pop.className = 'status-popover';
+
+    const title = document.createElement('div');
+    title.className = 'pop-title';
+    title.textContent = `${live.subject} · অবস্থা নির্বাচন`;
+    pop.appendChild(title);
+
+    STATUS_TAGS.forEach(tag => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const active = statuses.includes(tag.id);
+      btn.className = `status-opt tone-${tag.tone} ${active ? 'active' : ''}`;
+      btn.textContent = `${active ? '✓ ' : ''}${tag.label}`;
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        statuses = toggleStatusId(statuses, tag.id);
+        updateEntry(entryId, ent => {
+          ent.statuses = statuses;
+          if (!statuses.some(id => id !== 'homework-not-assigned')) ent.notifyGuardian = false;
+        }, { silent: true });
+        closePopovers();
+        onChanged();
+      });
+      pop.appendChild(btn);
+    });
+    placeFloatingPopover(pop, targetBtn);
+  }
+
+  function showTagActionPopover(chipEl, entryId, tagText, onRemove) {
+    const pop = document.createElement('div');
+    pop.className = 'tag-history-popover';
+
+    const head = document.createElement('div');
+    head.className = 'pop-title';
+    head.textContent = `ট্যাগ: ${tagText}`;
+    pop.appendChild(head);
+
+    const historyHits = CurriculumDB.findTagHistory(identity.id, tagText, store.data);
+    const list = document.createElement('div');
+    list.className = 'tag-history-list';
+    if (historyHits.length) {
+      historyHits.slice(0, 6).forEach(hit => {
+        const row = document.createElement('div');
+        row.className = 'tag-history-row';
+        row.textContent = `${hit.monthName} (সপ্তাহ ${hit.weekNo}) · ${hit.day} · ${hit.subject}${hit.topic ? `: ${hit.topic}` : ''}`;
+        list.appendChild(row);
+      });
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'tag-history-empty';
+      empty.textContent = 'পূর্ববর্তী কোনো তারিখে এই ট্যাগ পাওয়া যায়নি।';
+      list.appendChild(empty);
+    }
+    pop.appendChild(list);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'tag-remove-btn';
+    delBtn.textContent = '✕ এই ঘর থেকে ট্যাগ সরান';
+    delBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      closePopovers();
+      onRemove();
+    });
+    pop.appendChild(delBtn);
+
+    placeFloatingPopover(pop, chipEl);
+  }
+
+  function renderSubtopicChips(entryId, chipsRow) {
+    const live = findLiveEntry(entryId);
+    chipsRow.innerHTML = '';
+    const subtopics = Array.isArray(live?.subtopics) ? live.subtopics : [];
+
+    subtopics.forEach(tag => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'subtopic-chip active';
+      chip.textContent = tag;
+      chip.title = 'ইতিহাস দেখতে বা মুছতে ক্লিক করুন';
+      chip.addEventListener('click', () => {
+        showTagActionPopover(chip, entryId, tag, () => {
+          updateEntry(entryId, ent => {
+            ent.subtopics = (ent.subtopics || []).filter(t => t !== tag);
+          }, { silent: true });
+          renderSubtopicChips(entryId, chipsRow);
+        });
+      });
+      chipsRow.appendChild(chip);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'chip-add-btn';
+    addBtn.textContent = '+ ট্যাগ';
+    addBtn.addEventListener('click', () => {
+      const val = prompt('নতুন উপ-টপিক বা অনুশীলনী লিখুন (যেমন: ৪.১, পৃষ্ঠা ১২):');
+      const trimmed = (val || '').trim();
+      if (!trimmed) return;
+      updateEntry(entryId, ent => {
+        if (!Array.isArray(ent.subtopics)) ent.subtopics = [];
+        if (!ent.subtopics.includes(trimmed)) ent.subtopics.push(trimmed);
+      }, { silent: true });
+      const updated = findLiveEntry(entryId);
+      if (updated?.topic?.trim()) {
+        CurriculumDB.upsertCustomTopic({
+          curriculum: studentCurriculum,
+          classNo: studentClassNo,
+          subjectKey: updated.subject,
+          title: updated.topic,
+          subtopics: updated.subtopics || []
+        });
+      }
+      renderSubtopicChips(entryId, chipsRow);
+    });
+    chipsRow.appendChild(addBtn);
+  }
+
+  function openPickerFor(entryId, topicInput, chipsRow, onSynced) {
+    const live = findLiveEntry(entryId);
+    if (!live) return;
+    openCurriculumPicker({
+      studentClass: studentClassNo,
+      studentCurriculum,
+      subjectName: live.subject,
+      input: topicInput,
+      onSelect: (topicName, subtopics, meta = {}) => {
+        topicInput.value = topicName;
+        updateEntry(entryId, ent => {
+          ent.topic = topicName;
+          ent.nodeId = meta.nodeId || null;
+          ent.patternId = meta.patternId || null;
+          ent.track = meta.track || null;
+          if (meta.editionYear) ent.editionYear = meta.editionYear;
+          if (Array.isArray(subtopics) && subtopics.length) {
+            const merged = new Set([...(ent.subtopics || []), ...subtopics]);
+            ent.subtopics = [...merged];
+          }
+        }, { silent: true });
+        renderSubtopicChips(entryId, chipsRow);
+        if (typeof onSynced === 'function') onSynced();
       }
     });
   }
 
+  function createNewMonth() {
+    const existing = store.data?.months || [];
+    const nextMonthSuggestion = `${MONTHS_BN[(new Date().getMonth() + existing.length) % 12]} ${new Date().getFullYear()}`;
+    const name = prompt('নতুন মাসের নাম লিখুন (যেমন: জানুয়ারি ২০২৭):', nextMonthSuggestion);
+    const clean = (name || '').trim();
+    if (!clean) return;
+    const hit = existing.find(m => m.name === clean);
+    if (hit) {
+      activeMonthId = hit.id;
+      activeMonth = hit;
+      activeWeekIndex = 0;
+      store.update(d => { d.activeMonthId = hit.id; }, { silent: true });
+      render();
+      return;
+    }
+    const routine = store.routines?.find(r => r.id === store.data?.activeRoutineId) || store.routines?.[0];
+    if (!routine) return;
+    const mId = makeId('month');
+    const keys = newWeekKeys(makeId);
+    store.update(d => {
+      d.activeMonthId = mId;
+      d.months.push({ id: mId, name: clean, weeks: keys });
+      keys.forEach(k => { d.weeks[k] = entriesFromRoutine(routine, makeId); });
+    }, { silent: true });
+    activeMonthId = mId;
+    activeMonth = store.data?.months?.find(m => m.id === mId) || store.data?.months?.[0];
+    activeWeekIndex = 0;
+    render();
+  }
+
+  function createCompletionSyncButton(entryId, topicInput, extraClass = '') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const paint = () => {
+      const live = findLiveEntry(entryId);
+      const topicVal = (topicInput?.value ?? live?.topic ?? '').trim();
+      const done = Boolean(live && isEntryCompletedInChecklist({
+        data: store.data,
+        subjectName: live.subject,
+        nodeId: live.nodeId,
+        patternId: live.patternId,
+        topicTitle: topicVal
+      }));
+      btn.className = `btn-sync-complete ${done ? 'done' : ''} ${extraClass}`.trim();
+      btn.textContent = done ? '✓ সম্পন্ন' : '☐ চলমান';
+      btn.title = done
+        ? 'চেকলিস্ট ও সিলেবাস অগ্রগতিতে সম্পন্ন হিসেবে চিহ্নিত (ক্লিক করে পূর্বাবস্থায় ফেরান)'
+        : 'এই পাঠ/ধরন শেষ হলে ক্লিক করুন — চেকলিস্ট ও সিলেবাস অগ্রগতিতে অটো-টিক হবে';
+    };
+    paint();
+    btn.addEventListener('click', () => {
+      const live = findLiveEntry(entryId);
+      const topicVal = (topicInput?.value ?? live?.topic ?? '').trim();
+      if (!topicVal && !live?.nodeId && !live?.patternId) {
+        alert('প্রথমে আজকের পাঠ বা প্রশ্নের ধরন নির্বাচন করুন অথবা লিখুন।');
+        topicInput?.focus();
+        return;
+      }
+      if (live && live.topic !== topicVal) {
+        updateEntry(entryId, ent => { ent.topic = topicVal; }, { silent: true, skipDbLog: true });
+      }
+      const nextCompleted = !isEntryCompletedInChecklist({
+        data: store.data,
+        subjectName: live.subject,
+        nodeId: live.nodeId,
+        patternId: live.patternId,
+        topicTitle: topicVal
+      });
+      syncWeeklyEntryToChecklist({
+        store,
+        studentCurriculum,
+        studentClassNo,
+        entry: { ...live, topic: topicVal },
+        completed: nextCompleted
+      });
+      paint();
+    });
+    return { button: btn, refresh: paint };
+  }
+
+  function applyRoutineToWeek() {
+    const activeId = store.data?.activeRoutineId;
+    const routine = store.routines?.find(r => r.id === activeId) || store.routines?.[0];
+    if (!routine) return;
+    const weekKey = getWeekKey();
+    if (!weekKey) return;
+
+    const current = getEntries();
+    const keepMap = new Map();
+    const droppedWithWork = [];
+    current.forEach(e => {
+      const key = `${e.day}::${e.subject}`;
+      const hasWork = Boolean(e.topic?.trim() || e.comment?.trim() || e.academic !== null || e.homework !== null || e.attention !== null || (e.statuses || []).length);
+      const stillInRoutine = (routine.days?.[e.day] || []).includes(e.subject);
+      if (stillInRoutine && !keepMap.has(key)) {
+        keepMap.set(key, e);
+      } else if (hasWork) {
+        droppedWithWork.push(`${e.day} (${e.subject})`);
+      }
+    });
+
+    const msg = droppedWithWork.length
+      ? `রুটিন প্রয়োগ করলে ${droppedWithWork.length}টি লিখিত সারি (${droppedWithWork.slice(0, 3).join(', ')}) বাদ পড়বে। মিল থাকা বিষয়ের লেখা রাখা হবে। এগিয়ে যাবেন?`
+      : 'বর্তমান সপ্তাহে সক্রিয় রুটিন অনুযায়ী বিষয়সমূহ সাজাবেন?';
+    if (!confirm(msg)) return;
+
+    store.update(draft => {
+      const nextEntries = DAYS.flatMap(day => {
+        const subjects = routine.days?.[day] || [];
+        const unifiedTime = routine.times?.[day] || '';
+        return subjects.map(subject => {
+          const existing = keepMap.get(`${day}::${subject}`);
+          if (existing) return existing;
+          return {
+            id: `entry-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            day, subject, time: unifiedTime, topic: '', subtopics: [],
+            nodeId: null, editionYear: null, academic: null, homework: null,
+            attention: null, comment: '', statuses: [], notifyGuardian: false
+          };
+        });
+      });
+      draft.weeks[weekKey] = nextEntries;
+    }, { silent: true });
+    render();
+  }
+
+  function triggerPrint(mode) {
+    document.body.classList.toggle('ws-print-blank', mode === 'blank');
+    document.body.classList.toggle('ws-print-complete', mode === 'complete');
+    window.print();
+    setTimeout(() => document.body.classList.remove('ws-print-blank', 'ws-print-complete'), 400);
+  }
+
   function render() {
+    closePopovers();
     container.innerHTML = '';
     const root = document.createElement('div');
     root.className = 'weekly-report-root';
 
-    // 1. Toolbar (Month, Week, View Switcher)
     const toolbar = document.createElement('div');
     toolbar.className = 'weekly-toolbar';
 
     const navGroup = document.createElement('div');
     navGroup.className = 'weekly-nav-group';
 
-    // Month Selector
     const monthSelect = document.createElement('select');
     monthSelect.className = 'weekly-select';
     (store.data?.months || []).forEach(m => {
@@ -60,354 +460,305 @@ export function createWeeklyReport({ store, identity, container }) {
     });
     monthSelect.addEventListener('change', e => {
       activeMonthId = e.target.value;
-      activeMonth = store.data?.months?.find(m => m.id === activeMonthId) || store.data?.months?.[0];
+      const hit = store.data?.months?.find(m => m.id === activeMonthId) || store.data?.months?.[0];
+      activeMonth = hit;
       activeWeekIndex = 0;
+      store.update(d => { d.activeMonthId = hit?.id || d.activeMonthId; }, { silent: true });
       render();
     });
-    navGroup.appendChild(monthSelect);
+    const addMonthBtn = document.createElement('button');
+    addMonthBtn.type = 'button';
+    addMonthBtn.className = 'btn-routine';
+    addMonthBtn.textContent = '＋ মাস';
+    addMonthBtn.title = 'নতুন মাস তৈরি করুন';
+    addMonthBtn.addEventListener('click', createNewMonth);
+    navGroup.append(monthSelect, addMonthBtn);
 
-    // Week Tabs
+    const routineSelect = document.createElement('select');
+    routineSelect.className = 'weekly-select';
+    routineSelect.title = 'সক্রিয় রুটিন';
+    (store.routines || []).forEach(rt => {
+      const opt = document.createElement('option');
+      opt.value = rt.id;
+      opt.textContent = rt.name;
+      opt.selected = rt.id === store.data?.activeRoutineId;
+      routineSelect.appendChild(opt);
+    });
+    routineSelect.addEventListener('change', e => {
+      store.update(d => { d.activeRoutineId = e.target.value; }, { silent: true });
+    });
+    navGroup.appendChild(routineSelect);
+
     const weekTabs = document.createElement('div');
     weekTabs.className = 'week-tabs';
-    const weekLabels = ['১ম সপ্তাহ', '২য় সপ্তাহ', '৩য় সপ্তাহ', '৪র্থ সপ্তাহ', '৫ম সপ্তাহ'];
+    const weekLabels = ['১ম', '২য়', '৩য়', '৪র্থ', '৫ম'];
     (activeMonth?.weeks || []).forEach((wKey, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `week-tab-btn ${idx === activeWeekIndex ? 'active' : ''}`;
-      btn.textContent = weekLabels[idx] || `${idx + 1}ম সপ্তাহ`;
-      btn.addEventListener('click', () => {
-        activeWeekIndex = idx;
-        render();
-      });
+      btn.textContent = `${weekLabels[idx] || idx + 1} সপ্তাহ`;
+      btn.addEventListener('click', () => { activeWeekIndex = idx; render(); });
       weekTabs.appendChild(btn);
     });
     navGroup.appendChild(weekTabs);
     toolbar.appendChild(navGroup);
 
-    // View Switcher & Action Group
     const actionsGroup = document.createElement('div');
     actionsGroup.className = 'toolbar-actions';
 
     const switcher = document.createElement('div');
     switcher.className = 'view-switcher';
-
     const modernBtn = document.createElement('button');
     modernBtn.type = 'button';
     modernBtn.className = `view-switch-btn ${viewMode === 'modern' ? 'active' : ''}`;
-    modernBtn.innerHTML = '📱 আধুনিক ভিউ';
-    modernBtn.addEventListener('click', () => {
-      viewMode = 'modern';
-      localStorage.setItem('spt-weekly-view-mode', 'modern');
-      render();
-    });
+    modernBtn.textContent = '📱 আধুনিক ভিউ';
+    modernBtn.addEventListener('click', () => { viewMode = 'modern'; localStorage.setItem('spt-weekly-view-mode', 'modern'); render(); });
 
     const classicBtn = document.createElement('button');
     classicBtn.type = 'button';
     classicBtn.className = `view-switch-btn ${viewMode === 'classic' ? 'active' : ''}`;
-    classicBtn.innerHTML = '📄 ক্লাসিক ভিউ';
-    classicBtn.addEventListener('click', () => {
-      viewMode = 'classic';
-      localStorage.setItem('spt-weekly-view-mode', 'classic');
-      render();
-    });
-
-    switcher.appendChild(modernBtn);
-    switcher.appendChild(classicBtn);
+    classicBtn.textContent = '📄 ক্লাসিক ভিউ';
+    classicBtn.addEventListener('click', () => { viewMode = 'classic'; localStorage.setItem('spt-weekly-view-mode', 'classic'); render(); });
+    switcher.append(modernBtn, classicBtn);
     actionsGroup.appendChild(switcher);
 
-    // Routine Apply Button
+    const editRoutineBtn = document.createElement('button');
+    editRoutineBtn.type = 'button';
+    editRoutineBtn.className = 'btn-routine';
+    editRoutineBtn.textContent = '⚙️ রুটিন সম্পাদনা';
+    editRoutineBtn.title = 'নতুন রুটিন তৈরি বা দিন ও বিষয় পরিবর্তন করুন';
+    editRoutineBtn.addEventListener('click', () => {
+      openRoutineEditor({ store, studentCurriculum, studentClassNo, onAfterSave: () => render() });
+    });
+
     const routineBtn = document.createElement('button');
     routineBtn.type = 'button';
     routineBtn.className = 'btn-routine';
-    routineBtn.innerHTML = '🔄 রুটিন প্রয়োগ';
-    routineBtn.addEventListener('click', () => {
-      if (confirm('বর্তমান সপ্তাহে রুটিন অনুযায়ী বিষয়সমূহ পুনরায় লোড করবেন?')) {
-        applyRoutineToWeek();
-      }
-    });
-    actionsGroup.appendChild(routineBtn);
+    routineBtn.textContent = '🔄 সপ্তাহে প্রয়োগ';
+    routineBtn.title = 'সক্রিয় রুটিন অনুযায়ী বর্তমান সপ্তাহের বিষয় সাজান';
+    routineBtn.addEventListener('click', applyRoutineToWeek);
 
+    const blankPrintBtn = document.createElement('button');
+    blankPrintBtn.type = 'button';
+    blankPrintBtn.className = 'btn-routine print-btn';
+    blankPrintBtn.textContent = '🖨️ ফাঁকা';
+    blankPrintBtn.title = 'ফাঁকা শিট প্রিন্ট';
+    blankPrintBtn.addEventListener('click', () => triggerPrint('blank'));
+
+    const fullPrintBtn = document.createElement('button');
+    fullPrintBtn.type = 'button';
+    fullPrintBtn.className = 'btn-routine print-btn';
+    fullPrintBtn.textContent = '🖨️ সম্পন্ন';
+    fullPrintBtn.title = 'সম্পন্ন শিট প্রিন্ট';
+    fullPrintBtn.addEventListener('click', () => triggerPrint('complete'));
+
+    actionsGroup.append(editRoutineBtn, routineBtn, blankPrintBtn, fullPrintBtn);
     toolbar.appendChild(actionsGroup);
     root.appendChild(toolbar);
 
-    // 2. View Content Area
     const entries = getEntries();
-    if (viewMode === 'modern') {
-      root.appendChild(renderModernView(entries));
-    } else {
-      root.appendChild(renderClassicView(entries));
-    }
-
+    root.appendChild(viewMode === 'modern' ? renderModernView(entries) : renderClassicView(entries));
     container.appendChild(root);
   }
 
-  function applyRoutineToWeek() {
-    const routine = store.routines?.[0];
-    if (!routine) return;
-    const weekKey = getWeekKey();
-    if (!weekKey) return;
-
-    store.update(draft => {
-      const newEntries = DAYS.flatMap(day => {
-        const subjects = routine.days?.[day] || [];
-        const unifiedTime = routine.times?.[day] || '';
-        return subjects.map(subject => ({
-          id: `entry-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          day,
-          subject,
-          time: unifiedTime,
-          topic: '',
-          subtopics: [],
-          academic: null,
-          homework: null,
-          attention: null,
-          comment: '',
-          statuses: [],
-          notifyGuardian: false
-        }));
-      });
-      draft.weeks[weekKey] = newEntries;
-    });
-    render();
+  function updateScoreBadge(badgeEl, dayEntries) {
+    const liveEntries = dayEntries.map(e => findLiveEntry(e.id) || e);
+    const sc = scoreOf(liveEntries);
+    badgeEl.textContent = sc.count ? `গড়: ${num(sc.average)}/৫` : 'স্কোর দিন';
   }
 
-  // ==============================================================
-  // MODERN VIEW BUILDER (Teacher's Sketch)
-  // ==============================================================
   function renderModernView(entries) {
-    const container = document.createElement('div');
-    container.className = 'modern-view-container';
+    const wrap = document.createElement('div');
+    wrap.className = 'modern-view-container';
 
-    // Group entries by Day in standard order
     DAYS.forEach((dayName, dayIndex) => {
       const dayEntries = entries.filter(e => e.day === dayName);
-      const dayCard = document.createElement('div');
+      const dayCard = document.createElement('article');
       dayCard.className = 'day-card';
 
-      // Day Header
-      const header = document.createElement('div');
-      header.className = 'day-header';
-
-      const titleBox = document.createElement('div');
-      titleBox.className = 'day-title-box';
-
-      const dayTitle = document.createElement('span');
-      dayTitle.className = 'day-name';
-      dayTitle.textContent = dayName;
-
-      const dateLabel = document.createElement('span');
-      dateLabel.className = 'day-date';
-      dateLabel.textContent = `· দিন ${num(dayIndex + 1)}`;
-
-      titleBox.appendChild(dayTitle);
-      titleBox.appendChild(dateLabel);
-
-      // Unified Time Badge / Input
-      const firstEntry = dayEntries[0];
-      const timeBox = document.createElement('div');
-      timeBox.className = 'day-unified-time';
-      timeBox.innerHTML = '🕒 ';
-      const timeInput = document.createElement('input');
-      timeInput.className = 'time-input';
-      timeInput.value = firstEntry?.time || '';
-      timeInput.placeholder = 'সময় যোগ...';
-      timeInput.addEventListener('change', e => {
-        const newTime = e.target.value.trim();
-        dayEntries.forEach(ent => updateEntry(ent.id, d => { d.time = newTime; }));
-      });
-      timeBox.appendChild(timeInput);
-      titleBox.appendChild(timeBox);
-
-      header.appendChild(titleBox);
-
-      // Day Average Score Pill
-      const ratedScores = dayEntries.flatMap(e => [e.academic, e.homework, e.attention]).filter(s => typeof s === 'number');
-      const avg = ratedScores.length ? (ratedScores.reduce((a, b) => a + b, 0) / ratedScores.length).toFixed(1) : null;
-      const scoreBadge = document.createElement('span');
-      scoreBadge.className = 'day-score-badge';
-      scoreBadge.textContent = avg ? `গড় রেটিং: ${num(avg)}/৫` : 'অনুপস্থিত/মূল্যায়ন বাকি';
-      header.appendChild(scoreBadge);
-
-      dayCard.appendChild(header);
-
       if (!dayEntries.length) {
-        const empty = document.createElement('div');
-        empty.className = 'empty-day-notice';
-        empty.textContent = 'এই দিনে কোনো বিষয় নির্ধারিত নেই (ছুটির দিন)';
-        dayCard.appendChild(empty);
-        container.appendChild(dayCard);
+        const emptyHead = document.createElement('div');
+        emptyHead.className = 'empty-day-head';
+        const dName = document.createElement('strong');
+        dName.textContent = `${dayName} · দিন ${num(dayIndex + 1)}`;
+        const dOff = document.createElement('span');
+        dOff.textContent = 'নির্ধারিত বিষয় নেই (ছুটি)';
+        emptyHead.append(dName, dOff);
+        dayCard.appendChild(emptyHead);
+        wrap.appendChild(dayCard);
         return;
       }
 
-      // Modern Grid Table with Horizontal Scroll
       const scrollWrap = document.createElement('div');
       scrollWrap.className = 'modern-grid-scroll';
 
       const table = document.createElement('table');
       table.className = 'modern-day-table';
+      table.style.setProperty('--subj-cols', String(dayEntries.length));
 
-      // Row 1: Subject Row
+      // Row 1: Date Row (Matches sketch: Left vertical "Date", top full-span weekday banner)
+      const rowDate = document.createElement('tr');
+      rowDate.className = 'row-date';
+      rowDate.appendChild(buildSideLabel('তারিখ', 'Date'));
+
+      const tdDate = document.createElement('td');
+      tdDate.className = 'date-banner-cell';
+      tdDate.colSpan = dayEntries.length;
+
+      const dateBar = document.createElement('div');
+      dateBar.className = 'date-banner-bar';
+
+      const titleSide = document.createElement('div');
+      titleSide.className = 'day-title-box';
+      const dayTitle = document.createElement('span');
+      dayTitle.className = 'day-name';
+      dayTitle.textContent = dayName;
+      const dayNum = document.createElement('span');
+      dayNum.className = 'day-date';
+      dayNum.textContent = `· দিন ${num(dayIndex + 1)}`;
+      titleSide.append(dayTitle, dayNum);
+
+      const metaSide = document.createElement('div');
+      metaSide.className = 'day-meta-box';
+
+      const timeWrap = document.createElement('label');
+      timeWrap.className = 'day-unified-time';
+      timeWrap.title = 'এই দিনের সাধারণ সময়';
+      const clockIcon = document.createElement('span');
+      clockIcon.textContent = '🕒';
+      const timeInput = document.createElement('input');
+      timeInput.className = 'time-input';
+      timeInput.placeholder = 'সময়…';
+      timeInput.value = dayEntries[0]?.time || '';
+      timeInput.addEventListener('change', e => {
+        const val = e.target.value.trim();
+        dayEntries.forEach(ent => updateEntry(ent.id, d => { d.time = val; }, { silent: true }));
+      });
+      timeWrap.append(clockIcon, timeInput);
+
+      const scoreBadge = document.createElement('span');
+      scoreBadge.className = 'day-score-badge';
+      updateScoreBadge(scoreBadge, dayEntries);
+
+      metaSide.append(timeWrap, scoreBadge);
+      dateBar.append(titleSide, metaSide);
+      tdDate.appendChild(dateBar);
+      rowDate.appendChild(tdDate);
+      table.appendChild(rowDate);
+
+      // Row 2: Subject Columns
       const rowSubject = document.createElement('tr');
       rowSubject.className = 'row-subject';
-      const thSubject = document.createElement('th');
-      thSubject.className = 'label-col';
-      thSubject.innerHTML = 'বিষয়<br><small>Subject</small>';
-      rowSubject.appendChild(thSubject);
-
+      rowSubject.appendChild(buildSideLabel('বিষয়', 'Subject'));
       dayEntries.forEach(entry => {
         const td = document.createElement('td');
         td.className = 'subject-cell';
-        td.innerHTML = `<span class="subject-pill">${entry.subject}</span>`;
-        if (entry.time && entry.time !== firstEntry?.time) {
-          td.innerHTML += `<span class="subject-time-sub">⏰ ${entry.time}</span>`;
+        const pill = document.createElement('span');
+        pill.className = 'subject-pill';
+        pill.textContent = entry.subject;
+        td.appendChild(pill);
+        if (entry.time && entry.time !== dayEntries[0]?.time) {
+          const subTime = document.createElement('span');
+          subTime.className = 'subject-time-sub';
+          subTime.textContent = entry.time;
+          td.appendChild(subTime);
         }
         rowSubject.appendChild(td);
       });
       table.appendChild(rowSubject);
 
-      // Row 2: Topic Row (Writing lines + Syllabus picker + Sub-topic chips)
+      // Row 3: Topic + Picker + Subtopic Chips
       const rowTopic = document.createElement('tr');
       rowTopic.className = 'row-topic';
-      const thTopic = document.createElement('th');
-      thTopic.className = 'label-col';
-      thTopic.innerHTML = 'আজকের পাঠ<br><small>Topic</small>';
-      rowTopic.appendChild(thTopic);
+      rowTopic.appendChild(buildSideLabel('পাঠ', 'Topic'));
 
       dayEntries.forEach(entry => {
         const td = document.createElement('td');
         td.className = 'subject-cell';
 
-        const wrap = document.createElement('div');
-        wrap.className = 'topic-container';
+        const topicBox = document.createElement('div');
+        topicBox.className = 'topic-container';
 
         const textarea = document.createElement('textarea');
         textarea.className = 'topic-lines-input';
-        textarea.placeholder = 'আজ কী পড়ানো হলো লিখুন...';
+        textarea.placeholder = 'আজকের পাঠ…';
         textarea.value = entry.topic || '';
         textarea.addEventListener('input', e => {
-          updateEntry(entry.id, ent => { ent.topic = e.target.value; });
+          updateEntry(entry.id, ent => {
+            if (ent.nodeId && ent.topic !== e.target.value) ent.nodeId = null;
+            ent.topic = e.target.value;
+          }, { silent: true, skipDbLog: true });
         });
-        wrap.appendChild(textarea);
+        textarea.addEventListener('blur', e => {
+          const v = e.target.value.trim();
+          const live = findLiveEntry(entry.id);
+          if (live) {
+            CurriculumDB.recordEvaluation({
+              studentId: identity.id,
+              weekKey: getWeekKey(),
+              entry: live,
+              curriculum: studentCurriculum,
+              classNo: studentClassNo
+            });
+          }
+          if (v && !live?.nodeId) {
+            CurriculumDB.upsertCustomTopic({
+              curriculum: studentCurriculum,
+              classNo: studentClassNo,
+              subjectKey: entry.subject,
+              title: v,
+              subtopics: live?.subtopics || []
+            });
+          }
+        });
+        topicBox.appendChild(textarea);
 
-        // Syllabus Picker Button
+        const chipsRow = document.createElement('div');
+        chipsRow.className = 'subtopic-chips-row';
+
+        const syncCtl = createCompletionSyncButton(entry.id, textarea);
+        const pickRow = document.createElement('div');
+        pickRow.className = 'topic-action-pair';
+
         const pickBtn = document.createElement('button');
         pickBtn.type = 'button';
         pickBtn.className = 'btn-pick-curriculum';
-        pickBtn.innerHTML = '📚 সিলেবাস থেকে';
-        pickBtn.addEventListener('click', () => {
-          openCurriculumPickerForEntry(entry, textarea, wrap);
-        });
-        wrap.appendChild(pickBtn);
+        pickBtn.textContent = '📚 বই / ধাঁচ';
+        pickBtn.addEventListener('click', () => openPickerFor(entry.id, textarea, chipsRow, syncCtl.refresh));
 
-        // Sub-topic Chips Row
-        const chipsRow = document.createElement('div');
-        chipsRow.className = 'subtopic-chips-row';
-        renderSubtopicChips(entry, chipsRow);
-        wrap.appendChild(chipsRow);
+        pickRow.append(pickBtn, syncCtl.button);
+        topicBox.appendChild(pickRow);
 
-        td.appendChild(wrap);
+        textarea.addEventListener('input', () => syncCtl.refresh());
+
+        renderSubtopicChips(entry.id, chipsRow);
+        topicBox.appendChild(chipsRow);
+
+        td.appendChild(topicBox);
         rowTopic.appendChild(td);
       });
       table.appendChild(rowTopic);
 
-      // Row 3: Academic Rating (প্রস্তুতি)
-      table.appendChild(createRatingRow(dayEntries, 'academic', 'একাডেমিক<br><small>Acad.</small>'));
-
-      // Row 4: Homework Rating (হোমওয়ার্ক)
-      table.appendChild(createRatingRow(dayEntries, 'homework', 'হোমওয়ার্ক<br><small>H.W</small>'));
-
-      // Row 5: Attention Rating (মনোযোগ)
-      table.appendChild(createRatingRow(dayEntries, 'attention', 'মনোযোগ<br><small>Atten.</small>'));
+      // Rows 4-6: Ratings (Academic, Homework, Attention)
+      table.appendChild(createRatingRow(dayEntries, 'academic', 'একা.', 'Acad.', () => updateScoreBadge(scoreBadge, dayEntries)));
+      table.appendChild(createRatingRow(dayEntries, 'homework', 'H.W', 'H.W', () => updateScoreBadge(scoreBadge, dayEntries)));
+      table.appendChild(createRatingRow(dayEntries, 'attention', 'মনো.', 'Atten.', () => updateScoreBadge(scoreBadge, dayEntries)));
 
       scrollWrap.appendChild(table);
       dayCard.appendChild(scrollWrap);
 
-      // Day Card Footer (Option 1)
-      const footer = document.createElement('div');
-      footer.className = 'day-card-footer';
-
-      // Subject Status Badges
-      const statusRow = document.createElement('div');
-      statusRow.className = 'footer-status-row';
-      const statusTitle = document.createElement('span');
-      statusTitle.className = 'footer-status-label';
-      statusTitle.textContent = 'স্ট্যাটাস ট্যাগ:';
-      statusRow.appendChild(statusTitle);
-
-      dayEntries.forEach(entry => {
-        const select = document.createElement('select');
-        select.className = 'subject-status-select';
-        
-        const defaultOpt = document.createElement('option');
-        defaultOpt.value = '';
-        defaultOpt.textContent = `${entry.subject}: নিয়মিত`;
-        select.appendChild(defaultOpt);
-
-        STATUS_TAGS.forEach(tag => {
-          const opt = document.createElement('option');
-          opt.value = tag.label;
-          opt.textContent = `${entry.subject}: ${tag.label}`;
-          opt.selected = (entry.statuses || []).includes(tag.label);
-          select.appendChild(opt);
-        });
-
-        select.addEventListener('change', e => {
-          const val = e.target.value;
-          updateEntry(entry.id, ent => {
-            ent.statuses = val ? [val] : [];
-          });
-        });
-        statusRow.appendChild(select);
-      });
-      footer.appendChild(statusRow);
-
-      // Day Comment Input
-      const commentRow = document.createElement('div');
-      commentRow.className = 'day-comment-row';
-      const commentInput = document.createElement('textarea');
-      commentInput.className = 'day-comment-input';
-      commentInput.placeholder = `${dayName}-এর সার্বিক মূল্যায়ন ও শিক্ষকের মন্তব্য লিখুন...`;
-      commentInput.value = firstEntry?.comment || '';
-      commentInput.addEventListener('input', e => {
-        const val = e.target.value;
-        dayEntries.forEach(ent => updateEntry(ent.id, d => { d.comment = val; }));
-      });
-      commentRow.appendChild(commentInput);
-      footer.appendChild(commentRow);
-
-      // Guardian Notification Toggle
-      const notifyRow = document.createElement('div');
-      notifyRow.className = 'guardian-notify-row';
-      const toggleLabel = document.createElement('label');
-      toggleLabel.className = 'guardian-toggle-label';
-      const chk = document.createElement('input');
-      chk.type = 'checkbox';
-      chk.checked = !!firstEntry?.notifyGuardian;
-      chk.addEventListener('change', e => {
-        const isChecked = e.target.checked;
-        dayEntries.forEach(ent => updateEntry(ent.id, d => { d.notifyGuardian = isChecked; }));
-      });
-      toggleLabel.appendChild(chk);
-      toggleLabel.appendChild(document.createTextNode(' এই দিনের রিপোর্টটি অভিভাবককে অবহিত করুন'));
-      notifyRow.appendChild(toggleLabel);
-      footer.appendChild(notifyRow);
-
-      dayCard.appendChild(footer);
-      container.appendChild(dayCard);
+      // Day Card Footer (Per-Subject Status + Comment + Guardian Toggle without clobbering)
+      dayCard.appendChild(renderDayFooter(dayName, dayEntries));
+      wrap.appendChild(dayCard);
     });
 
-    return container;
+    return wrap;
   }
 
-  // Rating Row Generator (Number Box + Progress Bar)
-  function createRatingRow(dayEntries, fieldName, labelHtml) {
+  function createRatingRow(dayEntries, fieldName, labelBn, labelEn, onAfterRate) {
     const tr = document.createElement('tr');
     tr.className = `row-rating row-${fieldName}`;
-
-    const th = document.createElement('th');
-    th.className = 'label-col';
-    th.innerHTML = labelHtml;
-    tr.appendChild(th);
+    tr.appendChild(buildSideLabel(labelBn, labelEn));
 
     dayEntries.forEach(entry => {
       const td = document.createElement('td');
@@ -418,28 +769,31 @@ export function createWeeklyReport({ store, identity, container }) {
 
       const numBox = document.createElement('button');
       numBox.type = 'button';
-      numBox.className = `rating-number-box ${typeof entry[fieldName] === 'number' ? 'rated' : ''}`;
-      numBox.textContent = typeof entry[fieldName] === 'number' ? num(entry[fieldName]) : '';
-
       const rail = document.createElement('div');
       rail.className = 'rating-bar-rail';
       const fill = document.createElement('div');
-      const score = typeof entry[fieldName] === 'number' ? entry[fieldName] : 0;
-      fill.className = `rating-bar-fill score-${score}`;
-      rail.appendChild(fill);
 
-      // Click on number box cycles: null -> 5 -> 4 -> 3 -> 2 -> 1 -> 0 -> null (or shows popover)
-      numBox.addEventListener('click', () => {
-        showRatingPopover(numBox, val => {
-          updateEntry(entry.id, ent => { ent[fieldName] = val; });
-          numBox.textContent = typeof val === 'number' ? num(val) : '';
-          numBox.className = `rating-number-box ${typeof val === 'number' ? 'rated' : ''}`;
-          fill.className = `rating-bar-fill score-${val || 0}`;
+      const paintRating = val => {
+        const rated = typeof val === 'number';
+        numBox.className = `rating-number-box ${rated ? 'rated' : ''} tone-${ratingTone(val)}`;
+        numBox.textContent = rated ? num(val) : '';
+        fill.className = `rating-bar-fill tone-${ratingTone(val)}`;
+        fill.style.width = `${ratingRail(val)}%`;
+      };
+      paintRating(entry[fieldName]);
+
+      numBox.addEventListener('click', e => {
+        e.stopPropagation();
+        const live = findLiveEntry(entry.id);
+        showRatingPopover(numBox, live?.[fieldName] ?? null, val => {
+          updateEntry(entry.id, ent => { ent[fieldName] = val; }, { silent: true });
+          paintRating(val);
+          onAfterRate();
         });
       });
 
-      wrap.appendChild(numBox);
-      wrap.appendChild(rail);
+      rail.appendChild(fill);
+      wrap.append(numBox, rail);
       td.appendChild(wrap);
       tr.appendChild(td);
     });
@@ -447,211 +801,248 @@ export function createWeeklyReport({ store, identity, container }) {
     return tr;
   }
 
-  // Floating 0-5 Rating Popover for easy mobile tapping
-  function showRatingPopover(targetBtn, onSelect) {
-    document.querySelectorAll('.rating-popover').forEach(p => p.remove());
+  function renderDayFooter(dayName, dayEntries) {
+    const footer = document.createElement('div');
+    footer.className = 'day-card-footer';
+    let selectedEntryId = dayEntries[0].id;
 
-    const pop = document.createElement('div');
-    pop.className = 'rating-popover';
+    // 1. Per-Subject Status Buttons
+    const statusRow = document.createElement('div');
+    statusRow.className = 'footer-status-row';
 
-    [5, 4, 3, 2, 1, 0].forEach(val => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = num(val);
-      b.addEventListener('click', e => {
-        e.stopPropagation();
-        onSelect(val);
-        pop.remove();
-      });
-      pop.appendChild(b);
-    });
+    const paintStatuses = () => {
+      statusRow.innerHTML = '';
+      const lbl = document.createElement('span');
+      lbl.className = 'footer-status-label';
+      lbl.textContent = 'অবস্থা:';
+      statusRow.appendChild(lbl);
 
-    const clearBtn = document.createElement('button');
-    clearBtn.type = 'button';
-    clearBtn.textContent = '✕';
-    clearBtn.title = 'ক্লিয়ার';
-    clearBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      onSelect(null);
-      pop.remove();
-    });
-    pop.appendChild(clearBtn);
-
-    targetBtn.parentElement.appendChild(pop);
-
-    const closeHandler = ev => {
-      if (!pop.contains(ev.target) && ev.target !== targetBtn) {
-        pop.remove();
-        document.removeEventListener('click', closeHandler);
-      }
-    };
-    setTimeout(() => document.addEventListener('click', closeHandler), 10);
-  }
-
-  // Sub-topic Chips Rendering
-  function renderSubtopicChips(entry, chipsRow) {
-    chipsRow.innerHTML = '';
-    const subtopics = Array.isArray(entry.subtopics) ? entry.subtopics : [];
-
-    subtopics.forEach(tag => {
-      const chip = document.createElement('span');
-      chip.className = 'subtopic-chip active';
-      chip.textContent = tag;
-      chip.title = 'ক্লিক করে ট্যাগ মুছুন';
-      chip.addEventListener('click', () => {
-        updateEntry(entry.id, ent => {
-          ent.subtopics = (ent.subtopics || []).filter(t => t !== tag);
-        });
-        renderSubtopicChips(entry, chipsRow);
-      });
-      chipsRow.appendChild(chip);
-    });
-
-    // Add custom sub-topic button
-    const addBtn = document.createElement('button');
-    addBtn.type = 'button';
-    addBtn.className = 'chip-add-btn';
-    addBtn.textContent = '+ ট্যাগ';
-    addBtn.addEventListener('click', () => {
-      const val = prompt('নতুন উপ-টপিক বা অনুশীলনী নম্বর লিখুন (যেমন: ৪.১, পৃষ্ঠা ১২):');
-      if (val && val.trim()) {
-        const trimmed = val.trim();
-        updateEntry(entry.id, ent => {
-          if (!Array.isArray(ent.subtopics)) ent.subtopics = [];
-          if (!ent.subtopics.includes(trimmed)) ent.subtopics.push(trimmed);
-        });
-        renderSubtopicChips(entry, chipsRow);
-      }
-    });
-    chipsRow.appendChild(addBtn);
-  }
-
-  // Smart Curriculum Picker Launcher
-  function openCurriculumPickerForEntry(entry, textarea, wrap) {
-    if (window.openCurriculumPicker) {
-      window.openCurriculumPicker({
-        studentClass: identity.grade || 'class-1',
-        studentCurriculum: identity.curriculum || 'ibtedayee',
-        subjectName: entry.subject,
-        onSelect: (topicName, subtopics) => {
-          textarea.value = topicName;
-          updateEntry(entry.id, ent => {
-            ent.topic = topicName;
-            if (Array.isArray(subtopics) && subtopics.length) {
-              ent.subtopics = subtopics;
-            }
+      dayEntries.forEach(entry => {
+        const live = findLiveEntry(entry.id) || entry;
+        const ids = normalizeStatuses(live.statuses);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const hasUrgent = ids.some(id => LABEL_BY_ID.get(id)?.tone === 'urgent');
+        btn.className = `status-trigger-btn ${ids.length ? (hasUrgent ? 'urgent' : 'active') : ''} ${selectedEntryId === entry.id ? 'focused-subj' : ''}`;
+        btn.textContent = ids.length ? `${entry.subject} (${num(ids.length)})` : `${entry.subject}: নিয়মিত`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          selectedEntryId = entry.id;
+          paintFooterInputs();
+          showStatusPopover(btn, entry.id, () => {
+            paintStatuses();
+            paintFooterInputs();
           });
-          const chipsRow = wrap.querySelector('.subtopic-chips-row');
-          if (chipsRow) renderSubtopicChips(entry, chipsRow);
-        }
+        });
+        statusRow.appendChild(btn);
       });
-    } else {
-      const manual = prompt(`${entry.subject} বিষয়ের পাঠ্যসূচি থেকে আজকের অধ্যায় লিখুন:`, textarea.value);
-      if (manual !== null) {
-        textarea.value = manual;
-        updateEntry(entry.id, ent => { ent.topic = manual; });
+    };
+
+    // 2. Per-subject comment & guardian notify (selector avoids clobbering sibling subjects)
+    const subjRow = document.createElement('div');
+    subjRow.className = 'footer-subject-bar';
+
+    const commentInput = document.createElement('textarea');
+    commentInput.className = 'day-comment-input';
+    commentInput.addEventListener('input', e => {
+      updateEntry(selectedEntryId, ent => { ent.comment = e.target.value; }, { silent: true, skipDbLog: true });
+    });
+    commentInput.addEventListener('blur', () => {
+      const live = findLiveEntry(selectedEntryId);
+      if (live) {
+        CurriculumDB.recordEvaluation({
+          studentId: identity.id,
+          weekKey: getWeekKey(),
+          entry: live,
+          curriculum: studentCurriculum,
+          classNo: studentClassNo
+        });
       }
-    }
+    });
+
+    const notifyLabel = document.createElement('label');
+    notifyLabel.className = 'guardian-toggle-label';
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    const notifyText = document.createElement('span');
+    notifyLabel.append(chk, notifyText);
+
+    chk.addEventListener('change', e => {
+      const live = findLiveEntry(selectedEntryId);
+      const ids = normalizeStatuses(live?.statuses);
+      const hasAlert = ids.some(id => id !== 'homework-not-assigned');
+      if (e.target.checked && !hasAlert) {
+        alert('অভিভাবককে সতর্কতা পাঠাতে আগে ওই বিষয়ের একটি অবস্থা (যেমন: হোমওয়ার্ক হয়নি / মনোযোগ নেই) যোগ করুন।');
+        e.target.checked = false;
+        return;
+      }
+      if (e.target.checked && !confirm(`"${live.subject}"-এর এই আপডেটটি অভিভাবকের সতর্কতা কার্ডে পাঠাবেন?`)) {
+        e.target.checked = false;
+        return;
+      }
+      updateEntry(selectedEntryId, ent => { ent.notifyGuardian = e.target.checked; }, { silent: true });
+    });
+
+    const paintFooterInputs = () => {
+      subjRow.innerHTML = '';
+      dayEntries.forEach(entry => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = `footer-subj-pill ${selectedEntryId === entry.id ? 'active' : ''}`;
+        tab.textContent = entry.subject;
+        tab.addEventListener('click', () => {
+          selectedEntryId = entry.id;
+          paintStatuses();
+          paintFooterInputs();
+        });
+        subjRow.appendChild(tab);
+      });
+
+      const live = findLiveEntry(selectedEntryId) || dayEntries[0];
+      commentInput.value = live?.comment || '';
+      commentInput.placeholder = `${dayName} · ${live.subject}-এর মন্তব্য লিখুন…`;
+      chk.checked = Boolean(live?.notifyGuardian);
+      notifyText.textContent = ` ${live.subject}: অভিভাবককে জানান`;
+    };
+
+    paintStatuses();
+    paintFooterInputs();
+    footer.append(statusRow, subjRow, commentInput, notifyLabel);
+    return footer;
   }
 
-  // ==============================================================
-  // CLASSIC TABLE VIEW BUILDER
-  // ==============================================================
   function renderClassicView(entries) {
     const wrap = document.createElement('div');
     wrap.className = 'classic-view-container';
-
     const table = document.createElement('table');
     table.className = 'classic-table';
 
     const thead = document.createElement('thead');
-    thead.innerHTML = `
-      <tr>
-        <th>বার</th>
-        <th>সময়</th>
-        <th>বিষয়</th>
-        <th style="min-width: 200px;">আজকের পাঠ</th>
-        <th>প্রস্তুতি (০-৫)</th>
-        <th>হোমওয়ার্ক (০-৫)</th>
-        <th>মনোযোগ (০-৫)</th>
-        <th>স্ট্যাটাস</th>
-        <th style="min-width: 150px;">মন্তব্য</th>
-      </tr>
-    `;
+    const htr = document.createElement('tr');
+    ['বার', 'সময়', 'বিষয়', 'আজকের পাঠ ও ট্যাগ', 'একাডেমিক', 'হোমওয়ার্ক', 'মনোযোগ', 'অবস্থা', 'মন্তব্য', 'অভিভাবক'].forEach(txt => {
+      const th = document.createElement('th');
+      th.textContent = txt;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
     table.appendChild(thead);
 
     const tbody = document.createElement('tbody');
     entries.forEach(entry => {
       const tr = document.createElement('tr');
 
-      // Day
-      const tdDay = document.createElement('td');
-      tdDay.textContent = entry.day;
-      tr.appendChild(tdDay);
-
-      // Time
-      const tdTime = document.createElement('td');
-      tdTime.textContent = entry.time || '—';
-      tr.appendChild(tdTime);
-
-      // Subject
+      const tdDay = document.createElement('td'); tdDay.textContent = entry.day;
+      const tdTime = document.createElement('td'); tdTime.textContent = entry.time || '—';
       const tdSub = document.createElement('td');
-      tdSub.innerHTML = `<strong>${entry.subject}</strong>`;
-      tr.appendChild(tdSub);
+      const strongSub = document.createElement('strong'); strongSub.textContent = entry.subject;
+      tdSub.appendChild(strongSub);
 
-      // Topic
       const tdTopic = document.createElement('td');
+      tdTopic.style.minWidth = '220px';
+      const topicWrap = document.createElement('div');
+      topicWrap.style.display = 'flex';
+      topicWrap.style.gap = '6px';
       const topicInput = document.createElement('input');
       topicInput.className = 'classic-input';
       topicInput.value = entry.topic || '';
+      topicInput.placeholder = 'আজকের পাঠ লিখুন';
+      topicInput.addEventListener('input', e => {
+        updateEntry(entry.id, ent => {
+          if (ent.nodeId && ent.topic !== e.target.value) ent.nodeId = null;
+          ent.topic = e.target.value;
+        }, { silent: true, skipDbLog: true });
+      });
       topicInput.addEventListener('change', e => {
-        updateEntry(entry.id, ent => { ent.topic = e.target.value; });
+        const v = e.target.value.trim();
+        const live = findLiveEntry(entry.id);
+        if (live) {
+          CurriculumDB.recordEvaluation({
+            studentId: identity.id,
+            weekKey: getWeekKey(),
+            entry: live,
+            curriculum: studentCurriculum,
+            classNo: studentClassNo
+          });
+        }
+        if (v && !live?.nodeId) {
+          CurriculumDB.upsertCustomTopic({
+            curriculum: studentCurriculum,
+            classNo: studentClassNo,
+            subjectKey: entry.subject,
+            title: v,
+            subtopics: live?.subtopics || []
+          });
+        }
       });
-      tdTopic.appendChild(topicInput);
-      tr.appendChild(tdTopic);
 
-      // Academic
-      tr.appendChild(createClassicRatingTd(entry, 'academic'));
+      const chipsRow = document.createElement('div');
+      chipsRow.className = 'subtopic-chips-row';
+      renderSubtopicChips(entry.id, chipsRow);
 
-      // Homework
-      tr.appendChild(createClassicRatingTd(entry, 'homework'));
+      const syncCtl = createCompletionSyncButton(entry.id, topicInput);
+      const pickBtn = document.createElement('button');
+      pickBtn.type = 'button';
+      pickBtn.className = 'btn-pick-curriculum';
+      pickBtn.textContent = '📚';
+      pickBtn.title = 'বই / প্রশ্নের ধরন থেকে নির্বাচন';
+      pickBtn.addEventListener('click', () => openPickerFor(entry.id, topicInput, chipsRow, syncCtl.refresh));
+      topicInput.addEventListener('input', () => syncCtl.refresh());
+      topicWrap.append(topicInput, pickBtn, syncCtl.button);
+      tdTopic.append(topicWrap, chipsRow);
 
-      // Attention
-      tr.appendChild(createClassicRatingTd(entry, 'attention'));
-
-      // Status
       const tdStatus = document.createElement('td');
-      const statusSelect = document.createElement('select');
-      statusSelect.className = 'classic-input';
-      const emptyOpt = document.createElement('option');
-      emptyOpt.value = '';
-      emptyOpt.textContent = 'নিয়মিত';
-      statusSelect.appendChild(emptyOpt);
-      STATUS_TAGS.forEach(tag => {
-        const opt = document.createElement('option');
-        opt.value = tag.label;
-        opt.textContent = tag.label;
-        opt.selected = (entry.statuses || []).includes(tag.label);
-        statusSelect.appendChild(opt);
-      });
-      statusSelect.addEventListener('change', e => {
-        const val = e.target.value;
-        updateEntry(entry.id, ent => { ent.statuses = val ? [val] : []; });
-      });
-      tdStatus.appendChild(statusSelect);
-      tr.appendChild(tdStatus);
+      const statusBtn = document.createElement('button');
+      statusBtn.type = 'button';
+      statusBtn.className = 'status-trigger-btn';
 
-      // Comment
+      const tdNotify = document.createElement('td');
+      tdNotify.style.textAlign = 'center';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = Boolean(entry.notifyGuardian);
+      chk.addEventListener('change', e => {
+        const ids = normalizeStatuses(findLiveEntry(entry.id)?.statuses);
+        if (e.target.checked && !ids.some(id => id !== 'homework-not-assigned')) {
+          alert('আগে একটি অবস্থা নির্বাচন করুন।');
+          e.target.checked = false;
+          return;
+        }
+        if (e.target.checked && !confirm(`"${entry.subject}"-এর এই আপডেটটি অভিভাবকের সতর্কতা কার্ডে পাঠাবেন?`)) {
+          e.target.checked = false;
+          return;
+        }
+        updateEntry(entry.id, ent => { ent.notifyGuardian = e.target.checked; }, { silent: true });
+      });
+      tdNotify.appendChild(chk);
+
+      const paintStatusBtn = () => {
+        const live = findLiveEntry(entry.id);
+        const ids = normalizeStatuses(live?.statuses);
+        statusBtn.textContent = ids.length ? `অবস্থা (${num(ids.length)})` : 'নিয়মিত';
+        statusBtn.className = `status-trigger-btn ${ids.length ? 'active' : ''}`;
+        chk.checked = Boolean(live?.notifyGuardian);
+      };
+      paintStatusBtn();
+      statusBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        showStatusPopover(statusBtn, entry.id, paintStatusBtn);
+      });
+      tdStatus.appendChild(statusBtn);
+
       const tdComment = document.createElement('td');
       const commentInput = document.createElement('input');
       commentInput.className = 'classic-input';
       commentInput.value = entry.comment || '';
-      commentInput.addEventListener('change', e => {
-        updateEntry(entry.id, ent => { ent.comment = e.target.value; });
-      });
+      commentInput.addEventListener('change', e => updateEntry(entry.id, ent => { ent.comment = e.target.value; }, { silent: true }));
       tdComment.appendChild(commentInput);
-      tr.appendChild(tdComment);
 
+      tr.append(
+        tdDay, tdTime, tdSub, tdTopic,
+        createClassicRatingTd(entry, 'academic'),
+        createClassicRatingTd(entry, 'homework'),
+        createClassicRatingTd(entry, 'attention'),
+        tdStatus, tdComment, tdNotify
+      );
       tbody.appendChild(tr);
     });
 
@@ -668,7 +1059,6 @@ export function createWeeklyReport({ store, identity, container }) {
     optNull.value = '';
     optNull.textContent = '—';
     select.appendChild(optNull);
-
     [5, 4, 3, 2, 1, 0].forEach(val => {
       const opt = document.createElement('option');
       opt.value = val;
@@ -676,16 +1066,13 @@ export function createWeeklyReport({ store, identity, container }) {
       opt.selected = entry[field] === val;
       select.appendChild(opt);
     });
-
     select.addEventListener('change', e => {
       const val = e.target.value === '' ? null : Number(e.target.value);
-      updateEntry(entry.id, ent => { ent[field] = val; });
+      updateEntry(entry.id, ent => { ent[field] = val; }, { silent: true });
     });
-
     td.appendChild(select);
     return td;
   }
 
-  // Initial draw
   render();
 }

@@ -22,6 +22,42 @@ export function checklistProgress(subjects) {
   return { ...sum, percent: pct(sum.done, sum.total) };
 }
 
+export function subjectTrackBreakdown(subject) {
+  let bookDone = 0, bookTotal = 0, patDone = 0, patTotal = 0;
+  for (const topic of subject?.topics || []) {
+    const p = topicProgress(topic);
+    if (topic?.track === 'pattern') {
+      patDone += p.done;
+      patTotal += p.total;
+    } else {
+      bookDone += p.done;
+      bookTotal += p.total;
+    }
+  }
+  const done = bookDone + patDone;
+  const total = bookTotal + patTotal;
+  return {
+    book: { done: bookDone, total: bookTotal, percent: pct(bookDone, bookTotal) },
+    pattern: { done: patDone, total: patTotal, percent: pct(patDone, patTotal) },
+    overall: { done, total, percent: pct(done, total) }
+  };
+}
+
+export function overallTrackBreakdown(subjects) {
+  let bookDone = 0, bookTotal = 0, patDone = 0, patTotal = 0;
+  for (const s of subjects || []) {
+    const b = subjectTrackBreakdown(s);
+    bookDone += b.book.done;
+    bookTotal += b.book.total;
+    patDone += b.pattern.done;
+    patTotal += b.pattern.total;
+  }
+  return {
+    book: { done: bookDone, total: bookTotal, percent: pct(bookDone, bookTotal) },
+    pattern: { done: patDone, total: patTotal, percent: pct(patDone, patTotal) }
+  };
+}
+
 // Colour band for any percentage.
 export const tone = p => (p >= 80 ? 'green' : p >= 60 ? 'teal' : p >= 40 ? 'amber' : 'red');
 // Colour for a single 0-5 rating (null = not rated).

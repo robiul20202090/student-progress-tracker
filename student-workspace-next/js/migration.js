@@ -2,7 +2,7 @@
 // RULES (master handoff 9.6): old keys are only ever READ here. Nothing is written until validation passes.
 // Anything we cannot understand is kept (legacy.extra / legacy.unparsedRaw) rather than discarded.
 import { KEYS, SCHEMA_VERSION } from './constants.js?v=stage1-1';
-import { makeId, normalizeRoutines, normalizeWorkspace, createWorkspace, defaultRoutine, validateData, countData } from './model.js?v=stage1-1';
+import { makeId, normalizeRoutines, normalizeWorkspace, createWorkspace, defaultRoutine, validateData, countData } from './model.js?v=stage2-3';
 
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 export function fingerprint(text) { let h = 5381; for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0; return h.toString(16).padStart(8, '0'); }

@@ -1,7 +1,7 @@
 // Entry point. No ?student= -> student picker. With ?student= -> the workspace shell.
-import { createStore } from './storage.js?v=stage1-1';
-import { readIdentity, renderWorkspace, renderPicker, paintStatus, applyTheme, cycleTheme, VIEWS } from './ui.js?v=stage1-1';
-import { getLang, setLang } from './i18n.js?v=stage1-1';
+import { createStore } from './storage.js?v=stage2-3';
+import { readIdentity, renderWorkspace, renderPicker, paintStatus, applyTheme, cycleTheme, VIEWS } from './ui.js?v=stage2-3';
+import { getLang, setLang } from './i18n.js?v=stage2-3';
 
 const root = document.getElementById('root');
 applyTheme();

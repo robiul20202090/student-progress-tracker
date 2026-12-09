@@ -10,7 +10,7 @@
 
 * **Project:** Student Progress Tracker (শিক্ষার্থীর অগ্রগতি)
 * **Type:** Bengali-first, local-first offline PWA for teachers and tutors in Bangladesh.
-* **Active Working Directory:** `D:\app latest\anothr one\main`
+* **Active Working Directory (Clone):** `F:\app latest\anothr one\main-clone` *(frozen original preserved at `F:\app latest\anothr one\main`)*
 * **Local HTTP Server:** `powershell -NoProfile -ExecutionPolicy Bypass -File .\server.ps1 -Port 8000`
 * **Localhost URLs:** 
   * `http://localhost:8000/` (Root Dashboard)
@@ -67,12 +67,13 @@
 * [x] **Option C — Smart Topic Picker (Solution 1 — Verified Locally):**
   * Opens directly to the student's class and subject book per Master Handoff Section 9.12.
   * Tested and confirmed working smoothly by the teacher!
-* [x] **Stage 2 Screens — Mobile Weekly Report & View Switcher (Built & Ready for Testing on Localhost):**
-  * Built inside `student-workspace-next/`.
-  * Features Modern Day-Block View (from teacher's sketch) + Classic Table View + Top Switcher Toggle.
-  * Sticky left label column, horizontal subject swipe for >3 subjects, sub-topic chips (`4.1`, `4.2`), 0–5 rating boxes + rails, and Day Card Footer (Option 1).
-  * Bidirectional live sync with zero data loss.
-  * Testable at: `http://localhost:8000/student-workspace-next/` (or via floating button in `student-workspace/`).
+* [x] **Stage 2 Screens — Mobile Weekly Report & Relational Data Ecosystem (Built inside `main-clone`):**
+  * **Relational Data & Query Engine (`js/curriculum-db.js` + `js/platform-adapter.js`):** Normalized 7-table architecture (`curricula`, `editions`, `books`, `nodes`, `subjectAliases`, `customLibrary`, `lessonRecords`) persisted in IndexedDB + `localStorage` mirror (`scholastic-ledger.relational-db.v1`), supporting Madrasa/General/English Version Classes 1–10, year-versioned editions (`2026`/`2027`/`2028`), SQLite DDL export, and platform adapters for future Android APK (Capacitor) & Desktop (Tauri/Electron).
+  * **Data Library & Query Lab (`data-explorer.html`):** Visual query console, Auto-Library tester, SQLite DDL viewer, and built-in self-test runner.
+  * **Cloud Sync & Soft-Delete Trash (`scripts/online-firebase.js`, `scripts/dashboard-v5.js`, `scripts/batch-workspace.js`):** Fixed cloud restore to preserve `v2` workspaces, `v1`/`v2` routines, and `relationalDB`; added 30-day soft-delete Trash for students & batches.
+  * **Mobile Weekly Report Overhaul (`student-workspace-next/`):** Rebuilt vertical day-block view matching the sketch (`34px` sideways sticky labels, `3`-subject fit at `390px` phones, floating non-clipped rating/status/tag-history popovers, canonical status IDs, per-subject isolation, Blank/Completed print, and Auto-Library picker).
+  * **Old vs. New Comparison (`compare.html`):** Side-by-side desktop (`390px` toggle) & 1-tap mobile switcher with safe `v2` sandbox and 1-click "Sync Old → New".
+  * **Android & Desktop Roadmap:** Documented in `docs/ANDROID-AND-DESKTOP-ROADMAP.md`.
 
 ---
 

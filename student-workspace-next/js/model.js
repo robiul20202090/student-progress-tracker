@@ -28,6 +28,7 @@ export function normalizeRoutines(raw, idgen = makeId) {
 export function entriesFromRoutine(routine, idgen = makeId) {
   return DAYS.flatMap(day => (routine.days?.[day] || []).map(subject => ({
     id: idgen('entry'), day, subject, time: routine.times?.[day] || '', topic: '',
+    subtopics: [], nodeId: null, patternId: null, track: null, editionYear: null,
     academic: null, homework: null, attention: null, comment: '', statuses: [], notifyGuardian: false
   })));
 }
@@ -42,6 +43,11 @@ function fixEntry(e, notes) {
     time: typeof e.time === 'string' ? e.time : '', topic: typeof e.topic === 'string' ? e.topic : '',
     comment: typeof e.comment === 'string' ? e.comment : '',
     academic: rating(e.academic), homework: rating(e.homework), attention: rating(e.attention),
+    subtopics: Array.isArray(e.subtopics) ? e.subtopics.filter(s => typeof s === 'string' && s.trim()) : [],
+    nodeId: typeof e.nodeId === 'string' ? e.nodeId : null,
+    patternId: typeof e.patternId === 'string' ? e.patternId : null,
+    track: e.track === 'book' || e.track === 'pattern' ? e.track : null,
+    editionYear: typeof e.editionYear === 'number' ? e.editionYear : null,
     statuses: Array.isArray(e.statuses) ? e.statuses.filter(s => typeof s === 'string') : [],
     notifyGuardian: !!e.notifyGuardian
   };
@@ -68,17 +74,31 @@ export function normalizeChecklist(raw, { idgen = makeId, notes = [] } = {}) {
     return withLegacy(o, b?.id);
   };
   const node = n => withLegacy({
+    ...n,
     id: uid(n?.id, 'subtopic'), name: typeof n?.name === 'string' ? n.name : 'নামহীন উপধাপ', done: !!n?.done,
+    nodeId: typeof n?.nodeId === 'string' ? n.nodeId : null,
+    patternId: typeof n?.patternId === 'string' ? n.patternId : null,
+    viaWeeklyEntryId: typeof n?.viaWeeklyEntryId === 'string' ? n.viaWeeklyEntryId : null,
     boxes: Array.isArray(n?.boxes) ? n.boxes.map(box) : [], children: Array.isArray(n?.children) ? n.children.map(node) : []
   }, n?.id);
   return raw.map(s => withLegacy({
+    ...s,
     id: uid(s?.id, 'subject'), name: typeof s?.name === 'string' ? s.name : 'নামহীন বিষয়',
+    subjectKey: typeof s?.subjectKey === 'string' ? s.subjectKey : null,
+    trackMode: s?.trackMode === 'book' || s?.trackMode === 'pattern' || s?.trackMode === 'hybrid' ? s.trackMode : 'hybrid',
     topics: Array.isArray(s?.topics) ? s.topics.map(t => {
       const tasks = Array.isArray(t?.tasks) ? t.tasks.map(k => ({ id: k?.id || idgen('task'), label: typeof k?.label === 'string' ? k.label : '', done: !!k?.done })) : [];
       const subtopics = Array.isArray(t?.subtopics) && t.subtopics.length ? t.subtopics.map(node)
         : tasks.length ? [{ id: uid(null, 'subtopic'), name: 'মূল ধাপ', done: false, boxes: tasks.map(k => ({ id: uid(k.id, 'box'), done: k.done, label: k.label })), children: [] }] : [];
       return withLegacy({
+        ...t,
         id: uid(t?.id, 'topic'), name: typeof t?.name === 'string' ? t.name : 'নামহীন ধাপ', done: !!t?.done,
+        track: t?.track === 'pattern' ? 'pattern' : 'book',
+        nodeId: typeof t?.nodeId === 'string' ? t.nodeId : null,
+        patternId: typeof t?.patternId === 'string' ? t.patternId : null,
+        category: typeof t?.category === 'string' ? t.category : '',
+        editionYear: typeof t?.editionYear === 'number' ? t.editionYear : null,
+        viaWeeklyEntryId: typeof t?.viaWeeklyEntryId === 'string' ? t.viaWeeklyEntryId : null,
         boxes: Array.isArray(t?.boxes) ? t.boxes.map(box) : [], subtopics, tasks
       }, t?.id);
     }) : []

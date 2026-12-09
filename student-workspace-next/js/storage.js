@@ -2,8 +2,8 @@
 // flushes when the page is hidden/closed, and leaves a DURABLE marker in localStorage so the dashboard page
 // can always tell that this device's data changed (window events do not cross pages).
 import { KEYS, SCHEMA_VERSION, SAVE_DEBOUNCE_MS } from './constants.js?v=stage1-1';
-import { makeId, validateData } from './model.js?v=stage1-1';
-import { migrateStudent, commitMigration, loadRoutines } from './migration.js?v=stage1-1';
+import { makeId, validateData } from './model.js?v=stage2-3';
+import { migrateStudent, commitMigration, loadRoutines } from './migration.js?v=stage2-3';
 
 const clone = v => JSON.parse(JSON.stringify(v));
 

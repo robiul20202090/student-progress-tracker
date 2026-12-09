@@ -1,10 +1,12 @@
 // Shell UI (Stage 1): header, tabs, read-only data panels, diagnostics, student picker.
 // All user/stored text is inserted with textContent (never innerHTML), so names cannot inject markup.
 import { KEYS } from './constants.js?v=stage1-1';
-import { t, num, getLang, setLang } from './i18n.js?v=stage1-1';
-import { checklistProgress, subjectProgress, tone, ratingsOf, examTotals, examLabelKey } from './logic.js?v=stage1-1';
-import { countData } from './model.js?v=stage1-1';
-import { createWeeklyReport } from './weekly-report.js?v=stage2-1';
+import { t, num, getLang, setLang } from './i18n.js?v=stage2-3';
+import { tone } from './logic.js?v=stage2-3';
+import { createWeeklyReport } from './weekly-report.js?v=stage2-3';
+import { createChecklistPanel } from './checklist-panel.js?v=stage2-3';
+import { createProgressPanel } from './progress-panel.js?v=stage2-3';
+import { createExamPanel } from './exam-panel.js?v=stage2-3';
 
 export const VIEWS = ['weekly', 'checklist', 'progress', 'exams'];
 
@@ -28,7 +30,8 @@ export function readIdentity(params) {
   return {
     id: params.get('student') || '',
     name: params.get('name') || 'নির্বাচিত শিক্ষার্থী',
-    grade: params.get('grade') || 'শ্রেণি উল্লেখ করা হয়নি',
+    grade: params.get('grade') || '1',
+    curriculum: params.get('curriculum') || 'madrasa',
     school: params.get('school') || 'বিদ্যালয়ের তথ্য যোগ করুন',
     teacher: params.get('teacher') || 'শিক্ষক',
     avatar: safeAvatar(params.get('avatar') || ''),
@@ -62,53 +65,7 @@ export function ring(percent, label, size = 72) {
   return h('div', { class: `ring tone-${tone(percent)}`, style: { '--p': Math.max(0, Math.min(100, percent)) + '%', '--size': size + 'px' }, role: 'img', 'aria-label': `${num(percent)}%` },
     h('div', { class: 'ring-hole' }, h('strong', { text: label ?? `${num(percent)}%` })));
 }
-const stat = (label, value) => h('div', { class: 'stat' }, h('span', { text: label }), h('strong', { text: value }));
 
-/* ---------- panels (read-only in Stage 1) ---------- */
-function panelWeekly(data) {
-  const month = data.months.find(m => m.id === data.activeMonthId) || data.months[0];
-  const rows = month.weeks.flatMap(k => data.weeks[k] || []);
-  return [h('div', { class: 'stats' }, stat(t('stat.month'), month.name), stat(t('stat.weeks'), num(month.weeks.length)), stat(t('stat.rows'), num(rows.length)), stat(t('stat.rated'), num(ratingsOf(rows).length)))];
-}
-function panelChecklist(data) {
-  const p = checklistProgress(data.checklist), c = countData(data);
-  if (!data.checklist.length) return [h('p', { class: 'muted', text: t('stat.noneYet') })];
-  return [
-    h('div', { class: 'overall' }, ring(p.percent, null, 96), h('div', {}, h('strong', { text: `${num(p.done)}/${num(p.total)}` }), h('span', { class: 'muted', text: t('stat.overall') }))),
-    h('div', { class: 'stats' }, stat(t('stat.subjects'), num(c.subjects)), stat(t('stat.steps'), num(c.steps)), stat(t('stat.boxes'), num(c.boxes)))
-  ];
-}
-function panelProgress(data) {
-  if (!data.checklist.length) return [h('p', { class: 'muted', text: t('stat.noneYet') })];
-  const p = checklistProgress(data.checklist);
-  const rows = data.checklist.map(s => ({ s, p: subjectProgress(s) })).sort((a, b) => a.p.percent - b.p.percent); // least progress first, as before
-  return [
-    h('div', { class: 'overall' }, ring(p.percent, null, 96), h('div', {}, h('strong', { text: `${num(p.percent)}%` }), h('span', { class: 'muted', text: t('stat.overall') }))),
-    h('ul', { class: 'list' }, rows.map(({ s, p: sp }) => h('li', {}, h('span', { class: 'grow', text: s.name }), h('b', { class: `status-${tone(sp.percent)}`, text: `${num(sp.done)}/${num(sp.total)} · ${num(sp.percent)}%` }))))
-  ];
-}
-function panelExams(data) {
-  if (!data.exams.length) return [h('p', { class: 'muted', text: t('stat.noneYet') })];
-  return [h('ul', { class: 'list' }, data.exams.map(e => {
-    const tot = examTotals(e), complete = e.status === 'complete';
-    return h('li', {}, h('span', { class: 'grow' }, h('strong', { text: e.title || '—' }), h('small', { text: ` ${e.date || t('exam.noDate')} · ${num((e.subjects || []).length)}` })),
-      h('span', { class: `pill ${complete ? 'status-green' : 'status-amber'}`, text: t(complete ? 'exam.complete' : 'exam.draft') }),
-      h('b', { class: `status-${tone(tot.percent)}`, text: tot.full ? `${num(tot.percent)}% · ${t(examLabelKey(tot.percent, tot.full))}` : '—' }));
-  }))];
-}
-const PANELS = { weekly: panelWeekly, checklist: panelChecklist, progress: panelProgress, exams: panelExams };
-
-// Data from a damaged/newer record may not have the expected shape. Show what we can; never crash the page.
-function displayData(store) {
-  const d = store.data || {};
-  return {
-    activeMonthId: d.activeMonthId || '',
-    months: Array.isArray(d.months) && d.months.length ? d.months : [{ id: '', name: '—', weeks: [] }],
-    weeks: d.weeks && typeof d.weeks === 'object' ? d.weeks : {},
-    checklist: Array.isArray(d.checklist) ? d.checklist : [],
-    exams: Array.isArray(d.exams) ? d.exams : []
-  };
-}
 function safePanel(view, store, identity) {
   try {
     if (view === 'weekly') {
@@ -117,7 +74,25 @@ function safePanel(view, store, identity) {
       createWeeklyReport({ store, identity, container: c });
       return [c];
     }
-    return PANELS[view](displayData(store));
+    if (view === 'checklist') {
+      const c = document.createElement('div');
+      c.id = 'checklist-panel-container';
+      createChecklistPanel({ store, identity, container: c });
+      return [c];
+    }
+    if (view === 'progress') {
+      const c = document.createElement('div');
+      c.id = 'progress-panel-container';
+      createProgressPanel({ store, identity, container: c });
+      return [c];
+    }
+    if (view === 'exams') {
+      const c = document.createElement('div');
+      c.id = 'exam-panel-container';
+      createExamPanel({ store, identity, container: c });
+      return [c];
+    }
+    return [h('p', { class: 'muted', id: 'panel-unavailable', text: t('panel.unavailable') })];
   }
   catch (err) { console.warn('panel could not render', err); return [h('p', { class: 'muted', id: 'panel-unavailable', text: t('panel.unavailable') })]; }
 }
@@ -157,7 +132,8 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
       h('button', { class: 'back', type: 'button', id: 'back', onclick: () => (identity.back ? (location.href = identity.back) : history.back()) }, '←', h('span', { text: ' ' + t('nav.back') })),
       h('span', { class: 'autosave', id: 'autosave', role: 'status', 'aria-live': 'polite' }),
       h('div', { class: 'controls' },
-        h('a', { class: 'chip', href: '../student-workspace/' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 8px' }, title: 'ক্লাসিক React ওয়ার্কস্পেসে যান', text: '🔙 ক্লাসিক অ্যাপ' }),
+        h('a', { class: 'chip', href: '../compare.html' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: 'পুরোনো ও নতুন একসাথে তুলনা করুন', text: '⚖️ তুলনা' }),
+        h('a', { class: 'chip', href: '../student-workspace/' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: 'ক্লাসিক React ওয়ার্কস্পেসে যান', text: '🔙 পুরোনো' }),
         h('button', { class: 'chip', type: 'button', id: 'theme', onclick: onTheme, 'aria-label': t('theme.label', { mode: t('theme.' + theme) }), text: theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐' }),
         h('div', { class: 'lang', role: 'group', 'aria-label': 'Language' },
           h('button', { type: 'button', class: getLang() === 'bn' ? 'on' : '', 'data-lang': 'bn', onclick: () => onLang('bn'), text: 'বাংলা' }),
@@ -173,7 +149,6 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
     h('button', { type: 'button', class: v === view ? 'tab on' : 'tab', 'data-view': v, 'aria-current': v === view ? 'page' : null, onclick: () => onView(v), text: t('tab.' + v) })));
   const main = h('main', { class: 'main', id: 'panel' },
     h('h2', { text: t('tab.' + view) }),
-    view === 'weekly' ? null : h('p', { class: 'muted', text: t('stage.coming') }),
     h('section', { class: 'card', id: `panel-${view}` }, safePanel(view, store, identity)));
   root.append(header, test, banners, tabs, main);
   if (store.record) root.append(diagnostics(store, identity.id, () => onView(view)));
@@ -200,7 +175,8 @@ export function renderPicker(root) {
   const here = location.href.split('?')[0];
   const link = s => {
     const u = new URL('./', location.href);
-    [['student', s.id], ['name', s.name], ['grade', s.grade || 'শ্রেণি উল্লেখ করা হয়নি'], ['school', s.school || 'বিদ্যালয়ের তথ্য যোগ করুন'], ['teacher', s.teacherName || profile.name || 'শিক্ষক'], ['back', here]].forEach(([k, v]) => u.searchParams.set(k, v));
+    const av = s.avatarId && s.gender ? `assets/avatars/${s.avatarId}.webp` : '';
+    [['student', s.id], ['name', s.name], ['grade', s.grade || '1'], ['curriculum', s.curriculum || 'madrasa'], ['school', s.school || 'বিদ্যালয়ের তথ্য যোগ করুন'], ['teacher', s.teacherName || profile.name || 'শিক্ষক'], ['avatar', av], ['back', here]].forEach(([k, v]) => u.searchParams.set(k, v));
     return u.href;
   };
   root.append(

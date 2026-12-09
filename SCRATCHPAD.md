@@ -6,7 +6,7 @@
 
 ## 1. Local Environment & Server Details
 
-* **Working Directory:** `d:\app latest\anothr one\main`
+* **Working Directory (Clone):** `F:\app latest\anothr one\main-clone` *(frozen original preserved at `F:\app latest\anothr one\main`)*
 * **Local HTTP Server:** Running via `powershell -File .\server.ps1 -Port 8000`
 * **Localhost URLs:**
   * Hostname: `http://localhost:8000/`
@@ -157,9 +157,11 @@ To fix this:
   * **Teacher Feedback on New Mobile Sketch View (`student-workspace-next/`):**
     * Concept is welcomed ("at least it's good"), but reported: *"Many things is collapsing with each another, okay. So many things need again reconsideration."*
     * Teacher directive: Don't touch the traditional workspace; refine the new view purely inside `student-workspace-next/`; ask questions **one at a time**.
-  * **Current Focus:**
-    * Identifying and fixing collapsing layout elements in `student-workspace-next/` (day table, sticky headers, subtopic chips, inputs) one question at a time.
-    * Independent sandbox URL: `http://localhost:8000/student-workspace-next/` (LAN: `http://192.168.0.189:8000/student-workspace-next/`).
+  * **Current Focus (Dec 2026 — `main-clone`):**
+    * **Target Evolution:** Android-first installable app (Capacitor-ready modular core + IndexedDB/SQLite schema) with architectural room reserved for future Windows/macOS wrappers (`docs/ANDROID-AND-DESKTOP-ROADMAP.md`).
+    * **Built in `main-clone`:** Relational Curriculum/Auto-Library DB (`js/curriculum-db.js`), Platform Adapter (`js/platform-adapter.js`), Data Explorer & Self-Test Lab (`data-explorer.html`), Old vs New Comparison Hub (`compare.html`), Cloud Sync `v2`/routines restore fix (`online-firebase.js`), 30-day Soft-Delete Trash (`dashboard-v5.js`, `batch-workspace.js`), and rebuilt 390px Mobile Weekly Report + Auto-Library Picker (`student-workspace-next/`).
+    * **2027 Curriculum Waiting Plan:** Verified `https://nctb.gov.bd/` (`HTTP 200`, public Google Drive PDFs) still lists 2026 books only; wait for Jan 2027 official books and auto-extract TOCs into `2027` edition packs while Auto-Library covers immediate teaching.
+    * **Localhost Preview (`main-clone`):** `http://localhost:8000/` | `http://localhost:8000/compare.html` | `http://localhost:8000/data-explorer.html` | `http://localhost:8000/student-workspace-next/`.
 
 
 
