@@ -1,0 +1,32 @@
+.spt-curriculum-trigger{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;padding:6px 9px;border:1px solid #a6c9b7;border-radius:8px;background:#f2fbf5;color:#075f59;font:600 12px/1.2 'Hind Siliguri',Arial,sans-serif;cursor:pointer;transition:all .15s ease}
+.spt-curriculum-trigger:hover{background:#e1f3e8;border-color:#5aa589;transform:translateY(-1px)}
+.spt-curriculum-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:14px;background:rgba(9,45,39,.42);backdrop-filter:blur(3px)}
+.spt-curriculum-modal{width:min(720px,100%);max-height:min(88vh,780px);display:flex;flex-direction:column;border:1px solid #c8ddd0;border-radius:18px;background:#fffdf8;box-shadow:0 24px 64px rgba(0,50,40,.28);padding:20px;color:#173b34;font-family:'Hind Siliguri',Arial,sans-serif}
+.spt-curriculum-modal header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid #e1ebe4;padding-bottom:12px}
+.spt-curriculum-modal header p{margin:0;color:#0a7468;font-size:12px;font-weight:700}
+.spt-curriculum-modal header h2{margin:2px 0 4px;font:700 23px/1.2 'Noto Serif Bengali',Georgia,serif}
+.spt-curriculum-modal header small{color:#60766e}
+.spt-curriculum-close{border:0;background:transparent;color:#49675f;font-size:28px;line-height:1;cursor:pointer}
+.spt-smart-banner{display:flex;justify-content:space-between;align-items:center;background:#e9f6ef;border:1px solid #b8dfcb;padding:9px 14px;border-radius:10px;margin:14px 0 10px;font-size:14px}
+.spt-badge-book{font-weight:700;color:#075f59}
+.spt-change-link{border:0;background:transparent;color:#0a7468;text-decoration:underline;cursor:pointer;font:600 13px 'Hind Siliguri',sans-serif}
+.spt-curriculum-fields{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-bottom:12px;background:#f8fcf9;border:1px solid #d8e8dd;padding:10px;border-radius:10px}
+.spt-curriculum-fields label{display:grid;gap:5px;font-weight:700;font-size:13px}
+.spt-curriculum-fields select{width:100%;padding:10px;border:1px solid #bdd3c5;border-radius:9px;background:white;color:#173b34;font:inherit}
+.spt-search-bar{margin-bottom:12px}
+.spt-curriculum-search{width:100%;box-sizing:border-box;padding:9px 14px;border:1px solid #bdd3c5;border-radius:9px;background:white;color:#173b34;font:inherit;font-size:14px}
+.spt-curriculum-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;max-height:420px;padding-right:4px}
+.spt-curriculum-topic{text-align:left;padding:11px 12px;border:1px solid #d6e5da;border-radius:11px;background:#f8fcf8;color:#173b34;cursor:pointer;transition:border-color .15s, background .15s}
+.spt-curriculum-topic:hover{border-color:#5aa589;background:#edf9f0}
+.spt-curriculum-topic strong,.spt-curriculum-topic small{display:block}
+.spt-curriculum-topic strong{font-size:14px;line-height:1.3}
+.spt-curriculum-topic small{margin-top:3px;color:#688078;font-size:12px}
+.spt-curriculum-empty{grid-column:1/-1;margin:16px 0;padding:14px;border-radius:10px;background:#f2f6f2;color:#60766e;text-align:center}
+.spt-curriculum-modal footer{display:flex;justify-content:flex-end;margin-top:14px;border-top:1px solid #e1ebe4;padding-top:12px}
+.spt-curriculum-manual{padding:8px 14px;border:1px solid #b8cfc2;border-radius:9px;background:white;color:#075f59;font:600 13px/1 'Hind Siliguri',Arial,sans-serif;cursor:pointer}
+@media(max-width:600px){
+  .spt-curriculum-modal{padding:14px;border-radius:14px}
+  .spt-curriculum-fields{grid-template-columns:1fr}
+  .spt-curriculum-topics{grid-template-columns:1fr;max-height:340px}
+  .spt-curriculum-modal header h2{font-size:20px}
+}

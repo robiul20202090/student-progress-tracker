@@ -1,0 +1,1554 @@
+{
+  "schema": 1,
+  "dataVersion": "2026-10-r1",
+  "curriculum": "ibtedayee",
+  "classNo": 2,
+  "sourceFile": "class-2.md",
+  "books": [
+    {
+      "id": "ibtedayee-c2-bangla",
+      "subjectKey": "bangla",
+      "bookTitle": "আমার বাংলা বই",
+      "structure": "derived (the source has no structure line): row → Page",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "ibtedayee-c2-bangla-l1",
+          "kind": "পাঠ",
+          "number": "১",
+          "title": "আমার পরিচয়",
+          "page": "১"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l2",
+          "kind": "পাঠ",
+          "number": "২",
+          "title": "স্কুলে কেমন লাগে",
+          "page": "৩"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l3",
+          "kind": "পাঠ",
+          "number": "৩",
+          "title": "আমার বাড়ি আমার বাগান",
+          "page": "৬"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l4",
+          "kind": "পাঠ",
+          "number": "৪",
+          "title": "ডালিমকুমার ও কেকরাবতী",
+          "page": "৭"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l5",
+          "kind": "পাঠ",
+          "number": "৫",
+          "title": "আবার পড়ি স্কুলবেলা",
+          "page": "১২"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l6",
+          "kind": "পাঠ",
+          "number": "৬",
+          "title": "আয় দেখে যা মান",
+          "page": "১৫"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l7",
+          "kind": "পাঠ",
+          "number": "৭",
+          "title": "কারাছুড়ে দেশে ‘ছড়ার’ বানাই",
+          "page": "১৬"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l8",
+          "kind": "পাঠ",
+          "number": "৮",
+          "title": "শিশুর আর ইন্দ্রের গল্প",
+          "page": "১৮"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l9",
+          "kind": "পাঠ",
+          "number": "৯",
+          "title": "দেখে বুঝে কাজ করি",
+          "page": "২০"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l10",
+          "kind": "পাঠ",
+          "number": "১০",
+          "title": "বৃত্তক শিখি",
+          "page": "২১"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l11",
+          "kind": "পাঠ",
+          "number": "১১",
+          "title": "একুশের গান",
+          "page": "২২"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l12",
+          "kind": "পাঠ",
+          "number": "১২",
+          "title": "ফলাচ্ছি শিখি",
+          "page": "২৩"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l13",
+          "kind": "পাঠ",
+          "number": "১৩",
+          "title": "বেজে চিনি",
+          "page": "২৭"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l14",
+          "kind": "পাঠ",
+          "number": "১৪",
+          "title": "নানা রকম লেখা",
+          "page": "২৮"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l15",
+          "kind": "পাঠ",
+          "number": "১৫",
+          "title": "কাজের আনন্দ",
+          "page": "৩০"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l16",
+          "kind": "পাঠ",
+          "number": "১৬",
+          "title": "বাক্য লিখি",
+          "page": "৩৩"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l17",
+          "kind": "পাঠ",
+          "number": "১৭",
+          "title": "রাজার আঁকা ছবি",
+          "page": "৩৪"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l18",
+          "kind": "পাঠ",
+          "number": "১৮",
+          "title": "গ্রাম ও শহর",
+          "page": "৩৫"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l19",
+          "kind": "পাঠ",
+          "number": "১৯",
+          "title": "প্রজাপতি",
+          "page": "৩৮"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l20",
+          "kind": "পাঠ",
+          "number": "২০",
+          "title": "বিড়াল ছানা",
+          "page": "৪০"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l21",
+          "kind": "পাঠ",
+          "number": "২১",
+          "title": "ছুট ছুট",
+          "page": "৪৩"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l22",
+          "kind": "পাঠ",
+          "number": "২২",
+          "title": "নববর্ষ",
+          "page": "৪৮"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l23",
+          "kind": "পাঠ",
+          "number": "২৩",
+          "title": "আমাদের ছোট্ট নদী",
+          "page": "৫০"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l24",
+          "kind": "পাঠ",
+          "number": "২৪",
+          "title": "নিজের মতো লিখি",
+          "page": "৫২"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l25",
+          "kind": "পাঠ",
+          "number": "২৫",
+          "title": "সবাই মিলে কাজ করি",
+          "page": "৫৪"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l26",
+          "kind": "পাঠ",
+          "number": "২৬",
+          "title": "মুক্তিযুদ্ধ",
+          "page": "৫৬"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l27",
+          "kind": "পাঠ",
+          "number": "২৭",
+          "title": "দুস্থ মিয়ার জীবন",
+          "page": "৫৮"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l28",
+          "kind": "পাঠ",
+          "number": "২৮",
+          "title": "ছড়ার মাঝে",
+          "page": "৬০"
+        },
+        {
+          "id": "ibtedayee-c2-bangla-l29",
+          "kind": "পাঠ",
+          "number": "২৯",
+          "title": "বাক্য নিয়ে খেলা",
+          "page": "৬২"
+        }
+      ]
+    },
+    {
+      "id": "ibtedayee-c2-english",
+      "subjectKey": "english",
+      "bookTitle": "English For Today",
+      "structure": "derived (the source has no structure line): Unit → row → Page",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "ibtedayee-c2-english-u1",
+          "kind": "Unit",
+          "number": "Unit 1",
+          "title": "Greetings, Introductions, and Farewells",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u1-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "Greetings",
+              "page": "1"
+            },
+            {
+              "id": "ibtedayee-c2-english-u1-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "Introductions",
+              "page": "3"
+            },
+            {
+              "id": "ibtedayee-c2-english-u1-l3",
+              "kind": "Lesson",
+              "number": "Lesson 3",
+              "title": "Farewells",
+              "page": "4"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-english-u2",
+          "kind": "Unit",
+          "number": "Unit 2",
+          "title": "The Alphabet, Words and Numbers",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u2-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "Words with A - eE",
+              "page": "6"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "Numbers 1–5",
+              "page": "9"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l3",
+              "kind": "Lesson",
+              "number": "Lesson 3",
+              "title": "Words for F–J",
+              "page": "11"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l4",
+              "kind": "Lesson",
+              "number": "Lesson 4",
+              "title": "Numbers 6–10",
+              "page": "14"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l5",
+              "kind": "Lesson",
+              "number": "Lesson 5",
+              "title": "Rhyme – Little seed",
+              "page": "16"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l6",
+              "kind": "Lesson",
+              "number": "Lesson 6",
+              "title": "Words for K–O",
+              "page": "17"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l7",
+              "kind": "Lesson",
+              "number": "Lesson 7",
+              "title": "Numbers 11–15",
+              "page": "20"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l8",
+              "kind": "Lesson",
+              "number": "Lesson 8",
+              "title": "Words for P–T",
+              "page": "21"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l9",
+              "kind": "Lesson",
+              "number": "Lesson 9",
+              "title": "Numbers 16–20",
+              "page": "24"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l10",
+              "kind": "Lesson",
+              "number": "Lesson 10",
+              "title": "Words for U–Z",
+              "page": "25"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l11",
+              "kind": "Lesson",
+              "number": "Lesson 11",
+              "title": "Numbers 21–25",
+              "page": "28"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l12",
+              "kind": "Lesson",
+              "number": "Lesson 12",
+              "title": "Eating vegetables",
+              "page": "29"
+            },
+            {
+              "id": "ibtedayee-c2-english-u2-l13",
+              "kind": "Lesson",
+              "number": "Lesson 13",
+              "title": "Numbers 26–30",
+              "page": "30"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-english-u3",
+          "kind": "Unit",
+          "number": "Unit 3",
+          "title": "Commands, Instructions, and Requests",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u3-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "Classroom commands",
+              "page": "31"
+            },
+            {
+              "id": "ibtedayee-c2-english-u3-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "Instructions",
+              "page": "33"
+            },
+            {
+              "id": "ibtedayee-c2-english-u3-l3",
+              "kind": "Lesson",
+              "number": "Lesson 3",
+              "title": "Making requests",
+              "page": "35"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-english-u4",
+          "kind": "Unit",
+          "number": "Unit 4",
+          "title": "Asking and Answering Questions",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u4-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "Good and bad habits 1",
+              "page": "36"
+            },
+            {
+              "id": "ibtedayee-c2-english-u4-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "What do you like? 1",
+              "page": "38"
+            },
+            {
+              "id": "ibtedayee-c2-english-u4-l3",
+              "kind": "Lesson",
+              "number": "Lesson 3",
+              "title": "What do you like? 2",
+              "page": "39"
+            },
+            {
+              "id": "ibtedayee-c2-english-u4-l4",
+              "kind": "Lesson",
+              "number": "Lesson 4",
+              "title": "Good and bad habits 2",
+              "page": "40"
+            },
+            {
+              "id": "ibtedayee-c2-english-u4-l5",
+              "kind": "Lesson",
+              "number": "Lesson 5",
+              "title": "Living places",
+              "page": "41"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-english-u5",
+          "kind": "Unit",
+          "number": "Unit 5",
+          "title": "Days of the Week",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u5-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "Days",
+              "page": "42"
+            },
+            {
+              "id": "ibtedayee-c2-english-u5-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "Seven days in a week",
+              "page": "44"
+            },
+            {
+              "id": "ibtedayee-c2-english-u5-l3",
+              "kind": "Lesson",
+              "number": "Lesson 3",
+              "title": "What day is today?",
+              "page": "46"
+            },
+            {
+              "id": "ibtedayee-c2-english-u5-l4",
+              "kind": "Lesson",
+              "number": "Lesson 4",
+              "title": "Rima and the speaker",
+              "page": "48"
+            },
+            {
+              "id": "ibtedayee-c2-english-u5-l5",
+              "kind": "Lesson",
+              "number": "Lesson 5",
+              "title": "How does a plant grow?",
+              "page": "49"
+            },
+            {
+              "id": "ibtedayee-c2-english-u5-l6",
+              "kind": "Lesson",
+              "number": "Lesson 6",
+              "title": "Two little birds",
+              "page": "52"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-english-u6",
+          "kind": "Unit",
+          "number": "Unit 6",
+          "title": "Let’s Play with Sounds",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u6-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "Say the initial (beginning) sounds 1",
+              "page": "55"
+            },
+            {
+              "id": "ibtedayee-c2-english-u6-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "Say the initial (beginning) sounds 2",
+              "page": "57"
+            },
+            {
+              "id": "ibtedayee-c2-english-u6-l3",
+              "kind": "Lesson",
+              "number": "Lesson 3",
+              "title": "Say the final (end) sounds 1",
+              "page": "59"
+            },
+            {
+              "id": "ibtedayee-c2-english-u6-l4",
+              "kind": "Lesson",
+              "number": "Lesson 4",
+              "title": "Say the final (end) sounds 2",
+              "page": "61"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-english-u7",
+          "kind": "Unit",
+          "number": "Unit 7",
+          "title": "Colours, Shapes, and Signs",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u7-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "Colours",
+              "page": "63"
+            },
+            {
+              "id": "ibtedayee-c2-english-u7-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "Rainbow",
+              "page": "65"
+            },
+            {
+              "id": "ibtedayee-c2-english-u7-l3",
+              "kind": "Lesson",
+              "number": "Lesson 3",
+              "title": "Shapes and sizes",
+              "page": "67"
+            },
+            {
+              "id": "ibtedayee-c2-english-u7-l4",
+              "kind": "Lesson",
+              "number": "Lesson 4",
+              "title": "More about shapes",
+              "page": "69"
+            },
+            {
+              "id": "ibtedayee-c2-english-u7-l5",
+              "kind": "Lesson",
+              "number": "Lesson 5",
+              "title": "Sizes",
+              "page": "70"
+            },
+            {
+              "id": "ibtedayee-c2-english-u7-l6",
+              "kind": "Lesson",
+              "number": "Lesson 6",
+              "title": "Road signs",
+              "page": "72"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-english-u8",
+          "kind": "Unit",
+          "number": "Unit 8",
+          "title": "My Family, friends and I",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u8-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "Myself",
+              "page": "75"
+            },
+            {
+              "id": "ibtedayee-c2-english-u8-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "My mother",
+              "page": "77"
+            },
+            {
+              "id": "ibtedayee-c2-english-u8-l3",
+              "kind": "Lesson",
+              "number": "Lesson 3",
+              "title": "My father",
+              "page": "79"
+            },
+            {
+              "id": "ibtedayee-c2-english-u8-l4",
+              "kind": "Lesson",
+              "number": "Lesson 4",
+              "title": "My brother",
+              "page": "81"
+            },
+            {
+              "id": "ibtedayee-c2-english-u8-l5",
+              "kind": "Lesson",
+              "number": "Lesson 5",
+              "title": "A rhyme- Family",
+              "page": "83"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-english-u9",
+          "kind": "Unit",
+          "number": "Unit 9",
+          "title": "Animals and Birds",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u9-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "Their living places",
+              "page": "84"
+            },
+            {
+              "id": "ibtedayee-c2-english-u9-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "Their food",
+              "page": "87"
+            },
+            {
+              "id": "ibtedayee-c2-english-u9-l3",
+              "kind": "Lesson",
+              "number": "Lesson 3",
+              "title": "Domestic animals and birds",
+              "page": "89"
+            },
+            {
+              "id": "ibtedayee-c2-english-u9-l4",
+              "kind": "Lesson",
+              "number": "Lesson 4",
+              "title": "A rhyme",
+              "page": "91"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-english-u10",
+          "kind": "Unit",
+          "number": "Unit 10",
+          "title": "Story Time",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-english-u10-l1",
+              "kind": "Lesson",
+              "number": "Lesson 1",
+              "title": "The crow and the jar",
+              "page": "93"
+            },
+            {
+              "id": "ibtedayee-c2-english-u10-l2",
+              "kind": "Lesson",
+              "number": "Lesson 2",
+              "title": "The boys and the frog",
+              "page": "96"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibtedayee-c2-math",
+      "subjectKey": "math",
+      "bookTitle": "গণিত",
+      "structure": "derived (the source has no structure line): অধ্যায় → row → Page",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "ibtedayee-c2-math-ch1",
+          "kind": "অধ্যায়",
+          "number": "অধ্যায় ১",
+          "title": "সংখ্যা ও স্থানীয় মান",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-math-ch1-p1",
+              "title": "সংখ্যা পড়ি ও কথায় লিখি (২১ থেকে ১০০)",
+              "page": "১"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch1-p2",
+              "title": "গণনা",
+              "page": "৮"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch1-p3",
+              "title": "সংখ্যার তুলনা",
+              "page": "১৪"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch1-p4",
+              "title": "স্থানীয় মান",
+              "page": "১৭"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch1-p5",
+              "title": "সংখ্যার তুলনা (স্থানীয় মানের সাহায্যে)",
+              "page": "২২"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch1-p6",
+              "title": "জোড়-বিজোড় সংখ্যা ও সংখ্যার প্যাটার্ন",
+              "page": "২৫"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch1-p7",
+              "title": "ক্রমবাচক সংখ্যা",
+              "page": "৩৪"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-math-ch2",
+          "kind": "অধ্যায়",
+          "number": "অধ্যায় ২",
+          "title": "যোগ ও বিয়োগ",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-math-ch2-p1",
+              "title": "যোগ (১)",
+              "page": "৪০"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch2-p2",
+              "title": "বিয়োগ (১)",
+              "page": "৪৬"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch2-p3",
+              "title": "গাণিতিক সম্পর্ক (যোগ ও বিয়োগ)",
+              "page": "৫৩"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch2-p4",
+              "title": "যোগ (২)",
+              "page": "৫৫"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch2-p5",
+              "title": "বিয়োগ (২)",
+              "page": "৬৪"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch2-p6",
+              "title": "যোগ ও বিয়োগ সংক্রান্ত সমস্যা",
+              "page": "৬৬"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-math-ch3",
+          "kind": "অধ্যায়",
+          "number": "অধ্যায় ৩",
+          "title": "গুণ",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-math-ch3-p1",
+              "title": "গুণের ধারণা",
+              "page": "৭৩"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-math-ch4",
+          "kind": "অধ্যায়",
+          "number": "অধ্যায় ৪",
+          "title": "জ্যামিতিক আকৃতি ও প্যাটার্ন",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-math-ch4-p1",
+              "title": "জ্যামিতিক আকৃতি",
+              "page": "১০২"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch4-p2",
+              "title": "প্যাটার্ন",
+              "page": "১০৫"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-math-ch5",
+          "kind": "অধ্যায়",
+          "number": "অধ্যায় ৫",
+          "title": "পরিমাপ",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-math-ch5-p1",
+              "title": "দৈর্ঘ্য পরিমাপ",
+              "page": "১০৭"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch5-p2",
+              "title": "ওজন পরিমাপ",
+              "page": "১১১"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch5-p3",
+              "title": "তরলের আয়তন পরিমাপ",
+              "page": "১১৪"
+            },
+            {
+              "id": "ibtedayee-c2-math-ch5-p4",
+              "title": "সময় পরিমাপ",
+              "page": "১১৭"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-math-ch6",
+          "kind": "অধ্যায়",
+          "number": "অধ্যায় ৬",
+          "title": "মুদ্রা",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-math-ch6-p1",
+              "title": "বাংলাদেশি মুদ্রা",
+              "page": "১২১"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-math-ch7",
+          "kind": "অধ্যায়",
+          "number": "অধ্যায় ৭",
+          "title": "উপাত্ত",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-math-ch7-p1",
+              "title": "উপাত্ত সংগ্রহ এবং সাজানো",
+              "page": "১২৫"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibtedayee-c2-quran-tajweed",
+      "subjectKey": "quran-tajweed",
+      "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+      "structure": "derived (the source has no structure line): অধ্যায় → row → Page",
+      "maxDepth": 3,
+      "nodes": [
+        {
+          "id": "ibtedayee-c2-quran-tajweed-ch1",
+          "kind": "অধ্যায়",
+          "number": "প্রথম অধ্যায়",
+          "seq": "১",
+          "title": "কুরআন মাজিদ পাঠন শিক্ষা",
+          "page": "১",
+          "children": [
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch1-s1",
+              "kind": "পরিচ্ছেদ",
+              "number": "১ম পরিচ্ছেদ",
+              "seq": "২",
+              "title": "হরফ পরিচিতি",
+              "page": "১",
+              "children": [
+                {
+                  "id": "ibtedayee-c2-quran-tajweed-ch1-s1-l1",
+                  "kind": "পাঠ",
+                  "number": "১ম পাঠ",
+                  "seq": "৩",
+                  "title": "হরফের আসল রূপ ও মিলিত রূপ",
+                  "page": "১"
+                },
+                {
+                  "id": "ibtedayee-c2-quran-tajweed-ch1-s1-l2",
+                  "kind": "পাঠ",
+                  "number": "২য় পাঠ",
+                  "seq": "৪",
+                  "title": "২৯টি হরফের উচ্চারণস্থান",
+                  "page": "৪"
+                }
+              ]
+            },
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch1-s2",
+              "kind": "পরিচ্ছেদ",
+              "number": "২য় পরিচ্ছেদ",
+              "seq": "৫",
+              "title": "হরকত, সুকুন ও তানভীন",
+              "page": "৭",
+              "children": [
+                {
+                  "id": "ibtedayee-c2-quran-tajweed-ch1-s2-l1",
+                  "kind": "পাঠ",
+                  "number": "১ম পাঠ",
+                  "seq": "৬",
+                  "title": "মাদ্দের হরফসহ আরবি হরফের উচ্চারণ",
+                  "page": "৭"
+                },
+                {
+                  "id": "ibtedayee-c2-quran-tajweed-ch1-s2-l2",
+                  "kind": "পাঠ",
+                  "number": "২য় পাঠ",
+                  "seq": "৭",
+                  "title": "তিন হরকতবিশিষ্ট শব্দে হরকতের প্রয়োগ ও উচ্চারণ",
+                  "page": "১০"
+                },
+                {
+                  "id": "ibtedayee-c2-quran-tajweed-ch1-s2-l3",
+                  "kind": "পাঠ",
+                  "number": "৩য় পাঠ",
+                  "seq": "৮",
+                  "title": "তিন হরফে হরকত, তানভীন ও সুকুনের প্রয়োগ ও উচ্চারণ",
+                  "page": "১২"
+                },
+                {
+                  "id": "ibtedayee-c2-quran-tajweed-ch1-s2-l4",
+                  "kind": "পাঠ",
+                  "number": "৪র্থ পাঠ",
+                  "seq": "৯",
+                  "title": "তিন বা তৎধিক হরফবিশিষ্ট শব্দে হরকতের প্রয়োগ ও উচ্চারণ",
+                  "page": "১৫"
+                },
+                {
+                  "id": "ibtedayee-c2-quran-tajweed-ch1-s2-l5",
+                  "kind": "পাঠ",
+                  "number": "৫ম পাঠ",
+                  "seq": "১০",
+                  "title": "হরফে শামসিয়্যাহ ও হরফে কামারিয়্যাহ-এর পরিচয় ও প্রয়োগ",
+                  "page": "১৭"
+                },
+                {
+                  "id": "ibtedayee-c2-quran-tajweed-ch1-s2-l6",
+                  "kind": "পাঠ",
+                  "number": "৬ষ্ঠ পাঠ",
+                  "seq": "১১",
+                  "title": "ওয়াজিব জারহের পরিচয় ও বিভিন্ন শব্দে তার উদাহরণ",
+                  "page": "২০"
+                },
+                {
+                  "id": "ibtedayee-c2-quran-tajweed-ch1-s2-l7",
+                  "kind": "পাঠ",
+                  "number": "৭ম পাঠ",
+                  "seq": "১২",
+                  "title": "ছোট ছোট বাক্য একত্রে উচ্চারণ",
+                  "page": "২২"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-quran-tajweed-ch2",
+          "kind": "অধ্যায়",
+          "number": "দ্বিতীয় অধ্যায়",
+          "seq": "১৩",
+          "title": "তাজভিদ ও লেখা",
+          "page": "২৪",
+          "children": [
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch2-l1",
+              "kind": "পাঠ",
+              "number": "১ম পাঠ",
+              "seq": "১৪",
+              "title": "সূরাতুল ফাতিহা",
+              "page": "২৪"
+            },
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch2-l2",
+              "kind": "পাঠ",
+              "number": "২য় পাঠ",
+              "seq": "১৫",
+              "title": "সূরাতুন নাস",
+              "page": "২৫",
+              "flags": [
+                "needs-photo-check"
+              ]
+            },
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch2-l3",
+              "kind": "পাঠ",
+              "number": "৩য় পাঠ",
+              "seq": "১৬",
+              "title": "সূরাতুল ফালাক",
+              "page": "২৫",
+              "flags": [
+                "needs-photo-check"
+              ]
+            },
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch2-l4",
+              "kind": "পাঠ",
+              "number": "৪র্থ পাঠ",
+              "seq": "১৭",
+              "title": "সূরাতুল ইখলাস",
+              "page": "২৬"
+            },
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch2-l5",
+              "kind": "পাঠ",
+              "number": "৫ম পাঠ",
+              "seq": "১৮",
+              "title": "সূরাতুল ফিলাক",
+              "page": "২৬",
+              "flags": [
+                "needs-photo-check"
+              ]
+            },
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch2-l6",
+              "kind": "পাঠ",
+              "number": "৬ষ্ঠ পাঠ",
+              "seq": "১৯",
+              "title": "সূরাতুন নাস",
+              "page": "২৭",
+              "flags": [
+                "needs-photo-check"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-quran-tajweed-ch3",
+          "kind": "অধ্যায়",
+          "number": "তৃতীয় অধ্যায়",
+          "seq": "২০",
+          "title": "তাজভিদ",
+          "page": "২৯",
+          "children": [
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch3-l1",
+              "kind": "পাঠ",
+              "number": "১ম পাঠ",
+              "seq": "২১",
+              "title": "মাখরাজ",
+              "page": "২৯"
+            },
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch3-l2",
+              "kind": "পাঠ",
+              "number": "২য় পাঠ",
+              "seq": "২২",
+              "title": "মাদ",
+              "page": "৩০"
+            },
+            {
+              "id": "ibtedayee-c2-quran-tajweed-ch3-l3",
+              "kind": "পাঠ",
+              "number": "৩য় পাঠ",
+              "seq": "২৩",
+              "title": "মাদ্দ সাকিন ও তানভীনের পরিচয়",
+              "page": "৩৬"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-quran-tajweed-p4",
+          "title": "নমুনা প্রশ্ন",
+          "page": "৪১",
+          "flags": [
+            "unclassified-kind"
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-quran-tajweed-p5",
+          "title": "শিক্ষক নির্দেশিকা",
+          "page": "৪৩",
+          "flags": [
+            "unclassified-kind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibtedayee-c2-aqidah-fiqh",
+      "subjectKey": "aqidah-fiqh",
+      "bookTitle": "আকাইদ ও ফিকহ",
+      "structure": "derived (the source has no structure line): ঈমান → row → Page",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "ibtedayee-c2-aqidah-fiqh-g1",
+          "number": "প্রথম",
+          "title": "ঈমান",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g1-l1",
+              "kind": "পাঠ",
+              "number": "পাঠ-১",
+              "title": "ঈমানের পরিচয়",
+              "page": "১"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g1-l2",
+              "kind": "পাঠ",
+              "number": "পাঠ-২",
+              "title": "আল্লাহ তাআলার পরিচয়",
+              "page": "২"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g1-l3",
+              "kind": "পাঠ",
+              "number": "পাঠ-৩",
+              "title": "কালিমায়ে তাইয়্যিবা",
+              "page": "৩"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g1-l4",
+              "kind": "পাঠ",
+              "number": "পাঠ-৪",
+              "title": "শাহাদাত",
+              "page": "৬"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-aqidah-fiqh-g2",
+          "number": "দ্বিতীয়",
+          "title": "নবী-রাসূল, আসমানি কিতাব ও ফেরেশতা",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g2-l1",
+              "kind": "পাঠ",
+              "number": "পাঠ-১",
+              "title": "প্রথম নবী পরিচয়",
+              "page": "৬"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g2-l2",
+              "kind": "পাঠ",
+              "number": "পাঠ-২",
+              "title": "সর্বশেষ নবী ও রাসূল",
+              "page": "৭"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g2-l3",
+              "kind": "পাঠ",
+              "number": "পাঠ-৩",
+              "title": "প্রধান চারটি আসমানি কিতাব",
+              "page": "৮"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g2-l4",
+              "kind": "পাঠ",
+              "number": "পাঠ-৪",
+              "title": "প্রধান চারজন ফেরেশতা",
+              "page": "৯"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-aqidah-fiqh-g3",
+          "number": "তৃতীয়",
+          "title": "কিয়ামত ও আখিরাত",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g3-l1",
+              "kind": "পাঠ",
+              "number": "পাঠ-১",
+              "title": "তাহারাতের গুরুত্ব ও উপকারিতা",
+              "page": "১১"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g3-l2",
+              "kind": "পাঠ",
+              "number": "পাঠ-২",
+              "title": "অজু",
+              "page": "১১"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g3-l3",
+              "kind": "পাঠ",
+              "number": "পাঠ-৩",
+              "title": "পবিত্রতা ও পবিত্রতা",
+              "page": "১৪",
+              "flags": [
+                "needs-photo-check"
+              ]
+            }
+          ],
+          "flags": [
+            "needs-photo-check"
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-aqidah-fiqh-g4",
+          "number": "চতুর্থ",
+          "title": "আজান",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g4-l1",
+              "kind": "পাঠ",
+              "number": "পাঠ-১",
+              "title": "আজানের পরিচয়",
+              "page": "১৬"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g4-l2",
+              "kind": "পাঠ",
+              "number": "পাঠ-২",
+              "title": "আজানের বাক্য",
+              "page": "১৭"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g4-l3",
+              "kind": "পাঠ",
+              "number": "পাঠ-৩",
+              "title": "আজানের দোয়া ও জবাব",
+              "page": "১৮"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-aqidah-fiqh-g5",
+          "number": "পঞ্চম",
+          "title": "সালাত",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g5-l1",
+              "kind": "পাঠ",
+              "number": "পাঠ-১",
+              "title": "সালাতের সময়",
+              "page": "২০"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g5-l2",
+              "kind": "পাঠ",
+              "number": "পাঠ-২",
+              "title": "সালাতের ওয়াক্ত সংখ্যা",
+              "page": "২১"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g5-l3",
+              "kind": "পাঠ",
+              "number": "পাঠ-৩",
+              "title": "সালাত আদায়ের নিয়ম",
+              "page": "২১"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g5-p4",
+              "title": "আল্লাহর ও দোয়া",
+              "page": null,
+              "flags": [
+                "needs-photo-check"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-aqidah-fiqh-g6",
+          "number": "ষষ্ঠ",
+          "title": "আখলাক",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g6-l1",
+              "kind": "পাঠ",
+              "number": "পাঠ-১",
+              "title": "আখলাকে হামিদাহ",
+              "page": "২৭"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g6-l2",
+              "kind": "পাঠ",
+              "number": "পাঠ-২",
+              "title": "সালাম",
+              "page": "২৭"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g6-l3",
+              "kind": "পাঠ",
+              "number": "পাঠ-৩",
+              "title": "মুসাফাহা",
+              "page": "২৯"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g6-l4",
+              "kind": "পাঠ",
+              "number": "পাঠ-৪",
+              "title": "সত্য কথা বলা",
+              "page": "২৯"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g6-l5",
+              "kind": "পাঠ",
+              "number": "পাঠ-৫",
+              "title": "ওযুয়া পালন",
+              "page": "৩০"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-aqidah-fiqh-g7",
+          "number": "সপ্তম",
+          "title": "দোয়া",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g7-l1",
+              "kind": "পাঠ",
+              "number": "পাঠ-১",
+              "title": "ইন্না-আলাইহি এর ব্যবহার",
+              "page": "৩১"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g7-l2",
+              "kind": "পাঠ",
+              "number": "পাঠ-২",
+              "title": "নাজাতুনিল্লাহ এর ব্যবহার",
+              "page": "৩১"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g7-l3",
+              "kind": "পাঠ",
+              "number": "পাঠ-৩",
+              "title": "ইচ্ছা নিল্লাহ এর ব্যবহার",
+              "page": "৩১"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g7-l4",
+              "kind": "পাঠ",
+              "number": "পাঠ-৪",
+              "title": "ইস্তিগফার",
+              "page": "৩২"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g7-l5",
+              "kind": "পাঠ",
+              "number": "পাঠ-৫",
+              "title": "খাওয়ার সময় যে দোয়া পড়তে হয়",
+              "page": "৩২"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g7-l6",
+              "kind": "পাঠ",
+              "number": "পাঠ-৬",
+              "title": "ঘুমানোর সময় যে দোয়া পড়তে হয়",
+              "page": "৩৩"
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh-g7-l7",
+              "kind": "পাঠ",
+              "number": "পাঠ-৭",
+              "title": "হাদিসি দোয়া",
+              "page": "৩৪"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-aqidah-fiqh-p8",
+          "title": "শিক্ষক নির্দেশিকা",
+          "page": "৩৫",
+          "flags": [
+            "unclassified-kind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibtedayee-c2-arabic",
+      "subjectKey": "arabic",
+      "bookTitle": "আদদুররুসুল আরাবিয়্যাহ",
+      "structure": "derived (the source has no structure line): الفصل الدراسي → row → Page",
+      "maxDepth": 2,
+      "bookNotes": [
+        "Note: The Arabic table is transcribed from the supplied image. Where the screenshot text is not sufficiently clear, it has not been silently replaced with outside wording."
+      ],
+      "nodes": [
+        {
+          "id": "ibtedayee-c2-arabic-p1",
+          "kind": "الفصل الدراسي",
+          "number": "الفصل الدراسي الأول",
+          "title": "প্রথম অধ্যায়/সেমিস্টার",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-arabic-p1-p1",
+              "kind": "الدرس",
+              "number": "الدرس الأول",
+              "title": "—",
+              "page": "১",
+              "flags": [
+                "empty-title"
+              ]
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p1-p2",
+              "kind": "الدرس",
+              "number": "الدرس الثاني",
+              "title": "تكون الكلمة",
+              "page": "২"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p1-p3",
+              "kind": "الدرس",
+              "number": "الدرس الثالث",
+              "title": "التعريف",
+              "page": "৩"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p1-p4",
+              "kind": "الدرس",
+              "number": "الدرس الرابع",
+              "title": "علم بلادي",
+              "page": "৪"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p1-p5",
+              "kind": "الدرس",
+              "number": "الدرس الخامس",
+              "title": "العدد من ١–١٥",
+              "page": "৫"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p1-p6",
+              "kind": "الدرس",
+              "number": "الدرس السادس",
+              "title": "استخدام هذا",
+              "page": "৬"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p1-p7",
+              "kind": "الدرس",
+              "number": "الدرس السابع",
+              "title": "الفواكه والخضروات",
+              "page": "৭"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p1-p8",
+              "kind": "الدرس",
+              "number": "الدرس الثامن",
+              "title": "أيام الأسبوع",
+              "page": "৮"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p1-p9",
+              "kind": "الدرس",
+              "number": "الدرس التاسع",
+              "title": "بسم الله",
+              "page": "৯"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-arabic-p2",
+          "kind": "الفصل الدراسي",
+          "number": "الفصل الدراسي الثاني",
+          "title": "দ্বিতীয় অধ্যায়/সেমিস্টার",
+          "page": null,
+          "children": [
+            {
+              "id": "ibtedayee-c2-arabic-p2-p1",
+              "kind": "الدرس",
+              "number": "الدرس العاشر",
+              "title": "الدرس الخاص بك",
+              "page": "৩৯"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p2-p2",
+              "kind": "الدرس",
+              "number": "الدرس الحادي عشر",
+              "title": "أجزاء مع مراد",
+              "page": "৪০"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p2-p3",
+              "kind": "الدرس",
+              "number": "الدرس الثاني عشر",
+              "title": "أجزاء في التربية",
+              "page": "৪১"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p2-p4",
+              "kind": "الدرس",
+              "number": "الدرس الثالث عشر",
+              "title": "العدد من ١٦–٣٠",
+              "page": "৪২"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p2-p5",
+              "kind": "الدرس",
+              "number": "الدرس الرابع عشر",
+              "title": "استخدام في، على، من، إلى",
+              "page": "৪৪"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p2-p6",
+              "kind": "الدرس",
+              "number": "الدرس الخامس عشر",
+              "title": "استخدام هذه",
+              "page": "৪৫"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p2-p7",
+              "kind": "الدرس",
+              "number": "الدرس السادس عشر",
+              "title": "إشارة المرور",
+              "page": "৪৭"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p2-p8",
+              "kind": "الدرس",
+              "number": "الدرس السابع عشر",
+              "title": "الشهور الهجرية",
+              "page": "৪৯"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p2-p9",
+              "kind": "الدرس",
+              "number": "الدرس الثامن عشر",
+              "title": "الحيوانات والأسماك والأنهار",
+              "page": "৫১"
+            },
+            {
+              "id": "ibtedayee-c2-arabic-p2-p10",
+              "kind": "الدرس",
+              "number": "الدرس التاسع عشر",
+              "title": "المذكّرات الهامة",
+              "page": "৫২"
+            }
+          ]
+        },
+        {
+          "id": "ibtedayee-c2-arabic-p3",
+          "title": "শিক্ষক নির্দেশিকা",
+          "page": "৯৮",
+          "flags": [
+            "unclassified-kind"
+          ]
+        }
+      ]
+    }
+  ]
+}

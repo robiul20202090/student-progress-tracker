@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "dataVersion": "2026-10-r1",
+  "curriculum": "ibtedayee",
+  "classes": [
+    {
+      "classNo": 1,
+      "file": "ibtedayee/class-1.json",
+      "books": [
+        {
+          "id": "ibtedayee-c1-bangla",
+          "subjectKey": "bangla",
+          "bookTitle": "আমার বাংলা বই",
+          "maxDepth": 1,
+          "leaves": 54
+        },
+        {
+          "id": "ibtedayee-c1-english",
+          "subjectKey": "english",
+          "bookTitle": "English for Today",
+          "maxDepth": 2,
+          "leaves": 39
+        },
+        {
+          "id": "ibtedayee-c1-math",
+          "subjectKey": "math",
+          "bookTitle": "গণিত",
+          "maxDepth": 1,
+          "leaves": 18
+        },
+        {
+          "id": "ibtedayee-c1-quran-tajweed",
+          "subjectKey": "quran-tajweed",
+          "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+          "maxDepth": 3,
+          "leaves": 31
+        },
+        {
+          "id": "ibtedayee-c1-aqidah-fiqh",
+          "subjectKey": "aqidah-fiqh",
+          "bookTitle": "আকাইদ ও ফিকহ",
+          "maxDepth": 3,
+          "leaves": 24
+        },
+        {
+          "id": "ibtedayee-c1-arabic",
+          "subjectKey": "arabic",
+          "bookTitle": "আদদুররসূল আরাবিয়্যাহ",
+          "maxDepth": 2,
+          "leaves": 28
+        }
+      ]
+    },
+    {
+      "classNo": 2,
+      "file": "ibtedayee/class-2.json",
+      "books": [
+        {
+          "id": "ibtedayee-c2-bangla",
+          "subjectKey": "bangla",
+          "bookTitle": "আমার বাংলা বই",
+          "maxDepth": 1,
+          "leaves": 29
+        },
+        {
+          "id": "ibtedayee-c2-english",
+          "subjectKey": "english",
+          "bookTitle": "English For Today",
+          "maxDepth": 2,
+          "leaves": 51
+        },
+        {
+          "id": "ibtedayee-c2-math",
+          "subjectKey": "math",
+          "bookTitle": "গণিত",
+          "maxDepth": 2,
+          "leaves": 22
+        },
+        {
+          "id": "ibtedayee-c2-quran-tajweed",
+          "subjectKey": "quran-tajweed",
+          "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+          "maxDepth": 3,
+          "leaves": 20
+        },
+        {
+          "id": "ibtedayee-c2-aqidah-fiqh",
+          "subjectKey": "aqidah-fiqh",
+          "bookTitle": "আকাইদ ও ফিকহ",
+          "maxDepth": 2,
+          "leaves": 31
+        },
+        {
+          "id": "ibtedayee-c2-arabic",
+          "subjectKey": "arabic",
+          "bookTitle": "আদদুররুসুল আরাবিয়্যাহ",
+          "maxDepth": 2,
+          "leaves": 20
+        }
+      ]
+    },
+    {
+      "classNo": 3,
+      "file": "ibtedayee/class-3.json",
+      "books": [
+        {
+          "id": "ibtedayee-c3-bangla",
+          "subjectKey": "bangla",
+          "bookTitle": "আমার বাংলা বই",
+          "maxDepth": 1,
+          "leaves": 30
+        },
+        {
+          "id": "ibtedayee-c3-english",
+          "subjectKey": "english",
+          "bookTitle": "English For Today",
+          "maxDepth": 2,
+          "leaves": 41
+        },
+        {
+          "id": "ibtedayee-c3-math",
+          "subjectKey": "math",
+          "bookTitle": "গণিত",
+          "maxDepth": 1,
+          "leaves": 13
+        },
+        {
+          "id": "ibtedayee-c3-science",
+          "subjectKey": "science",
+          "bookTitle": "বিজ্ঞান",
+          "maxDepth": 1,
+          "leaves": 12
+        },
+        {
+          "id": "ibtedayee-c3-bgs",
+          "subjectKey": "bgs",
+          "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+          "maxDepth": 1,
+          "leaves": 13
+        },
+        {
+          "id": "ibtedayee-c3-quran-tajweed",
+          "subjectKey": "quran-tajweed",
+          "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
+          "maxDepth": 2,
+          "leaves": 37
+        },
+        {
+          "id": "ibtedayee-c3-aqidah-fiqh",
+          "subjectKey": "aqidah-fiqh",
+          "bookTitle": "আকাইদ ও ফিকহ",
+          "maxDepth": 3,
+          "leaves": 30
+        },
+        {
+          "id": "ibtedayee-c3-arabic",
+          "subjectKey": "arabic",
+          "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ",
+          "maxDepth": 2,
+          "leaves": 20
+        }
+      ]
+    },
+    {
+      "classNo": 4,
+      "file": "ibtedayee/class-4.json",
+      "books": [
+        {
+          "id": "ibtedayee-c4-bangla",
+          "subjectKey": "bangla",
+          "bookTitle": "আমার বাংলা বই",
+          "maxDepth": 1,
+          "leaves": 23
+        },
+        {
+          "id": "ibtedayee-c4-english",
+          "subjectKey": "english",
+          "bookTitle": "English For Today",
+          "maxDepth": 1,
+          "leaves": 18
+        },
+        {
+          "id": "ibtedayee-c4-math",
+          "subjectKey": "math",
+          "bookTitle": "গণিত",
+          "maxDepth": 1,
+          "leaves": 11
+        },
+        {
+          "id": "ibtedayee-c4-science",
+          "subjectKey": "science",
+          "bookTitle": "বিজ্ঞান",
+          "maxDepth": 1,
+          "leaves": 12
+        },
+        {
+          "id": "ibtedayee-c4-bgs",
+          "subjectKey": "bgs",
+          "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+          "maxDepth": 1,
+          "leaves": 15
+        },
+        {
+          "id": "ibtedayee-c4-quran-tajweed",
+          "subjectKey": "quran-tajweed",
+          "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
+          "maxDepth": 2,
+          "leaves": 31
+        },
+        {
+          "id": "ibtedayee-c4-aqidah-fiqh",
+          "subjectKey": "aqidah-fiqh",
+          "bookTitle": "আকাইদ ও ফিকহ",
+          "maxDepth": 4,
+          "leaves": 47
+        },
+        {
+          "id": "ibtedayee-c4-arabic",
+          "subjectKey": "arabic",
+          "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ",
+          "maxDepth": 2,
+          "leaves": 15
+        }
+      ]
+    },
+    {
+      "classNo": 5,
+      "file": "ibtedayee/class-5.json",
+      "books": [
+        {
+          "id": "ibtedayee-c5-bangla",
+          "subjectKey": "bangla",
+          "bookTitle": "আমার বাংলা বই",
+          "maxDepth": 1,
+          "leaves": 23
+        },
+        {
+          "id": "ibtedayee-c5-english",
+          "subjectKey": "english",
+          "bookTitle": "English For Today",
+          "maxDepth": 1,
+          "leaves": 20
+        },
+        {
+          "id": "ibtedayee-c5-math",
+          "subjectKey": "math",
+          "bookTitle": "গণিত",
+          "maxDepth": 1,
+          "leaves": 10
+        },
+        {
+          "id": "ibtedayee-c5-science",
+          "subjectKey": "science",
+          "bookTitle": "বিজ্ঞান",
+          "maxDepth": 1,
+          "leaves": 14
+        },
+        {
+          "id": "ibtedayee-c5-bgs",
+          "subjectKey": "bgs",
+          "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+          "maxDepth": 1,
+          "leaves": 17
+        },
+        {
+          "id": "ibtedayee-c5-quran-tajweed",
+          "subjectKey": "quran-tajweed",
+          "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
+          "maxDepth": 2,
+          "leaves": 27
+        },
+        {
+          "id": "ibtedayee-c5-aqidah-fiqh",
+          "subjectKey": "aqidah-fiqh",
+          "bookTitle": "আকাইদ ও ফিকহ",
+          "maxDepth": 3,
+          "leaves": 52
+        },
+        {
+          "id": "ibtedayee-c5-arabic",
+          "subjectKey": "arabic",
+          "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ ওয়াল কাওয়াইদ",
+          "maxDepth": 2,
+          "leaves": 36
+        }
+      ]
+    }
+  ]
+}

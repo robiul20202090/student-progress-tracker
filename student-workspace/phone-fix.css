@@ -1,0 +1,31 @@
+/* Release 2 - Syllabus Progress on phones.
+   The compiled stylesheet forces min-widths (660/700/420/390px) on this report and then relies on sideways scrolling.
+   On narrow screens we drop those minimums and let the report stack and wrap instead. Desktop/tablet and print are untouched. */
+@media (max-width: 700px) {
+  .progress-report { overflow-x: visible; padding-bottom: 0; max-width: 100%; }
+  .progress-report .report-meta,
+  .progress-report .report-grid { min-width: 0; }
+  .progress-report .report-grid { grid-template-columns: minmax(0, 1fr); }
+  .progress-report .subject-report-card,
+  .progress-report .topic-report-details { min-width: 0; max-width: 100%; }
+  .progress-report .overall-report-card .progress-ring { width: 150px !important; height: 150px !important; }
+  .progress-report .report-subject-line { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
+  .progress-report .report-subject-line strong { min-width: 0; flex: 1 1 130px; overflow-wrap: anywhere; font-size: 17px; }
+  .progress-report .topic-line,
+  .progress-report .subject-line { flex-wrap: wrap; min-width: 0; }
+  .progress-report .topic-line > *,
+  .progress-report .subject-line > * { min-width: 0; overflow-wrap: anywhere; }
+  /* topic + sub-topic rows were laid side by side in one row; stack them */
+  .progress-report .progress-topic-group { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 2px; min-width: 0; }
+  .progress-report .progress-topic-line,
+  .progress-report .progress-subtopic-line { width: 100%; min-width: 0; }
+  .progress-report .progress-topic-line > span,
+  .progress-report .progress-subtopic-line > span { min-width: 0; overflow-wrap: anywhere; }
+  /* the old "scroll sideways" notes are injected by the stylesheet and are no longer true here */
+  .progress-report:before,
+  .progress-report .subject-report-card:before { content: none; display: none; }
+  .progress-report .ring-small .ring-hole strong { font-size: 10px !important; white-space: nowrap; letter-spacing: -.02em; }
+  .progress-report h3,
+  .progress-report p,
+  .progress-report small { overflow-wrap: anywhere; }
+}

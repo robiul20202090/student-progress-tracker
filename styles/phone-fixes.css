@@ -1,0 +1,14 @@
+/* Release 2 - phone fixes for the batch workspace.
+   Monthly fee rows were wider than the screen (about 480px on a 390px phone): grid columns "1fr 1fr" cannot shrink
+   below the natural width of the text boxes inside them. Let the columns and the boxes shrink, and give the private
+   note the full row width. Large screens are untouched. */
+.fee-list > *, .fee-row > * { min-width: 0; }
+.fee-row input, .fee-row select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+@media (max-width: 850px) {
+  .fee-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .fee-row input[data-fee-note] { grid-column: 1 / -1; }
+  .fee-student strong, .fee-student small, .fee-change-date { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .fee-row { grid-template-columns: minmax(0, 1fr); }
+}

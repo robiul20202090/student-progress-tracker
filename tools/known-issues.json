@@ -1,0 +1,153 @@
+{
+  "_about": "Hand-listed probable transcription problems (Part 6 of the spec). They are NOT confirmed errors. A matcher that finds nothing stops the build. flag:false = informational only (no needs-photo-check flag).",
+  "issues": [
+    {
+      "id": "c1-quran-row23-blurry",
+      "class": 1,
+      "subjectKey": "quran-tajweed",
+      "where": {
+        "seq": "২৩"
+      },
+      "expectCount": 1,
+      "note": "Source note: row 23's topic was blurry in the screenshot; written from the visible text (low confidence)."
+    },
+    {
+      "id": "c2-aqidah-section3-wrong-heading",
+      "class": 2,
+      "subjectKey": "aqidah-fiqh",
+      "where": {
+        "titleEquals": "কিয়ামত ও আখিরাত",
+        "rootChild": true
+      },
+      "expectCount": 1,
+      "note": "Third section is headed \"কিয়ামত ও আখিরাত\" but every row under it is about তাহারাত/অজু — probable wrong heading."
+    },
+    {
+      "id": "c2-aqidah-duplicated-word",
+      "class": 2,
+      "subjectKey": "aqidah-fiqh",
+      "where": {
+        "titleEquals": "পবিত্রতা ও পবিত্রতা"
+      },
+      "expectCount": 1,
+      "note": "Title repeats a word (\"পবিত্রতা ও পবিত্রতা\") — probable transcription slip."
+    },
+    {
+      "id": "c2-aqidah-sala-row-incomplete",
+      "class": 2,
+      "subjectKey": "aqidah-fiqh",
+      "where": {
+        "titleEquals": "আল্লাহর ও দোয়া",
+        "parentTitleEquals": "সালাত"
+      },
+      "expectCount": 1,
+      "note": "In the সালাত section: a row with no lesson number and no page, titled \"আল্লাহর ও দোয়া\" — looks incomplete."
+    },
+    {
+      "id": "c2-quran-duplicate-suras",
+      "class": 2,
+      "subjectKey": "quran-tajweed",
+      "where": {
+        "seqIn": [
+          "১৫",
+          "১৯",
+          "১৬",
+          "১৮"
+        ]
+      },
+      "expectCount": 4,
+      "note": "Entries 15 and 19 both read \"সূরাতুন নাস\"; entries 16 and 18 are two spellings of the same sura (probable duplicate)."
+    },
+    {
+      "id": "c2-no-structure-lines",
+      "class": 2,
+      "subjectKey": "*",
+      "bookLevel": true,
+      "flag": false,
+      "note": "Class 2 source has no structure lines and no inline marks; the `structure` string of each Class 2 book is derived by the converter (and says so)."
+    },
+    {
+      "id": "c3-aqidah-duplicate-lessons",
+      "class": 3,
+      "subjectKey": "aqidah-fiqh",
+      "where": {
+        "hasFlag": "duplicate-number"
+      },
+      "expectCount": 6,
+      "note": "In the first section পাঠ-১, পাঠ-২ and পাঠ-৩ each appear twice with different topics (6 nodes; ids carry -b suffixes)."
+    },
+    {
+      "id": "c3-arabic-sem2-page-order",
+      "class": 3,
+      "subjectKey": "arabic",
+      "where": {
+        "parentTitleEquals": "الفصل الدراسي الثاني",
+        "pageIn": [
+          "٩٥",
+          "٩٣",
+          "٩٤"
+        ]
+      },
+      "expectCount": 3,
+      "note": "Second-semester pages run …65, 66, 67, 95, 93, 94 — probable digit misreads."
+    },
+    {
+      "id": "c3-arabic-semester-jump",
+      "class": 3,
+      "subjectKey": "arabic",
+      "where": {
+        "parentTitleEquals": "الفصل الدراسي الثاني",
+        "page": "٤٨"
+      },
+      "expectCount": 1,
+      "flag": false,
+      "note": "Page drops from 84 (end of semester 1) to 48 (start of semester 2); this may be genuine separate pagination, not an error."
+    },
+    {
+      "id": "c4-arabic-sem1-pages",
+      "class": 4,
+      "subjectKey": "arabic",
+      "where": {
+        "parentTitleEquals": "الفصل الدراسي الأول",
+        "pageIn": [
+          "٥",
+          "٥٥",
+          "٦٢",
+          "٢٦",
+          "٥١",
+          "٥٩",
+          "٦٨"
+        ]
+      },
+      "expectCount": 7,
+      "note": "Semester 1 pages read 5, 55, 62, 26, 51, 59, 68 — badly out of order; probable digit misreads."
+    },
+    {
+      "id": "c4-english-units-only",
+      "class": 4,
+      "subjectKey": "english",
+      "bookLevel": true,
+      "flag": false,
+      "note": "The Class 4 English book lists units only, with no lessons — that is how the book prints it, not an error."
+    },
+    {
+      "id": "c5-truncated-entry",
+      "class": 5,
+      "subjectKey": "arabic",
+      "where": {
+        "hasFlag": "truncated"
+      },
+      "expectCount": 1,
+      "flag": false,
+      "note": "One entry is cut off with \"...\" in the source (kept, flagged truncated)."
+    },
+    {
+      "id": "c5-fiqh-heading-level",
+      "class": 5,
+      "subjectKey": "aqidah-fiqh",
+      "bookLevel": true,
+      "flag": false,
+      "note": "The \"# ফিকহ\" heading is level 1 where its sibling is level 2 (formatting only); the converter treats it as level 2."
+    }
+  ]
+}

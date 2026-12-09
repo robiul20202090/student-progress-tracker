@@ -1,0 +1,19 @@
+RELEASE 2 - PHONE FIXES (6 files)
+What it fixes (both found by you):
+  1. Syllabus Progress (old student workspace): no more sideways scrolling on the phone. Rows stack and wrap.
+  2. Batch -> Monthly Fee: fee cards now fit the phone screen.
+Nothing changes on computers/tablets. Nothing else is touched.
+
+UPLOAD (replace the old files, same places):
+  Main folder:            index.html, sw.js
+  styles/ folder:         phone-fixes.css          (NEW file)
+  student-workspace/ folder: index.html, sw.js, phone-fix.css   (phone-fix.css is NEW)
+Tip: on GitHub open each folder first, then Add file -> Upload files, drag the files, Commit.
+Do NOT upload anything else.
+
+AFTER UPLOAD:
+  1. Wait 2 minutes. Open  <your site>/sw.js  -> first line must say  v32-release2-phone-fixes
+  2. Open the app, close it fully, open again, close, open a third time (two apps use their own saved copies).
+  3. Test on your phone: Student workspace -> Syllabus Progress (no sideways scroll, rows stack);
+     Batch -> Monthly Fee (all cards fit). Also check Weekly Report and the class sheet still look the same.
+UNDO: upload the old versions of the same 6 files (new files can simply be deleted).
