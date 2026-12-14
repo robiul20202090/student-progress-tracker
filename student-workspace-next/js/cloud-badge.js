@@ -154,7 +154,7 @@ async function syncWorkspaceSnapshot({ interactive = false } = {}) {
           if (confirm(en
             ? 'Cloud and this device have different edits. Open the Dashboard to review backups and sync safely?'
             : 'ক্লাউড ও এই ডিভাইসে আলাদা পরিবর্তন আছে। নিরাপদে সিঙ্ক ও ব্যাকআপ দেখতে ড্যাশবোর্ডে যাবেন?')) {
-            location.href = '../';
+            location.href = '../index.html';
           }
         }
         return false;

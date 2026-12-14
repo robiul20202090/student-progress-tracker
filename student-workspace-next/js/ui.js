@@ -9,7 +9,7 @@ import { createChecklistPanel } from './checklist-panel.js?v=stage2-3';
 import { createProgressPanel } from './progress-panel.js?v=stage2-3';
 import { createExamPanel } from './exam-panel.js?v=stage2-3';
 import { downloadOfflineGuardianHtml } from '../../js/guardian-report-html.js';
-import { getCapabilities } from '../../js/platform-adapter.js';
+import { getCapabilities, saveExportFile } from '../../js/platform-adapter.js';
 import {
   applyThemeAndPalette,
   cycleThemeMode,
@@ -109,8 +109,7 @@ function safePanel(view, store, identity) {
 
 /* ---------- diagnostics ---------- */
 function download(name, text) {
-  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  saveExportFile(name, text, 'application/json');
 }
 function diagnostics(store, id, rerender) {
   const m = store.record?.migration, row = (k, v) => h('tr', {}, h('th', { text: k }), h('td', { text: v }));
@@ -142,7 +141,7 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
   const cloudSlot = h('div', { id: 'wsCloudSlot', class: 'ws-cloud-slot' });
   const compareLinks = caps.isNativeApp ? [] : [
     h('a', { class: 'chip web-compare-only', href: '../compare.html' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('পুরোনো ও নতুন একসাথে তুলনা করুন', 'Compare old & new side by side'), text: bi('⚖️ তুলনা', '⚖️ Compare') }),
-    h('a', { class: 'chip web-compare-only', href: '../student-workspace/' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('ক্লাসিক React ওয়ার্কস্পেসে যান', 'Open Classic React workspace'), text: bi('🔙 পুরোনো', '🔙 Classic') })
+    h('a', { class: 'chip web-compare-only', href: '../student-workspace/index.html' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('ক্লাসিক React ওয়ার্কস্পেসে যান', 'Open Classic React workspace'), text: bi('🔙 পুরোনো', '🔙 Classic') })
   ];
   const paletteToggle = h('div', { class: 'ws-palette', role: 'group', 'aria-label': bi('রঙের থিম', 'Color palette') },
     h('button', { type: 'button', class: palette === 'warm-teal' ? 'on' : '', onclick: () => { setPalette('warm-teal'); renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }); }, text: bi('টিল', 'Teal') }),
@@ -169,7 +168,7 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
         class: 'chk-mini-btn',
         onclick: () => {
           store.flush();
-          const target = new URL('../', location.href);
+          const target = new URL('../index.html', location.href);
           target.searchParams.set('previewGuardian', identity.id);
           target.searchParams.set('from', location.href);
           location.href = target.href;
@@ -195,7 +194,10 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
           try { dash = JSON.parse(localStorage.getItem(KEYS.dashboard) || '{}'); } catch { /* ignore */ }
           const st = (dash.students || []).find(s => s.id === identity.id);
           if (st?.room?.inviteId) {
-            const roomHref = `${new URL('../', location.href).href}?guardianInvite=${encodeURIComponent(st.room.inviteId)}`;
+            const roomBase = (globalThis.Capacitor?.isNativePlatform?.() && location.hostname === 'localhost')
+              ? 'https://robiul20202090.github.io/student-progress-tracker/'
+              : new URL('../index.html', location.href).href;
+            const roomHref = `${roomBase}?guardianInvite=${encodeURIComponent(st.room.inviteId)}`;
             try {
               await navigator.clipboard?.writeText(roomHref);
               alert((getLang() === 'en' ? 'Copied Guardian Room link:\n' : 'অভিভাবক রুম লিংক কপি হয়েছে:\n') + roomHref);
@@ -203,7 +205,7 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
               prompt(getLang() === 'en' ? 'Guardian Room Link:' : 'অভিভাবক রুম লিংক:', roomHref);
             }
           } else if (confirm(getLang() === 'en' ? 'Online rooms require Google cloud sync on the Dashboard Guardians tab. Open Dashboard now?' : 'অনলাইন অভিভাবক রুম ড্যাশবোর্ডের "অভিভাবক" ট্যাব (ক্লাউড সিঙ্ক) থেকে তৈরি হয়। ড্যাশবোর্ডে যাবেন?')) {
-            location.href = '../';
+            location.href = '../index.html';
           }
         },
         text: getLang() === 'en' ? '🌐 Online Guardian Room' : '🌐 অনলাইন অভিভাবক রুম'
@@ -240,14 +242,14 @@ export function renderPicker(root) {
   try { const s = JSON.parse(localStorage.getItem(KEYS.dashboard) || '{}'); students = Array.isArray(s.students) ? s.students : []; profile = s.profile || {}; } catch { /* leave empty */ }
   const here = location.href.split('?')[0];
   const link = s => {
-    const u = new URL('./', location.href);
+    const u = new URL('./index.html', location.href);
     const av = s.avatarId && s.gender ? `assets/avatars/${s.avatarId}.webp` : '';
     [['student', s.id], ['name', s.name], ['grade', s.grade || '1'], ['curriculum', s.curriculum || 'madrasa'], ['school', s.school || 'বিদ্যালয়ের তথ্য যোগ করুন'], ['teacher', s.teacherName || profile.name || 'শিক্ষক'], ['avatar', av], ['back', here]].forEach(([k, v]) => u.searchParams.set(k, v));
     return u.href;
   };
   root.append(
     h('header', { class: 'ws-header' },
-      h('div', { class: 'topline' }, h('a', { class: 'back', href: '../', text: '← ' + t('picker.home') }),
+      h('div', { class: 'topline' }, h('a', { class: 'back', href: '../index.html', text: '← ' + t('picker.home') }),
         h('div', { class: 'controls' }, h('div', { class: 'lang' },
           h('button', { type: 'button', class: getLang() === 'bn' ? 'on' : '', 'data-lang': 'bn', onclick: () => { setLang('bn'); renderPicker(root); }, text: 'বাংলা' }),
           h('button', { type: 'button', class: getLang() === 'en' ? 'on' : '', 'data-lang': 'en', onclick: () => { setLang('en'); renderPicker(root); }, text: 'EN' })))),
