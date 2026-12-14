@@ -408,7 +408,12 @@ function previewGuardian(studentId, backUrl = '') {
   return true;
 }
 
-const roomUrl = inviteIdVal => `${new URL('./', location.href).href}?guardianInvite=${encodeURIComponent(inviteIdVal)}`;
+const roomUrl = inviteIdVal => {
+  const base = (globalThis.Capacitor?.isNativePlatform?.() && location.hostname === 'localhost')
+    ? 'https://robiul20202090.github.io/student-progress-tracker/'
+    : new URL('./index.html', location.href).href;
+  return `${base}?guardianInvite=${encodeURIComponent(inviteIdVal)}`;
+};
 async function createOrGetRoom(studentId) {
   if (!user) throw new Error('sign-in-required');
   const sdk = await ensureFirebase();

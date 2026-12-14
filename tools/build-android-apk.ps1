@@ -200,8 +200,8 @@ $certSha1Match = ($sigInfo | Select-String -Pattern 'Signer #1 certificate SHA-1
 $certSha1 = if ($certSha1Match.Count) { $certSha1Match[0].Groups[1].Value } else { '' }
 
 @{
-  version = '1.0.0'
-  versionCode = 100
+  version = '1.0.1'
+  versionCode = 101
   fileName = 'student-progress-tracker.apk'
   url = 'downloads/student-progress-tracker.apk'
   sizeBytes = $apkItem.Length
