@@ -7,7 +7,7 @@
  * 4. Relational CurriculumDB + Auto-Library + Tag History Index
  * 5. Blank / Completed Print pair
  */
-import { DAYS, MONTHS_BN, STATUS_TAGS } from './constants.js?v=stage1-1';
+import { DAYS, STATUS_TAGS } from './constants.js?v=stage1-1';
 import { bi, isEn, labelBuiltIn, num } from './i18n.js?v=stage2-3';
 import { ratingRail, ratingTone, scoreOf } from './logic.js?v=stage2-3';
 import { entriesFromRoutine, makeId, newWeekKeys } from './model.js?v=stage2-3';
@@ -15,6 +15,26 @@ import { openCurriculumPicker } from './curriculum-picker.js?v=stage2-3';
 import { openRoutineEditor } from './routine-modal.js?v=stage2-3';
 import { isEntryCompletedInChecklist, syncWeeklyEntryToChecklist } from './checklist-sync.js?v=stage2-3';
 import { CurriculumDB, normalizeCurriculum, parseClassNo } from '../../js/curriculum-db.js';
+import { getFooterVariant, getToolbarVariant, openAppSettingsModal } from '../../js/app-settings.js';
+import {
+  buildCalendarMonthCells,
+  buildMonthWeekStarts,
+  formatMonthName,
+  formatShortDayDate,
+  formatWeekDateRange,
+  getCalendarStartOptions,
+  getDayIsoForMonthWeek,
+  isTodayIso,
+  makeCalendarMonthId,
+  MONTHS_BN as CAL_MONTHS_BN,
+  MONTHS_EN as CAL_MONTHS_EN,
+  MONTHS_SHORT_BN,
+  MONTHS_SHORT_EN,
+  resolveMonthWeekStarts,
+  toBnDigits,
+  WEEKDAYS_SHORT_BN,
+  WEEKDAYS_SHORT_EN
+} from '../../js/calendar-utils.js';
 
 const LABEL_BY_ID = new Map(STATUS_TAGS.map(t => [t.id, t]));
 const ID_BY_LABEL = new Map(STATUS_TAGS.map(t => [t.label, t.id]));
@@ -56,9 +76,6 @@ function buildSideLabel(bn, en) {
   return th;
 }
 
-const TOOLBAR_VARIANT_KEY = 'spt-ws-toolbar-variant-v1';
-const FOOTER_VARIANT_KEY = 'spt-ws-footer-variant-v1';
-
 const ICONS = {
   sliders: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
   print: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
@@ -66,8 +83,36 @@ const ICONS = {
   sync: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
   bell: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
   comment: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  share: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.72 0-1.25.4-1.51 1z"/></svg>',
   dots: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>'
 };
+
+const QUICK_COMMENT_PRESETS = [
+  { id: 'pos-good', tone: 'pos', bn: 'পড়া ভালো করেছে', en: 'Did well today' },
+  { id: 'pos-excellent', tone: 'pos', bn: 'অসাধারণ অগ্রগতি', en: 'Excellent progress' },
+  { id: 'pos-attentive', tone: 'pos', bn: 'ক্লাসে খুবই মনোযোগী', en: 'Very attentive in class' },
+  { id: 'pos-hw', tone: 'pos', bn: 'নিয়মিত হোমওয়ার্ক করছে', en: 'Consistent with homework' },
+  { id: 'neg-revision', tone: 'neg', bn: 'বাসায় পুনরালোচনা প্রয়োজন', en: 'Needs revision at home' },
+  { id: 'neg-hw-care', tone: 'neg', bn: 'হোমওয়ার্কে আরও যত্ন প্রয়োজন', en: 'Needs more care with homework' },
+  { id: 'neg-writing', tone: 'neg', bn: 'হাতের লেখা / উপস্থাপনা অনুশীলন দরকার', en: 'Practice neatness / handwriting' }
+];
+
+function showWsToast(msg, tone = 'ok') {
+  let host = document.getElementById('wsToastHost');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'wsToastHost';
+    host.className = 'ws-toast-host';
+    document.body.appendChild(host);
+  }
+  const el = document.createElement('div');
+  el.className = `ws-toast ${tone}`;
+  el.textContent = msg;
+  host.appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
 
 function makeIconBtn(svgKey, label, cls = 'btn-routine', title = '') {
   const b = document.createElement('button');
@@ -83,8 +128,6 @@ function makeIconBtn(svgKey, label, cls = 'btn-routine', title = '') {
   return b;
 }
 
-const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
 export function createWeeklyReport({ store, identity, container }) {
   CurriculumDB.init().catch(() => {});
 
@@ -92,11 +135,22 @@ export function createWeeklyReport({ store, identity, container }) {
   let activeMonth = store.data?.months?.find(m => m.id === activeMonthId) || store.data?.months?.[0];
   let activeWeekIndex = 0;
   let viewMode = localStorage.getItem('spt-weekly-view-mode') || 'modern';
-  let toolbarVariant = localStorage.getItem(TOOLBAR_VARIANT_KEY) || 'A';
-  let footerVariant = localStorage.getItem(FOOTER_VARIANT_KEY) || '1';
+  let toolbarVariant = getToolbarVariant();
+  let footerVariant = getFooterVariant();
   let optionCExpanded = false;
   const studentCurriculum = normalizeCurriculum(identity.curriculum || 'madrasa');
   const studentClassNo = parseClassNo(identity.grade || 1);
+
+  const onPrefsChanged = () => {
+    if (!container.isConnected) {
+      globalThis.removeEventListener('spt-preferences-changed', onPrefsChanged);
+      return;
+    }
+    toolbarVariant = getToolbarVariant();
+    footerVariant = getFooterVariant();
+    render();
+  };
+  globalThis.addEventListener('spt-preferences-changed', onPrefsChanged);
 
   const getWeekKey = () => activeMonth?.weeks?.[activeWeekIndex] || activeMonth?.weeks?.[0];
   const getEntries = () => {
@@ -209,7 +263,8 @@ export function createWeeklyReport({ store, identity, container }) {
         statuses = toggleStatusId(statuses, tag.id);
         updateEntry(entryId, ent => {
           ent.statuses = statuses;
-          if (!statuses.some(id => id !== 'homework-not-assigned')) ent.notifyGuardian = false;
+          const hasNote = Boolean(String(ent.comment || '').trim());
+          if (!hasNote && !statuses.some(id => id !== 'homework-not-assigned')) ent.notifyGuardian = false;
         }, { silent: true });
         closePopovers();
         onChanged();
@@ -338,33 +393,205 @@ export function createWeeklyReport({ store, identity, container }) {
 
   function createNewMonth() {
     const existing = store.data?.months || [];
-    const monthPool = isEn() ? MONTHS_EN : MONTHS_BN;
-    const nextMonthSuggestion = `${monthPool[(new Date().getMonth() + existing.length) % 12]} ${new Date().getFullYear()}`;
-    const name = prompt(bi('নতুন মাসের নাম লিখুন (যেমন: জানুয়ারি ২০২৭):', 'Enter new month name (e.g. January 2027):'), nextMonthSuggestion);
-    const clean = (name || '').trim();
-    if (!clean) return;
-    const hit = existing.find(m => m.name === clean);
-    if (hit) {
-      activeMonthId = hit.id;
-      activeMonth = hit;
-      activeWeekIndex = 0;
-      store.update(d => { d.activeMonthId = hit.id; }, { silent: true });
-      render();
-      return;
+    const now = new Date();
+    const defaultNextIdx = (now.getMonth() + existing.length) % 12;
+    const defaultYearOffset = Math.floor((now.getMonth() + existing.length) / 12);
+    let selYear = now.getFullYear() + defaultYearOffset;
+    let selMonth = defaultNextIdx;
+    let alignMode = 'weekOfFirst'; // 'weekOfFirst' | 'firstSat'
+
+    let dialog = document.getElementById('sptCalendarMonthDialog');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.id = 'sptCalendarMonthDialog';
+      dialog.className = 'spt-shared-dialog';
+      dialog.innerHTML = '<div id="sptCalendarMonthBody"></div>';
+      document.body.appendChild(dialog);
     }
-    const routine = store.routines?.find(r => r.id === store.data?.activeRoutineId) || store.routines?.[0];
-    if (!routine) return;
-    const mId = makeId('month');
-    const keys = newWeekKeys(makeId);
-    store.update(d => {
-      d.activeMonthId = mId;
-      d.months.push({ id: mId, name: clean, weeks: keys });
-      keys.forEach(k => { d.weeks[k] = entriesFromRoutine(routine, makeId); });
-    }, { silent: true });
-    activeMonthId = mId;
-    activeMonth = store.data?.months?.find(m => m.id === mId) || store.data?.months?.[0];
-    activeWeekIndex = 0;
-    render();
+    const bodyEl = dialog.querySelector('#sptCalendarMonthBody');
+    const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    }[c]));
+
+    const matchesExisting = (yr, mi) => existing.find(m =>
+      (Number.isInteger(m.year) && Number.isInteger(m.monthIndex) && m.year === yr && m.monthIndex === mi) ||
+      m.id === makeCalendarMonthId(yr, mi) ||
+      m.name === formatMonthName({ year: yr, monthIndex: mi }, 'bn') ||
+      m.name === formatMonthName({ year: yr, monthIndex: mi }, 'en')
+    );
+
+    const drawCalModal = () => {
+      const en = isEn();
+      const startOpts = getCalendarStartOptions(selYear, selMonth);
+      const chosenStartIso = alignMode === 'firstSat' ? startOpts.firstSatInMonthIso : startOpts.weekOfFirstIso;
+      const weekStarts = buildMonthWeekStarts(selYear, selMonth, chosenStartIso, 5);
+      const cells = buildCalendarMonthCells(selYear, selMonth);
+      const monthNames = en ? CAL_MONTHS_EN : CAL_MONTHS_BN;
+      const monthShorts = en ? MONTHS_SHORT_EN : MONTHS_SHORT_BN;
+      const weekdays = en ? WEEKDAYS_SHORT_EN : WEEKDAYS_SHORT_BN;
+      const existingHit = matchesExisting(selYear, selMonth);
+      const todayIso = new Date();
+      const selectedLabel = formatMonthName({ year: selYear, monthIndex: selMonth }, en ? 'en' : 'bn');
+
+      const monthsHtml = monthShorts.map((lbl, idx) => {
+        const hit = matchesExisting(selYear, idx);
+        const cls = ['spt-cal-month-btn'];
+        if (idx === selMonth) cls.push('active');
+        if (hit) cls.push('exists');
+        return `<button type="button" class="${cls.join(' ')}" data-cal-month="${idx}">
+          <span>${esc(lbl)}</span>${hit ? '<b title="Already added">✓</b>' : ''}
+        </button>`;
+      }).join('');
+
+      const weekIndexForIso = iso => weekStarts.findIndex(ws => {
+        const idx = Math.round((new Date(`${iso}T12:00:00`) - new Date(`${ws}T12:00:00`)) / 86400000);
+        return idx >= 0 && idx < 7;
+      });
+
+      const gridHtml = cells.map(c => {
+        const wNo = weekIndexForIso(c.iso);
+        const today = isTodayIso(c.iso, todayIso);
+        const cls = ['spt-cal-cell'];
+        if (!c.inMonth) cls.push('out');
+        if (wNo >= 0) cls.push('in-range', `w-band-${wNo % 2}`);
+        if (today) cls.push('today');
+        return `<span class="${cls.join(' ')}" title="${esc(c.iso)}">${esc(en ? c.day : toBnDigits(c.day))}</span>`;
+      }).join('');
+
+      const weeksPreviewHtml = weekStarts.map((ws, i) => `
+        <span class="spt-cal-wk-pill"><strong>${en ? `W${i + 1}` : `${['১ম', '২য়', '৩য়', '৪র্থ', '৫ম'][i] || i + 1}`}</strong> ${esc(formatWeekDateRange(ws, en ? 'en' : 'bn'))}</span>
+      `).join('');
+
+      const alignHtml = startOpts.satOffset > 0 ? `
+        <div class="spt-cal-align-row">
+          <span>${en ? 'Week 1 Start:' : '১ম সপ্তাহ শুরু:'}</span>
+          <button type="button" class="spt-seg-btn ${alignMode === 'weekOfFirst' ? 'active' : ''}" data-cal-align="weekOfFirst">
+            ${en ? `Include 1st (${formatShortDayDate(startOpts.weekOfFirstIso, 'en')})` : `১ম তারিখসহ (${formatShortDayDate(startOpts.weekOfFirstIso, 'bn')})`}
+          </button>
+          <button type="button" class="spt-seg-btn ${alignMode === 'firstSat' ? 'active' : ''}" data-cal-align="firstSat">
+            ${en ? `1st Saturday (${formatShortDayDate(startOpts.firstSatInMonthIso, 'en')})` : `প্রথম শনিবার (${formatShortDayDate(startOpts.firstSatInMonthIso, 'bn')})`}
+          </button>
+        </div>` : '';
+
+      bodyEl.innerHTML = `<section class="spt-cal-modal modal-card wide">
+        <header class="spt-modal-head">
+          <div>
+            <p class="spt-kicker">${en ? 'Calendar Month Picker' : 'ক্যালেন্ডার থেকে মাস নির্বাচন'}</p>
+            <h2>${esc(selectedLabel)}</h2>
+          </div>
+          <button type="button" class="spt-close-btn close-button" data-cal-close aria-label="${en ? 'Close' : 'বন্ধ করুন'}">×</button>
+        </header>
+
+        <div class="spt-cal-year-bar">
+          <button type="button" class="wk-step-btn" data-cal-year="-1" aria-label="${en ? 'Previous year' : 'আগের বছর'}">‹</button>
+          <strong>${esc(en ? selYear : toBnDigits(selYear))}</strong>
+          <button type="button" class="wk-step-btn" data-cal-year="1" aria-label="${en ? 'Next year' : 'পরের বছর'}">›</button>
+        </div>
+
+        <div class="spt-cal-months-grid">${monthsHtml}</div>
+
+        <div class="spt-cal-board">
+          <div class="spt-cal-weekdays">${weekdays.map(w => `<span>${esc(w)}</span>`).join('')}</div>
+          <div class="spt-cal-days">${gridHtml}</div>
+        </div>
+
+        ${alignHtml}
+
+        <div class="spt-cal-weeks-preview">${weeksPreviewHtml}</div>
+
+        ${existingHit ? `<p class="spt-cal-exists-note">${en ? `"${selectedLabel}" already exists for this student. You can jump right to it or create an extra copy.` : `এই শিক্ষার্থীর জন্য "${selectedLabel}" আগে থেকেই আছে। চাইলে সরাসরি ওটিতে যেতে পারেন।`}</p>` : ''}
+
+        <footer class="spt-modal-foot">
+          <button type="button" class="spt-btn-ghost" data-cal-close>${en ? 'Cancel' : 'বাতিল'}</button>
+          ${existingHit
+            ? `<button type="button" class="spt-btn-ghost" data-cal-create-extra>${en ? 'Create Extra Copy' : 'আরেকটি কপি বানান'}</button>
+               <button type="button" class="spt-btn-primary btn teal" data-cal-open-existing>${en ? `Open ${monthNames[selMonth]}` : `${monthNames[selMonth]}-এ যান`}</button>`
+            : `<button type="button" class="spt-btn-primary btn teal" data-cal-create>${en ? `Create ${monthNames[selMonth]}` : `${monthNames[selMonth]} তৈরি করুন`}</button>`}
+        </footer>
+      </section>`;
+    };
+
+    const createMonthRecord = forceExtra => {
+      const en = isEn();
+      const hit = !forceExtra && matchesExisting(selYear, selMonth);
+      if (hit) {
+        activeMonthId = hit.id;
+        activeMonth = hit;
+        activeWeekIndex = 0;
+        store.update(d => { d.activeMonthId = hit.id; }, { silent: true });
+        dialog.close();
+        render();
+        return;
+      }
+      const routine = store.routines?.find(r => r.id === store.data?.activeRoutineId) || store.routines?.[0];
+      if (!routine) return;
+      const startOpts = getCalendarStartOptions(selYear, selMonth);
+      const chosenStartIso = alignMode === 'firstSat' ? startOpts.firstSatInMonthIso : startOpts.weekOfFirstIso;
+      const weekStarts = buildMonthWeekStarts(selYear, selMonth, chosenStartIso, 5);
+      const baseId = makeCalendarMonthId(selYear, selMonth);
+      const idTaken = (store.data?.months || []).some(m => m.id === baseId);
+      const mId = idTaken ? makeId('month') : baseId;
+      const keys = newWeekKeys(makeId);
+      const monthObj = {
+        id: mId,
+        name: formatMonthName({ year: selYear, monthIndex: selMonth }, en ? 'en' : 'bn'),
+        year: selYear,
+        monthIndex: selMonth,
+        weekStarts,
+        weeks: keys
+      };
+      store.update(d => {
+        d.activeMonthId = mId;
+        d.months.push(monthObj);
+        keys.forEach(k => { d.weeks[k] = entriesFromRoutine(routine, makeId); });
+      }, { silent: true });
+      activeMonthId = mId;
+      activeMonth = store.data?.months?.find(m => m.id === mId) || store.data?.months?.[0];
+      activeWeekIndex = 0;
+      dialog.close();
+      render();
+      showWsToast(en ? `Created ${monthObj.name} with calendar dates.` : `ক্যালেন্ডার তারিখসহ ${monthObj.name} তৈরি হয়েছে।`);
+    };
+
+    drawCalModal();
+    if (!dialog.open) dialog.showModal();
+
+    bodyEl.onclick = e => {
+      if (e.target.closest('[data-cal-close]')) {
+        dialog.close();
+        bodyEl.innerHTML = '';
+        return;
+      }
+      const yBtn = e.target.closest('[data-cal-year]');
+      if (yBtn) {
+        selYear += Number(yBtn.dataset.calYear || 0);
+        drawCalModal();
+        return;
+      }
+      const mBtn = e.target.closest('[data-cal-month]');
+      if (mBtn) {
+        selMonth = Number(mBtn.dataset.calMonth || 0);
+        drawCalModal();
+        return;
+      }
+      const alBtn = e.target.closest('[data-cal-align]');
+      if (alBtn) {
+        alignMode = alBtn.dataset.calAlign === 'firstSat' ? 'firstSat' : 'weekOfFirst';
+        drawCalModal();
+        return;
+      }
+      if (e.target.closest('[data-cal-open-existing]')) {
+        createMonthRecord(false);
+        return;
+      }
+      if (e.target.closest('[data-cal-create]')) {
+        createMonthRecord(false);
+        return;
+      }
+      if (e.target.closest('[data-cal-create-extra]')) {
+        createMonthRecord(true);
+      }
+    };
   }
 
   function createCompletionSyncButton(entryId, topicInput, extraClass = '') {
@@ -476,7 +703,7 @@ export function createWeeklyReport({ store, identity, container }) {
     (store.data?.months || []).forEach(m => {
       const opt = document.createElement('option');
       opt.value = m.id;
-      opt.textContent = labelBuiltIn(m.name);
+      opt.textContent = formatMonthName(m, isEn() ? 'en' : 'bn');
       opt.selected = m.id === activeMonthId;
       sel.appendChild(opt);
     });
@@ -512,11 +739,23 @@ export function createWeeklyReport({ store, identity, container }) {
     const weekTabs = document.createElement('div');
     weekTabs.className = 'week-tabs';
     const weekLabelsBn = ['১ম', '২য়', '৩য়', '৪র্থ', '৫ম'];
+    const weekStarts = resolveMonthWeekStarts(activeMonth);
     (activeMonth?.weeks || []).forEach((wKey, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `week-tab-btn ${idx === activeWeekIndex ? 'active' : ''}`;
-      btn.textContent = isEn() ? `W${idx + 1}` : `${weekLabelsBn[idx] || idx + 1} সপ্তাহ`;
+      const baseLabel = isEn() ? `W${idx + 1}` : `${weekLabelsBn[idx] || idx + 1} সপ্তাহ`;
+      const rangeStr = weekStarts?.[idx] ? formatWeekDateRange(weekStarts[idx], isEn() ? 'en' : 'bn') : '';
+      if (rangeStr) {
+        const strong = document.createElement('span');
+        strong.textContent = baseLabel;
+        const sub = document.createElement('small');
+        sub.className = 'wk-tab-range';
+        sub.textContent = rangeStr;
+        btn.append(strong, sub);
+      } else {
+        btn.textContent = baseLabel;
+      }
       btn.addEventListener('click', () => { activeWeekIndex = idx; render(); });
       weekTabs.appendChild(btn);
     });
@@ -537,43 +776,15 @@ export function createWeeklyReport({ store, identity, container }) {
     return switcher;
   }
 
-  function buildPreviewLabBar() {
-    const lab = document.createElement('div');
-    lab.className = 'ws-ui-lab-bar no-print';
-
-    const makeGroup = (titleText, choices, activeVal, onPick) => {
-      const g = document.createElement('div');
-      g.className = 'ws-lab-group';
-      const lbl = document.createElement('span');
-      lbl.textContent = titleText;
-      const pills = document.createElement('div');
-      pills.className = 'ws-lab-pills';
-      choices.forEach(([val, txt]) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `ws-lab-pill ${activeVal === val ? 'active' : ''}`;
-        b.textContent = txt;
-        b.addEventListener('click', () => onPick(val));
-        pills.appendChild(b);
-      });
-      g.append(lbl, pills);
-      return g;
-    };
-
-    const gToolbar = makeGroup(
-      bi('টুলবার প্রিভিউ:', 'Toolbar:'),
-      [['A', bi('A · ফোকাস ★', 'A · Focus ★')], ['B', bi('B · মিনিমাল', 'B · Minimal')], ['C', bi('C · এক্সপ্যান্ড', 'C · Expand')]],
-      toolbarVariant,
-      v => { toolbarVariant = v; localStorage.setItem(TOOLBAR_VARIANT_KEY, v); render(); }
-    );
-    const gFooter = makeGroup(
-      bi('ফুটার প্রিভিউ:', 'Footer:'),
-      [['1', bi('1 · স্মার্ট চিপ ★', '1 · Smart ★')], ['2', bi('2 · কুইক-ট্যাগ', '2 · Quick Tags')], ['3', bi('3 · সব একসাথে', '3 · All Cards')]],
-      footerVariant,
-      v => { footerVariant = v; localStorage.setItem(FOOTER_VARIANT_KEY, v); render(); }
-    );
-    lab.append(gToolbar, gFooter);
-    return lab;
+  function openLayoutSettings() {
+    openAppSettingsModal({
+      lang: isEn() ? 'en' : 'bn',
+      onChanged: () => {
+        toolbarVariant = getToolbarVariant();
+        footerVariant = getFooterVariant();
+        render();
+      }
+    });
   }
 
   function openActionPopoverMenu(anchorBtn, sectionFilter = 'all') {
@@ -591,7 +802,7 @@ export function createWeeklyReport({ store, identity, container }) {
     };
 
     if (sectionFilter === 'all' || sectionFilter === 'routine') {
-      const addMonthBtn = makeIconBtn('', bi('＋ নতুন মাস যোগ করুন', '＋ Add New Month'), 'wk-pop-btn');
+      const addMonthBtn = makeIconBtn('calendar', bi('নতুন মাস যোগ করুন', 'Add New Month'), 'wk-pop-btn');
       addMonthBtn.addEventListener('click', () => { closePopovers(); createNewMonth(); });
 
       const editRtBtn = makeIconBtn('sliders', bi('রুটিন সম্পাদনা', 'Edit Routine'), 'wk-pop-btn');
@@ -618,8 +829,14 @@ export function createWeeklyReport({ store, identity, container }) {
       addSection(bi('প্রিন্ট / PDF', 'Print / PDF'), [row]);
     }
 
+    if (sectionFilter === 'all') {
+      const settingsBtn = makeIconBtn('settings', bi('লেআউট ও থিম সেটিংস', 'Layout & Display Settings'), 'wk-pop-btn');
+      settingsBtn.addEventListener('click', () => { closePopovers(); openLayoutSettings(); });
+      addSection(bi('পছন্দ ও অপ্টিমাইজেশন', 'Customization'), [settingsBtn]);
+    }
+
     if (sectionFilter === 'period') {
-      const addMonthBtn = makeIconBtn('', bi('＋ নতুন মাস যোগ করুন', '＋ Add New Month'), 'wk-pop-btn');
+      const addMonthBtn = makeIconBtn('calendar', bi('নতুন মাস যোগ করুন', 'Add New Month'), 'wk-pop-btn');
       addMonthBtn.addEventListener('click', () => { closePopovers(); createNewMonth(); });
       addSection(bi('মাস ও সপ্তাহ নির্বাচন', 'Select Month & Week'), [buildMonthSelect(), buildWeekTabs(), addMonthBtn]);
     }
@@ -630,6 +847,9 @@ export function createWeeklyReport({ store, identity, container }) {
   function renderToolbar() {
     const toolbar = document.createElement('div');
     toolbar.className = `weekly-toolbar mode-${toolbarVariant.toLowerCase()}`;
+    const langCode = isEn() ? 'en' : 'bn';
+    const weekStarts = resolveMonthWeekStarts(activeMonth);
+    const activeRange = weekStarts?.[activeWeekIndex] ? formatWeekDateRange(weekStarts[activeWeekIndex], langCode) : '';
 
     if (toolbarVariant === 'B') {
       // Option B: 1-Row Ultra-Compact + Picker Popovers
@@ -637,7 +857,7 @@ export function createWeeklyReport({ store, identity, container }) {
       const periodBtn = document.createElement('button');
       periodBtn.type = 'button';
       periodBtn.className = 'wk-period-pill';
-      periodBtn.textContent = `${labelBuiltIn(activeMonth?.name || '')} · ${weekShort} ▾`;
+      periodBtn.textContent = `${formatMonthName(activeMonth || '', langCode)} · ${weekShort}${activeRange ? ` (${activeRange})` : ''} ▾`;
       periodBtn.addEventListener('click', e => { e.stopPropagation(); openActionPopoverMenu(periodBtn, 'period'); });
 
       const rightBtns = document.createElement('div');
@@ -656,7 +876,10 @@ export function createWeeklyReport({ store, identity, container }) {
       const rtPopBtn = makeIconBtn('sliders', '', 'btn-routine compact-ico-btn', bi('রুটিন ও অপশন', 'Routine & Options'));
       rtPopBtn.addEventListener('click', e => { e.stopPropagation(); openActionPopoverMenu(rtPopBtn, 'routine'); });
 
-      rightBtns.append(toggleViewBtn, printPopBtn, rtPopBtn);
+      const cfgBtn = makeIconBtn('settings', '', 'btn-routine compact-ico-btn', bi('সেটিংস ও লেআউট', 'Layout Settings'));
+      cfgBtn.addEventListener('click', () => { closePopovers(); openLayoutSettings(); });
+
+      rightBtns.append(toggleViewBtn, printPopBtn, rtPopBtn, cfgBtn);
       toolbar.append(periodBtn, rightBtns);
       return toolbar;
     }
@@ -668,10 +891,7 @@ export function createWeeklyReport({ store, identity, container }) {
 
       const left1 = document.createElement('div');
       left1.className = 'wk-inline-group';
-      const addMonthBtn = document.createElement('button');
-      addMonthBtn.type = 'button';
-      addMonthBtn.className = 'btn-routine';
-      addMonthBtn.textContent = bi('＋ মাস', '＋ Month');
+      const addMonthBtn = makeIconBtn('calendar', bi('＋ মাস', '＋ Month'), 'btn-routine');
       addMonthBtn.addEventListener('click', createNewMonth);
       left1.append(buildMonthSelect(), addMonthBtn);
 
@@ -679,7 +899,9 @@ export function createWeeklyReport({ store, identity, container }) {
       right1.className = 'wk-inline-group';
       const toggleDrawer = makeIconBtn('sliders', optionCExpanded ? bi('▾ রুটিন ও প্রিন্ট', '▾ Routine & Print') : bi('▸ রুটিন ও প্রিন্ট', '▸ Routine & Print'), `btn-routine ${optionCExpanded ? 'active' : ''}`);
       toggleDrawer.addEventListener('click', () => { optionCExpanded = !optionCExpanded; render(); });
-      right1.append(buildViewSwitcher(), toggleDrawer);
+      const cfgBtn = makeIconBtn('settings', '', 'btn-routine compact-ico-btn', bi('সেটিংস ও লেআউট', 'Layout Settings'));
+      cfgBtn.addEventListener('click', openLayoutSettings);
+      right1.append(buildViewSwitcher(), toggleDrawer, cfgBtn);
 
       row1.append(left1, right1);
       toolbar.append(row1, buildWeekTabs());
@@ -737,7 +959,9 @@ export function createWeeklyReport({ store, identity, container }) {
       store.update(d => { d.activeMonthId = m.id; }, { silent: true });
       render();
     });
-    monthStep.append(prevM, buildMonthSelect(), nextM);
+    const addMonthInline = makeIconBtn('calendar', '', 'wk-step-btn', bi('ক্যালেন্ডার থেকে নতুন মাস যোগ করুন', 'Add month from calendar'));
+    addMonthInline.addEventListener('click', createNewMonth);
+    monthStep.append(prevM, buildMonthSelect(), nextM, addMonthInline);
 
     const actionMenuBtn = makeIconBtn('dots', bi('অপশন ▾', 'Actions ▾'), 'btn-routine wk-menu-trigger');
     actionMenuBtn.addEventListener('click', e => {
@@ -756,7 +980,6 @@ export function createWeeklyReport({ store, identity, container }) {
     const root = document.createElement('div');
     root.className = 'weekly-report-root';
 
-    root.appendChild(buildPreviewLabBar());
     root.appendChild(renderToolbar());
 
     const entries = getEntries();
@@ -776,16 +999,29 @@ export function createWeeklyReport({ store, identity, container }) {
     const wrap = document.createElement('div');
     wrap.className = 'modern-view-container';
 
+    const getDayBadgeMeta = dayIndex => {
+      const iso = getDayIsoForMonthWeek(activeMonth, activeWeekIndex, dayIndex);
+      if (!iso) return { iso: null, shortDate: '', today: false };
+      return {
+        iso,
+        shortDate: formatShortDayDate(iso, isEn() ? 'en' : 'bn'),
+        today: isTodayIso(iso)
+      };
+    };
+
     DAYS.forEach((dayName, dayIndex) => {
       const dayEntries = entries.filter(e => e.day === dayName);
+      const dayMeta = getDayBadgeMeta(dayIndex);
       const dayCard = document.createElement('article');
-      dayCard.className = 'day-card';
+      dayCard.className = `day-card ${dayMeta.today ? 'is-today-card' : ''}`;
 
       if (!dayEntries.length) {
         const emptyHead = document.createElement('div');
         emptyHead.className = 'empty-day-head';
         const dName = document.createElement('strong');
-        dName.textContent = `${labelBuiltIn(dayName)} · ${bi(`দিন ${num(dayIndex + 1)}`, `Day ${num(dayIndex + 1)}`)}`;
+        dName.textContent = dayMeta.shortDate
+          ? `${labelBuiltIn(dayName)} · ${dayMeta.shortDate}`
+          : `${labelBuiltIn(dayName)} · ${bi(`দিন ${num(dayIndex + 1)}`, `Day ${num(dayIndex + 1)}`)}`;
         const dOff = document.createElement('span');
         dOff.textContent = bi('নির্ধারিত বিষয় নেই (ছুটি)', 'No classes scheduled (Off)');
         emptyHead.append(dName, dOff);
@@ -820,8 +1056,16 @@ export function createWeeklyReport({ store, identity, container }) {
       dayTitle.textContent = labelBuiltIn(dayName);
       const dayNum = document.createElement('span');
       dayNum.className = 'day-date';
-      dayNum.textContent = `· ${bi(`দিন ${num(dayIndex + 1)}`, `Day ${num(dayIndex + 1)}`)}`;
+      dayNum.textContent = dayMeta.shortDate
+        ? `· ${dayMeta.shortDate}`
+        : `· ${bi(`দিন ${num(dayIndex + 1)}`, `Day ${num(dayIndex + 1)}`)}`;
       titleSide.append(dayTitle, dayNum);
+      if (dayMeta.today) {
+        const todayPill = document.createElement('span');
+        todayPill.className = 'day-today-pill';
+        todayPill.textContent = bi('আজ', 'Today');
+        titleSide.appendChild(todayPill);
+      }
 
       const metaSide = document.createElement('div');
       metaSide.className = 'day-meta-box';
@@ -1011,16 +1255,108 @@ export function createWeeklyReport({ store, identity, container }) {
     if (!live) return false;
     const ids = normalizeStatuses(live.statuses);
     const hasAlert = ids.some(id => id !== 'homework-not-assigned');
-    if (targetChecked && !hasAlert) {
-      alert(bi('অভিভাবককে সতর্কতা পাঠাতে আগে ওই বিষয়ের একটি অবস্থা (যেমন: হোমওয়ার্ক হয়নি / মনোযোগ নেই) যোগ করুন।', 'Add a concern status first (e.g., Homework not done) before alerting guardians.'));
-      return false;
-    }
-    if (targetChecked && !confirm(bi(`"${labelBuiltIn(live.subject)}"-এর এই আপডেটটি অভিভাবকের সতর্কতা কার্ডে পাঠাবেন?`, `Send this "${labelBuiltIn(live.subject)}" update to the Guardian alert card?`))) {
+    const hasComment = Boolean(String(live.comment || '').trim());
+    if (targetChecked && !hasAlert && !hasComment) {
+      showWsToast(bi('অভিভাবককে পাঠাতে আগে একটি মন্তব্য (ভালো/নজর প্রয়োজন) বা অবস্থা লিখুন।', 'Write a comment or pick a status before notifying guardians.'), 'err');
       return false;
     }
     updateEntry(entryId, ent => { ent.notifyGuardian = Boolean(targetChecked); }, { silent: true });
+    showWsToast(
+      targetChecked
+        ? bi(`🔔 "${labelBuiltIn(live.subject)}" অভিভাবক আপডেটে যুক্ত হয়েছে (সিঙ্ক করলে পৌঁছাবে)`, `🔔 "${labelBuiltIn(live.subject)}" added to Guardian updates`)
+        : bi(`"${labelBuiltIn(live.subject)}" অভিভাবক আপডেট থেকে সরানো হয়েছে`, `Removed "${labelBuiltIn(live.subject)}" from Guardian updates`)
+    );
     onDone?.();
     return true;
+  }
+
+  async function shareEntryWithGuardian(dayName, entryId) {
+    const live = findLiveEntry(entryId);
+    if (!live) return;
+    const langCode = isEn() ? 'en' : 'bn';
+    const dayIdx = DAYS.indexOf(dayName);
+    const iso = dayIdx >= 0 ? getDayIsoForMonthWeek(activeMonth, activeWeekIndex, dayIdx) : null;
+    const dateLine = iso ? `${labelBuiltIn(dayName)} (${formatShortDayDate(iso, langCode)})` : labelBuiltIn(dayName);
+    const statusText = normalizeStatuses(live.statuses).map(id => labelBuiltIn(LABEL_BY_ID.get(id)?.label || id)).join(', ');
+    const lines = [
+      `${bi('শিক্ষার্থী', 'Student')}: ${identity.name}`,
+      `${bi('তারিখ ও বিষয়', 'Date & Subject')}: ${dateLine} · ${labelBuiltIn(live.subject)}`
+    ];
+    if (live.topic?.trim()) lines.push(`${bi('আজকের পাঠ', 'Lesson')}: ${live.topic.trim()}`);
+    if (statusText) lines.push(`${bi('অবস্থা', 'Status')}: ${statusText}`);
+    if (live.comment?.trim()) lines.push(`${bi('শিক্ষকের মন্তব্য', 'Teacher Note')}: ${live.comment.trim()}`);
+    const message = lines.join('\n');
+
+    try {
+      const capShare = globalThis.Capacitor?.Plugins?.Share;
+      if (capShare?.share) {
+        await capShare.share({ title: identity.name, text: message, dialogTitle: bi('অভিভাবককে পাঠান', 'Send to Guardian') });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({ title: identity.name, text: message });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(message);
+        showWsToast(bi('✓ বার্তা কপি হয়েছে — WhatsApp বা SMS-এ পেস্ট করে পাঠান', '✓ Message copied — paste in WhatsApp or SMS'));
+        return;
+      }
+    } catch (err) {
+      if (String(err?.name || err?.message || '').toLowerCase().includes('abort')) return;
+    }
+    prompt(bi('বার্তাটি কপি করে অভিভাবককে পাঠান:', 'Copy message to send to Guardian:'), message);
+  }
+
+  const logCommentBlur = idVal => {
+    const live = findLiveEntry(idVal);
+    if (!live) return;
+    const hasNote = Boolean(String(live.comment || '').trim());
+    const hasAlert = normalizeStatuses(live.statuses).some(id => id !== 'homework-not-assigned');
+    if (live.notifyGuardian && !hasNote && !hasAlert) {
+      updateEntry(idVal, ent => { ent.notifyGuardian = false; }, { silent: true, skipDbLog: true });
+    }
+    CurriculumDB.recordEvaluation({
+      studentId: identity.id,
+      weekKey: getWeekKey(),
+      entry: live,
+      curriculum: studentCurriculum,
+      classNo: studentClassNo
+    });
+  };
+
+  function buildQuickPresetsBar(entryId, commentInput, onAfterToggle) {
+    const bar = document.createElement('div');
+    bar.className = 'ft-quick-tags no-print';
+    const live = findLiveEntry(entryId);
+    const currentText = String(live?.comment || '');
+
+    QUICK_COMMENT_PRESETS.forEach(preset => {
+      const phrase = isEn() ? preset.en : preset.bn;
+      const otherPhrase = isEn() ? preset.bn : preset.en;
+      const active = currentText.includes(phrase) || currentText.includes(otherPhrase);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `ft-quick-chip tone-${preset.tone} ${active ? 'active' : ''}`;
+      btn.textContent = `${active ? '✓ ' : (preset.tone === 'pos' ? '+ ' : '• ')}${phrase}`;
+      btn.addEventListener('click', () => {
+        const cur = findLiveEntry(entryId);
+        const parts = String(cur?.comment || '').split(/\s*[;·]\s*/).map(s => s.trim()).filter(Boolean);
+        const existsIdx = parts.findIndex(p => p === phrase || p === otherPhrase);
+        if (existsIdx >= 0) {
+          parts.splice(existsIdx, 1);
+        } else {
+          parts.push(phrase);
+        }
+        const next = parts.join(' · ');
+        updateEntry(entryId, ent => { ent.comment = next; }, { silent: true });
+        if (commentInput) commentInput.value = next;
+        logCommentBlur(entryId);
+        onAfterToggle?.();
+      });
+      bar.appendChild(btn);
+    });
+    return bar;
   }
 
   function renderDayFooter(dayName, dayEntries) {
@@ -1028,19 +1364,7 @@ export function createWeeklyReport({ store, identity, container }) {
     footer.className = `day-card-footer footer-mode-${footerVariant}`;
     let selectedEntryId = dayEntries[0].id;
     let drawerOpen = false;
-
-    const logCommentBlur = idVal => {
-      const live = findLiveEntry(idVal);
-      if (live) {
-        CurriculumDB.recordEvaluation({
-          studentId: identity.id,
-          weekKey: getWeekKey(),
-          entry: live,
-          curriculum: studentCurriculum,
-          classNo: studentClassNo
-        });
-      }
-    };
+    let microPresetOpenId = null;
 
     const statusSummaryFor = live => {
       const ids = normalizeStatuses(live?.statuses);
@@ -1061,6 +1385,13 @@ export function createWeeklyReport({ store, identity, container }) {
       });
       return b;
     };
+
+    const makeShareBtn = entryId => makeIconBtn(
+      'share',
+      bi('শেয়ার', 'Share'),
+      'ft-share-pill no-print',
+      bi('WhatsApp বা মেসেজে পাঠান / কপি করুন', 'Send via Share / WhatsApp / Copy')
+    );
 
     if (footerVariant === '3') {
       // Variant 3: All-Visible Micro Subject Summary Cards (Zero tab switching)
@@ -1089,15 +1420,28 @@ export function createWeeklyReport({ store, identity, container }) {
             showStatusPopover(stBtn, entry.id, drawMicro);
           });
 
+          const presetToggleBtn = document.createElement('button');
+          presetToggleBtn.type = 'button';
+          presetToggleBtn.className = `ft-mini-preset-btn no-print ${microPresetOpenId === entry.id ? 'active' : ''}`;
+          presetToggleBtn.textContent = bi('+ পয়েন্ট', '+ Points');
+          presetToggleBtn.title = bi('ভালো ও নজর প্রয়োজন কুইক পয়েন্ট', 'Positive & focus quick points');
+          presetToggleBtn.addEventListener('click', () => {
+            microPresetOpenId = microPresetOpenId === entry.id ? null : entry.id;
+            drawMicro();
+          });
+
           const bellBtn = makeIconBtn('bell', '', `ft-mini-bell ${st.hasBell ? 'on' : ''}`, bi('অভিভাবককে জানান', 'Notify guardian'));
           bellBtn.addEventListener('click', () => {
             const cur = findLiveEntry(entry.id);
             toggleGuardianNotifyState(entry.id, !cur?.notifyGuardian, drawMicro);
           });
 
+          const shareBtn = makeIconBtn('share', '', 'ft-mini-bell no-print', bi('শেয়ার / WhatsApp', 'Share to Guardian'));
+          shareBtn.addEventListener('click', () => shareEntryWithGuardian(dayName, entry.id));
+
           const rightControls = document.createElement('div');
           rightControls.className = 'ft-micro-actions';
-          rightControls.append(stBtn, bellBtn);
+          rightControls.append(stBtn, presetToggleBtn, bellBtn, shareBtn);
           top.append(name, rightControls);
 
           const inp = document.createElement('input');
@@ -1109,6 +1453,9 @@ export function createWeeklyReport({ store, identity, container }) {
           inp.addEventListener('blur', () => logCommentBlur(entry.id));
 
           row.append(top, inp);
+          if (microPresetOpenId === entry.id) {
+            row.appendChild(buildQuickPresetsBar(entry.id, inp, drawMicro));
+          }
           list.appendChild(row);
         });
       };
@@ -1118,13 +1465,7 @@ export function createWeeklyReport({ store, identity, container }) {
     }
 
     if (footerVariant === '2') {
-      // Variant 2: Compact Selector + Quick-Tag Feedback Chips + Guardian Pill
-      const quickTags = [
-        bi('পড়া ভালো করেছে', 'Did well today'),
-        bi('পড়া হয়নি', 'Lesson not done'),
-        bi('মনোযোগ কম', 'Low attention'),
-        bi('বাড়ির কাজ বাকি', 'Homework pending')
-      ];
+      // Variant 2: Compact Selector + Positive & Focus Quick-Tag Chips + Guardian Pill
       const topBar = document.createElement('div');
       topBar.className = 'ft-v2-top';
       const subjSelect = document.createElement('select');
@@ -1138,8 +1479,8 @@ export function createWeeklyReport({ store, identity, container }) {
 
       const statusSlot = document.createElement('div');
       const notifySlot = document.createElement('div');
-      const tagsBar = document.createElement('div');
-      tagsBar.className = 'ft-quick-tags';
+      notifySlot.className = 'ft-v2-notify-row';
+      const tagsSlot = document.createElement('div');
 
       const commentInput = document.createElement('textarea');
       commentInput.className = 'day-comment-input ft-compact-ta';
@@ -1164,36 +1505,25 @@ export function createWeeklyReport({ store, identity, container }) {
         statusSlot.appendChild(stBtn);
 
         notifySlot.innerHTML = '';
-        notifySlot.appendChild(makeNotifyPillBtn(live.id, drawV2));
+        const shareBtn = makeShareBtn(live.id);
+        shareBtn.addEventListener('click', () => shareEntryWithGuardian(dayName, live.id));
+        notifySlot.append(makeNotifyPillBtn(live.id, drawV2), shareBtn);
 
         commentInput.value = live?.comment || '';
         commentInput.placeholder = `${labelBuiltIn(dayName)} · ${bi(`${labelBuiltIn(live.subject)}-এর মন্তব্য লিখুন…`, `Write note for ${labelBuiltIn(live.subject)}…`)}`;
-      };
 
-      quickTags.forEach(tagTxt => {
-        const tb = document.createElement('button');
-        tb.type = 'button';
-        tb.className = 'ft-quick-chip';
-        tb.textContent = `+ ${tagTxt}`;
-        tb.addEventListener('click', () => {
-          const cur = findLiveEntry(selectedEntryId);
-          const prev = String(cur?.comment || '').trim();
-          const next = prev ? (prev.includes(tagTxt) ? prev : `${prev}; ${tagTxt}`) : tagTxt;
-          updateEntry(selectedEntryId, ent => { ent.comment = next; }, { silent: true });
-          commentInput.value = next;
-          logCommentBlur(selectedEntryId);
-        });
-        tagsBar.appendChild(tb);
-      });
+        tagsSlot.innerHTML = '';
+        tagsSlot.appendChild(buildQuickPresetsBar(live.id, commentInput, drawV2));
+      };
 
       subjSelect.addEventListener('change', e => { selectedEntryId = e.target.value; drawV2(); });
       topBar.append(subjSelect, statusSlot, notifySlot);
       drawV2();
-      footer.append(topBar, tagsBar, commentInput);
+      footer.append(topBar, tagsSlot, commentInput);
       return footer;
     }
 
-    // Variant 1 (#1 Best Pick): Merged Smart Chips + On-Demand Drawer (Zero Duplicate Row)
+    // Variant 1 (#1 Best Pick Default): Merged Smart Chips + On-Demand Drawer with Quick Feedback Points
     const chipsRow = document.createElement('div');
     chipsRow.className = 'ft-chip-row';
     const drawer = document.createElement('div');
@@ -1272,7 +1602,9 @@ export function createWeeklyReport({ store, identity, container }) {
       });
 
       const notifyPill = makeNotifyPillBtn(live.id, paintV1);
-      dHead.append(title, statusBtn, notifyPill);
+      const shareBtn = makeShareBtn(live.id);
+      shareBtn.addEventListener('click', () => shareEntryWithGuardian(dayName, live.id));
+      dHead.append(title, statusBtn, notifyPill, shareBtn);
 
       const commentInput = document.createElement('textarea');
       commentInput.className = 'day-comment-input';
@@ -1287,7 +1619,8 @@ export function createWeeklyReport({ store, identity, container }) {
         paintV1();
       });
 
-      drawer.append(dHead, commentInput);
+      const presetsBar = buildQuickPresetsBar(live.id, commentInput, paintV1);
+      drawer.append(dHead, presetsBar, commentInput);
     };
 
     paintV1();
@@ -1345,6 +1678,14 @@ export function createWeeklyReport({ store, identity, container }) {
           tdDay = document.createElement('td');
           tdDay.className = 'classic-day-cell';
           tdDay.textContent = labelBuiltIn(entry.day);
+          const dayIdx = DAYS.indexOf(entry.day);
+          const iso = dayIdx >= 0 ? getDayIsoForMonthWeek(activeMonth, activeWeekIndex, dayIdx) : null;
+          if (iso) {
+            const dSub = document.createElement('small');
+            dSub.className = 'classic-day-date';
+            dSub.textContent = formatShortDayDate(iso, isEn() ? 'en' : 'bn');
+            tdDay.appendChild(dSub);
+          }
           if (dayItems.length > 1) tdDay.rowSpan = dayItems.length;
         }
 
@@ -1425,17 +1766,8 @@ export function createWeeklyReport({ store, identity, container }) {
         chk.type = 'checkbox';
         chk.checked = Boolean(entry.notifyGuardian);
         chk.addEventListener('change', e => {
-          const ids = normalizeStatuses(findLiveEntry(entry.id)?.statuses);
-          if (e.target.checked && !ids.some(id => id !== 'homework-not-assigned')) {
-            alert(bi('আগে একটি অবস্থা নির্বাচন করুন।', 'Select a status first.'));
-            e.target.checked = false;
-            return;
-          }
-          if (e.target.checked && !confirm(bi(`"${labelBuiltIn(entry.subject)}"-এর এই আপডেটটি অভিভাবকের সতর্কতা কার্ডে পাঠাবেন?`, `Send this "${labelBuiltIn(entry.subject)}" update to Guardian alert card?`))) {
-            e.target.checked = false;
-            return;
-          }
-          updateEntry(entry.id, ent => { ent.notifyGuardian = e.target.checked; }, { silent: true });
+          const ok = toggleGuardianNotifyState(entry.id, e.target.checked, paintStatusBtn);
+          if (!ok) e.target.checked = Boolean(findLiveEntry(entry.id)?.notifyGuardian);
         });
         tdNotify.appendChild(chk);
 

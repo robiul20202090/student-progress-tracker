@@ -11,6 +11,12 @@ import {
   renderWeeklyHtml
 } from '../js/guardian-report-html.js';
 import {
+  formatMonthName,
+  formatShortDayDate,
+  formatWeekDateRange,
+  resolveMonthWeekStarts
+} from '../js/calendar-utils.js';
+import {
   CLOUD_KEYS,
   FIREBASE_CONFIG,
   FIREBASE_SDK_URLS,
@@ -46,6 +52,7 @@ let inFlightSync = null;
 let managerSeq = 0;
 let stopTeacherSnapshot = null;
 let stopGuardianRequest = null;
+let stopGuardianLive = null;
 let activeCloudMenuCloser = null;
 
 const ACCESS_INDEX_KEY = CLOUD_KEYS.accessIndex;
@@ -86,7 +93,7 @@ const DICT = {
     name: 'অভিভাবকের নাম', help: 'এই অনুমতি শুধু বর্তমান ব্রাউজার ও ডিভাইসের জন্য। ব্রাউজার/ডিভাইস বদলালে বা ব্রাউজারের ডেটা মুছলে আবার অনুমতি চাইতে হবে।',
     week: 'সপ্তাহ', month: 'মাস', openReport: 'সেই সাপ্তাহিক রিপোর্ট দেখুন', newUpdate: 'নতুন জানানো', older: 'পুরোনো জানানো', noData: 'এখনও কোনো তথ্য যোগ করা হয়নি।',
     privacy: 'এই তথ্যটি শুধু দেখার জন্য। কোনো তথ্য যোগ, পরিবর্তন, মুছা বা প্রিন্ট করার শিক্ষক-নিয়ন্ত্রণ এখানে নেই।',
-    clear: 'নতুন কোনো সতর্কতা নেই', concern: 'অভিভাবকের জন্য সতর্কতা'
+    clear: 'নতুন কোনো সতর্কতা নেই', concern: 'অভিভাবকের জন্য সতর্কতা', teacherNote: 'শিক্ষকের মন্তব্য'
   },
   en: {
     online: 'Online teacher', signin: 'Sign in with Google', signout: 'Sign out', synced: 'Cloud synced', saving: 'Saving to cloud…', failed: 'Cloud sync failed',
@@ -99,7 +106,7 @@ const DICT = {
     name: 'Guardian name', help: 'This permission belongs only to this browser and device. A new browser/device or cleared browser data requires another request.',
     week: 'Week', month: 'Month', openReport: 'Open that weekly report', newUpdate: 'new update', older: 'Older updates', noData: 'No record has been added yet.',
     privacy: 'This is view-only. It has no teacher controls to add, edit, delete, apply, or print data.',
-    clear: 'There are no new alerts', concern: 'Guardian attention notice'
+    clear: 'There are no new alerts', concern: 'Guardian attention notice', teacherNote: 'Teacher feedback note'
   }
 };
 const t = (lang, key) => (DICT[lang === 'en' ? 'en' : 'bn'] || DICT.bn)[key] || key;
@@ -115,7 +122,12 @@ const dateValue = value => {
 const dateText = (value, lang) => new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'bn-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(dateValue(value));
 
 const avatarUrl = student => student?.avatarId ? `assets/avatars/${student.avatarId}.webp` : '';
-const displayBuiltIn = (value, lang) => { const raw = String(value ?? ''); if (lang !== 'en') return raw; return ({ 'বাংলা':'Bangla','বাংলা ১ম পত্র':'Bangla Paper 1','বাংলা ২য় পত্র':'Bangla Paper 2','ইংরেজি':'English','ইংরেজি ১ম পত্র':'English Paper 1','ইংরেজি ২য় পত্র':'English Paper 2','গণিত':'Mathematics','উচ্চতর গণিত':'Higher Mathematics','বিজ্ঞান':'Science','পদার্থবিজ্ঞান':'Physics','রসায়ন':'Chemistry','জীববিজ্ঞান':'Biology','তথ্য ও যোগাযোগ প্রযুক্তি':'Information & Communication Technology','কম্পিউটার':'Computer','বাংলাদেশ ও বিশ্বপরিচয়':'Bangladesh & Global Studies','ইতিহাস':'History','ভূগোল':'Geography','অর্থনীতি':'Economics','হিসাববিজ্ঞান':'Accounting','ব্যবসায় উদ্যোগ':'Business Entrepreneurship','কৃষিশিক্ষা':'Agricultural Studies','গার্হস্থ্য বিজ্ঞান':'Home Science','চারু ও কারুকলা':'Arts & Crafts','শারীরিক শিক্ষা':'Physical Education','আরবি ১ম পত্র':'Arabic Paper 1','আরবি ২য় পত্র':'Arabic Paper 2','কুরআন মাজীদ ও তাজভীদ':'Quran Majid & Tajweed','ইসলাম ও নৈতিক শিক্ষা':'Islam & Moral Education','পুনরালোচনা':'Revision','শনিবার':'Saturday','রবিবার':'Sunday','সোমবার':'Monday','মঙ্গলবার':'Tuesday','বুধবার':'Wednesday','বৃহস্পতিবার':'Thursday','শুক্রবার':'Friday','জানুয়ারি':'January','ফেব্রুয়ারি':'February','মার্চ':'March','এপ্রিল':'April','মে':'May','জুন':'June','জুলাই':'July','আগস্ট':'August','সেপ্টেম্বর':'September','অক্টোবর':'October','নভেম্বর':'November','ডিসেম্বর':'December' })[raw] || raw; };
+const displayBuiltIn = (value, lang) => {
+  if (value && typeof value === 'object') return formatMonthName(value, lang);
+  const raw = String(value ?? '');
+  if (lang !== 'en') return formatMonthName(raw, 'bn');
+  return ({ 'বাংলা':'Bangla','বাংলা ১ম পত্র':'Bangla Paper 1','বাংলা ২য় পত্র':'Bangla Paper 2','ইংরেজি':'English','ইংরেজি ১ম পত্র':'English Paper 1','ইংরেজি ২য় পত্র':'English Paper 2','গণিত':'Mathematics','উচ্চতর গণিত':'Higher Mathematics','বিজ্ঞান':'Science','পদার্থবিজ্ঞান':'Physics','রসায়ন':'Chemistry','জীববিজ্ঞান':'Biology','তথ্য ও যোগাযোগ প্রযুক্তি':'Information & Communication Technology','কম্পিউটার':'Computer','বাংলাদেশ ও বিশ্বপরিচয়':'Bangladesh & Global Studies','ইতিহাস':'History','ভূগোল':'Geography','অর্থনীতি':'Economics','হিসাববিজ্ঞান':'Accounting','ব্যবসায় উদ্যোগ':'Business Entrepreneurship','কৃষিশিক্ষা':'Agricultural Studies','গার্হস্থ্য বিজ্ঞান':'Home Science','চারু ও কারুকলা':'Arts & Crafts','শারীরিক শিক্ষা':'Physical Education','আরবি ১ম পত্র':'Arabic Paper 1','আরবি ২য় পত্র':'Arabic Paper 2','কুরআন মাজীদ ও তাজভীদ':'Quran Majid & Tajweed','ইসলাম ও নৈতিক শিক্ষা':'Islam & Moral Education','পুনরালোচনা':'Revision','শনিবার':'Saturday','রবিবার':'Sunday','সোমবার':'Monday','মঙ্গলবার':'Tuesday','বুধবার':'Wednesday','বৃহস্পতিবার':'Thursday','শুক্রবার':'Friday','জানুয়ারি':'January','ফেব্রুয়ারি':'February','মার্চ':'March','এপ্রিল':'April','মে':'May','জুন':'June','জুলাই':'July','আগস্ট':'August','সেপ্টেম্বর':'September','অক্টোবর':'October','নভেম্বর':'November','ডিসেম্বর':'December' })[raw] || formatMonthName(raw, 'en');
+};
 const concernLabels = (tags, lang) => {
   const labels = {
     'homework-not-done': ['হোমওয়ার্ক হয়নি', 'Homework not done'], 'homework-partial': ['হোমওয়ার্ক আংশিক', 'Homework partly done'],
@@ -130,6 +142,8 @@ function stopCloudListeners() {
   syncTimer = null;
   stopTeacherSnapshot?.();
   stopTeacherSnapshot = null;
+  stopGuardianLive?.();
+  stopGuardianLive = null;
 }
 
 async function ensureFirebase() {
@@ -179,7 +193,12 @@ function weeklyHtml(snapshot, monthId, weekKey, lang) { return renderWeeklyHtml(
 function updateCards(snapshot, token, seen, lang) {
   const updates = snapshot.updates || [];
   if (!updates.length) return `<p class="guardian-update-clear">${t(lang, 'clear')}</p>`;
-  return updates.map(update => `<article class="guardian-alert ${seen.includes(update.id) ? 'seen' : 'unseen'}" data-update-id="${safe(update.id)}" data-month="${safe(update.monthId)}" data-week="${safe(update.weekKey)}"><div><p>${safe(displayBuiltIn(update.day, lang))} · ${safe(displayBuiltIn(update.subject, lang))}</p><h3>${t(lang, 'concern')}</h3><div class="guardian-alert-tags">${concernLabels(update.tags, lang).map(label => `<span>${safe(label)}</span>`).join('')}</div>${update.note ? `<p class="guardian-alert-note">${safe(update.note)}</p>` : ''}</div><button type="button" data-open-week="${safe(update.id)}">${t(lang, 'openReport')}</button></article>`).join('');
+  return updates.map(update => {
+    const tags = concernLabels(update.tags, lang);
+    const isNote = update.kind === 'note' || !tags.length;
+    const dateBadge = update.dateIso ? ` (${safe(formatShortDayDate(update.dateIso, lang))})` : '';
+    return `<article class="guardian-alert ${isNote ? 'is-note' : ''} ${seen.includes(update.id) ? 'seen' : 'unseen'}" data-update-id="${safe(update.id)}" data-month="${safe(update.monthId)}" data-week="${safe(update.weekKey)}"><div><p>${safe(displayBuiltIn(update.day, lang))}${dateBadge} · ${safe(displayBuiltIn(update.subject, lang))}</p><h3>${isNote ? t(lang, 'teacherNote') : t(lang, 'concern')}</h3>${tags.length ? `<div class="guardian-alert-tags">${tags.map(label => `<span>${safe(label)}</span>`).join('')}</div>` : ''}${update.note ? `<p class="guardian-alert-note">${safe(update.note)}</p>` : ''}</div><button type="button" data-open-week="${safe(update.id)}">${t(lang, 'openReport')}</button></article>`;
+  }).join('');
 }
 function accessIndex() { try { return JSON.parse(localStorage.getItem(ACCESS_INDEX_KEY) || '[]'); } catch { return []; } }
 function saveAccessIndex(items) { localStorage.setItem(ACCESS_INDEX_KEY, JSON.stringify(items)); }
@@ -362,23 +381,39 @@ async function renderGuardianHub() {
     renderGuardianHub();
   });
 }
-function renderGuardianWorkspace(token, record, options = {}) {
+function renderGuardianWorkspace(token, initialRecord, options = {}) {
   const shell = document.querySelector('.guardian-portal'); if (!shell) return;
+  stopGuardianLive?.();
+  stopGuardianLive = null;
+  let record = initialRecord;
   const previewMode = Boolean(options.previewMode);
   const previewStudentId = options.studentId || record?.snapshot?.student?.id || '';
   const safeReturnUrl = safeSameOriginUrl(options.backUrl || '');
-  const lang = portalLocale(), snapshot = record.snapshot || {}, months = snapshot.workspace?.months || [], selected = { month: snapshot.workspace?.activeMonthId || months[months.length - 1]?.id || '', week: '' };
-  const initialMonth = months.find(item => item.id === selected.month) || months[months.length - 1]; selected.month = initialMonth?.id || ''; selected.week = initialMonth?.weeks?.[initialMonth.weeks.length - 1] || '';
+  const lang = portalLocale();
   let view = 'weekly';
+  const initSnap = record.snapshot || {}, initMonths = initSnap.workspace?.months || [];
+  const selected = { month: initSnap.workspace?.activeMonthId || initMonths[initMonths.length - 1]?.id || '', week: '' };
+  const initialMonth = initMonths.find(item => item.id === selected.month) || initMonths[initMonths.length - 1]; selected.month = initialMonth?.id || ''; selected.week = initialMonth?.weeks?.[initialMonth.weeks.length - 1] || '';
+
   const draw = () => {
+    if (!document.body.contains(shell)) { stopGuardianLive?.(); stopGuardianLive = null; return; }
+    const snapshot = record.snapshot || {};
+    const months = snapshot.workspace?.months || [];
     const student = snapshot.student || {}, month = months.find(item => item.id === selected.month) || months[0], seen = seenUpdates(token), updates = snapshot.updates || [];
+    if (month && (!selected.week || !(month.weeks || []).includes(selected.week))) {
+      selected.month = month.id;
+      selected.week = month.weeks?.[month.weeks.length - 1] || '';
+    }
+    const monthStarts = resolveMonthWeekStarts(month);
     const panels = { weekly: weeklyHtml(snapshot, selected.month, selected.week, lang), routine: routineHtml(snapshot, lang), checklist: checklistHtml(snapshot, lang), progress: progressHtml(snapshot, lang), exams: examsHtml(snapshot, lang) };
     const verText = safe(snapshot.sourceVersion || (lang === 'en' ? 'local' : 'স্থানীয়'));
     const previewBanner = previewMode ? `<div class="guardian-preview-ribbon"><span>🧪 ${lang === 'en' ? `Guardian Preview (${verText}) — read-only parent view` : `অভিভাবক ভিউ প্রিভিউ (${verText}) — পিতামাতা ঠিক এই স্ক্রিনটি দেখতে পাবেন`}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini-add" data-preview-download="${safe(previewStudentId)}">${lang === 'en' ? '📄 Download HTML' : '📄 HTML ডাউনলোড'}</button><button type="button" class="btn teal" data-preview-exit>${lang === 'en' ? '← Back to teacher dashboard' : '← শিক্ষক ড্যাশবোর্ডে ফিরুন'}</button></div></div>` : '';
     const gradeText = student.grade ? (lang === 'en' ? `Class ${student.grade}` : `শ্রেণি ${student.grade}`) : '';
     const scorecardBlock = renderScorecardHtml(snapshot, lang);
-    shell.innerHTML = `<section class="guardian-portal-card guardian-workspace">${previewBanner}<header class="guardian-workspace-head"><button class="guardian-back" type="button" data-back-children>← ${previewMode ? (lang === 'en' ? 'Exit guardian preview' : 'প্রিভিউ বন্ধ করুন') : t(lang, 'back')}</button><div class="guardian-portal-top"><div class="guardian-identity">${avatarUrl(student) ? `<img src="${safe(avatarUrl(student))}" alt="">` : ''}<div><p class="portal-kicker">${t(lang, 'viewOnly')}</p><h1>${safe(student.name || '—')}</h1><p>${safe([student.school, gradeText, student.group].filter(Boolean).join(' · '))}</p><small>${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || snapshot.updatedAt, lang))}</small></div></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></div><p class="guardian-readonly-chip">${t(lang, 'privacy')}</p></header>${scorecardBlock}<section class="guardian-update-section"><header><div><p>${t(lang, 'updates')}</p><h2>${t(lang, 'concern')}</h2></div><small>${updates.filter(update => !seen.includes(update.id)).length} ${t(lang, 'newUpdate')}</small></header>${updateCards(snapshot, token, seen, lang)}</section><nav class="guardian-report-tabs" aria-label="Guardian report sections">${[['weekly', t(lang, 'weekly')], ['routine', t(lang, 'routine')], ['checklist', t(lang, 'checklist')], ['progress', t(lang, 'progress')], ['exams', t(lang, 'exams')]].map(([id, label]) => `<button class="${view === id ? 'active' : ''}" data-guardian-view="${id}">${label}</button>`).join('')}</nav><section class="guardian-workspace-panel">${view === 'weekly' ? `<div class="guardian-history-controls"><label>${t(lang, 'month')}<select data-guardian-month>${months.map(item => `<option value="${safe(item.id)}" ${item.id === month?.id ? 'selected' : ''}>${safe(displayBuiltIn(item.name, lang))}</option>`).join('')}</select></label><label>${t(lang, 'week')}<select data-guardian-week>${(month?.weeks || []).map((key, index) => `<option value="${safe(key)}" ${key === selected.week ? 'selected' : ''}>${t(lang, 'week')} ${index + 1}</option>`).join('')}</select></label></div>` : ''}${panels[view]}</section>${contactFooter(lang)}</section>`;
+    shell.innerHTML = `<section class="guardian-portal-card guardian-workspace">${previewBanner}<header class="guardian-workspace-head"><button class="guardian-back" type="button" data-back-children>← ${previewMode ? (lang === 'en' ? 'Exit guardian preview' : 'প্রিভিউ বন্ধ করুন') : t(lang, 'back')}</button><div class="guardian-portal-top"><div class="guardian-identity">${avatarUrl(student) ? `<img src="${safe(avatarUrl(student))}" alt="">` : ''}<div><p class="portal-kicker">${t(lang, 'viewOnly')}</p><h1>${safe(student.name || '—')}</h1><p>${safe([student.school, gradeText, student.group].filter(Boolean).join(' · '))}</p><small>${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || snapshot.updatedAt, lang))}</small></div></div><div class="language-choice-wrap"><button class="language-choice ${lang === 'bn' ? 'active' : ''}" data-portal-language="bn">বাংলা</button><button class="language-choice ${lang === 'en' ? 'active' : ''}" data-portal-language="en">EN</button></div></div><p class="guardian-readonly-chip">${t(lang, 'privacy')}</p></header>${scorecardBlock}<section class="guardian-update-section"><header><div><p>${t(lang, 'updates')}</p><h2>${t(lang, 'concern')}</h2></div><small>${updates.filter(update => !seen.includes(update.id)).length} ${t(lang, 'newUpdate')}</small></header>${updateCards(snapshot, token, seen, lang)}</section><nav class="guardian-report-tabs" aria-label="Guardian report sections">${[['weekly', t(lang, 'weekly')], ['routine', t(lang, 'routine')], ['checklist', t(lang, 'checklist')], ['progress', t(lang, 'progress')], ['exams', t(lang, 'exams')]].map(([id, label]) => `<button class="${view === id ? 'active' : ''}" data-guardian-view="${id}">${label}</button>`).join('')}</nav><section class="guardian-workspace-panel">${view === 'weekly' ? `<div class="guardian-history-controls"><label>${t(lang, 'month')}<select data-guardian-month>${months.map(item => `<option value="${safe(item.id)}" ${item.id === month?.id ? 'selected' : ''}>${safe(displayBuiltIn(item, lang))}</option>`).join('')}</select></label><label>${t(lang, 'week')}<select data-guardian-week>${(month?.weeks || []).map((key, index) => { const wr = monthStarts?.[index] ? ` (${formatWeekDateRange(monthStarts[index], lang)})` : ''; return `<option value="${safe(key)}" ${key === selected.week ? 'selected' : ''}>${t(lang, 'week')} ${index + 1}${safe(wr)}</option>`; }).join('')}</select></label></div>` : ''}${panels[view]}</section>${contactFooter(lang)}</section>`;
     const exitPreview = () => {
+      stopGuardianLive?.();
+      stopGuardianLive = null;
       if (safeReturnUrl) { location.href = safeReturnUrl; return; }
       shell.remove();
       const u = new URL(location.href);
@@ -390,7 +425,7 @@ function renderGuardianWorkspace(token, record, options = {}) {
     shell.querySelector('[data-preview-download]')?.addEventListener('click', () => {
       if (previewStudentId) downloadOfflineGuardianHtml(previewStudentId, lang);
     });
-    shell.querySelector('[data-back-children]').onclick = () => (previewMode ? exitPreview() : renderGuardianHub());
+    shell.querySelector('[data-back-children]').onclick = () => { stopGuardianLive?.(); stopGuardianLive = null; previewMode ? exitPreview() : renderGuardianHub(); };
     shell.querySelectorAll('[data-portal-language]').forEach(button => button.onclick = () => { setPortalLocale(button.dataset.portalLanguage); renderGuardianWorkspace(token, record, options); });
     shell.querySelectorAll('[data-guardian-view]').forEach(button => button.onclick = () => { view = button.dataset.guardianView; draw(); });
     shell.querySelector('[data-guardian-month]')?.addEventListener('change', event => { selected.month = event.target.value; const found = months.find(item => item.id === selected.month); selected.week = found?.weeks?.[found.weeks.length - 1] || ''; draw(); });
@@ -398,6 +433,31 @@ function renderGuardianWorkspace(token, record, options = {}) {
     shell.querySelectorAll('[data-open-week]').forEach(button => button.onclick = async () => { const update = updates.find(item => item.id === button.dataset.openWeek); if (!update) return; if (!previewMode) await markUpdateSeen(token, update.id); selected.month = update.monthId; selected.week = update.weekKey; view = 'weekly'; draw(); });
   };
   draw();
+
+  if (!previewMode && !options.offlineImported && token && !String(token).startsWith('offline-') && navigator.onLine) {
+    ensureFirebase().then(sdk => {
+      if (!document.body.contains(shell)) return;
+      stopGuardianLive = sdk.fbDb.onSnapshot(sdk.fbDb.doc(sdk.db, 'guardianAccess', token), snap => {
+        if (!snap.exists()) return;
+        const fresh = snap.data();
+        const prevSeen = seenUpdates(token);
+        const oldIds = new Set((record?.snapshot?.updates || []).map(u => u.id));
+        const arriving = (fresh?.snapshot?.updates || []).filter(u => !oldIds.has(u.id) && !prevSeen.includes(u.id));
+        record = fresh;
+        saveGuardianCacheEntry(token, fresh);
+        draw();
+        if (arriving.length) {
+          const newest = arriving[0];
+          const msg = `${fresh.snapshot?.student?.name || ''}: ${newest.day} · ${newest.subject}`;
+          toast(portalLocale() === 'en' ? `🔔 New update: ${msg}` : `🔔 নতুন আপডেট: ${msg}`);
+          globalThis.SPTNativeNotify?.({
+            title: fresh.snapshot?.student?.name || 'অভিভাবক আপডেট',
+            body: `${newest.day} · ${newest.subject}${newest.note ? ` — ${newest.note}` : ''}`
+          });
+        }
+      }, () => {});
+    }).catch(() => {});
+  }
 }
 
 function previewGuardian(studentId, backUrl = '') {

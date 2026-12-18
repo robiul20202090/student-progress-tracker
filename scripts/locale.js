@@ -97,6 +97,7 @@
     ['অফলাইন · ডিভাইস','Offline · Device'],['ক্লাউড সিঙ্ক · Google','Cloud Sync · Google'],['শুধু দেখার জন্য','Read-Only'],['অভিভাবক / শিক্ষার্থী','Guardian / Student'],
     ['অ্যাপ ইনস্টল (Android APK)','Install App (Android APK)'],['সরাসরি .apk ডাউনলোড ও ইনস্টল','Direct .apk download & install'],
     ['📱 সরাসরি Android অ্যাপ (.apk) ডাউনলোড করুন','📱 Download Android App (.apk) directly'],['📱 Android APK ডাউনলোড','📱 Download Android APK'],
+    ['সেটিংস ও লেআউট','Settings & Layout'],['টুলবার A/B/C, ফুটার ও ডিসপ্লে','Toolbar A/B/C, footer & display'],
     ['আপডেট খুঁজুন','Check for updates'],['সর্বশেষ সংস্করণ যাচাই করুন','Verify latest release version'],
     ['সমস্যা জানান','Report issue'],['বাগ রিপোর্ট বা পরামর্শ দিন','Send bug report or feedback'],['🐞 সমস্যা জানান','🐞 Report issue']
   ]);
