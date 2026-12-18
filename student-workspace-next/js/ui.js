@@ -4,11 +4,12 @@ import { KEYS } from './constants.js?v=stage1-1';
 import { t, num, getLang, setLang, bi } from './i18n.js?v=stage2-3';
 import { tone } from './logic.js?v=stage2-3';
 import { mountWorkspaceCloudBadge } from './cloud-badge.js';
-import { createWeeklyReport } from './weekly-report.js?v=stage2-3';
+import { createWeeklyReport } from './weekly-report.js?v=stage2-5';
 import { createChecklistPanel } from './checklist-panel.js?v=stage2-3';
 import { createProgressPanel } from './progress-panel.js?v=stage2-3';
 import { createExamPanel } from './exam-panel.js?v=stage2-3';
 import { downloadOfflineGuardianHtml } from '../../js/guardian-report-html.js';
+import { openAppSettingsModal } from '../../js/app-settings.js';
 import { getCapabilities, saveExportFile } from '../../js/platform-adapter.js';
 import {
   applyThemeAndPalette,
@@ -154,6 +155,19 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
       h('div', { class: 'controls' },
         ...compareLinks,
         paletteToggle,
+        h('button', {
+          class: 'chip',
+          type: 'button',
+          id: 'wsSettingsBtn',
+          title: bi('সেটিংস ও লেআউট', 'Settings & Layout'),
+          'aria-label': bi('সেটিংস ও লেআউট', 'Settings & Layout'),
+          onclick: () => openAppSettingsModal({
+            lang: getLang(),
+            onChanged: () => renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }),
+            onLanguageChange: nextLang => onLang(nextLang)
+          }),
+          text: '⚙️'
+        }),
         h('button', { class: 'chip', type: 'button', id: 'theme', onclick: onTheme, 'aria-label': t('theme.label', { mode: t('theme.' + theme) }), text: theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐' }),
         h('div', { class: 'lang', role: 'group', 'aria-label': 'Language' },
           h('button', { type: 'button', class: getLang() === 'bn' ? 'on' : '', 'data-lang': 'bn', onclick: () => onLang('bn'), text: 'বাংলা' }),

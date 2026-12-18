@@ -7,6 +7,13 @@
  */
 
 import { saveExportFile } from './platform-adapter.js';
+import {
+  formatMonthName,
+  formatShortDayDate,
+  formatWeekDateRange,
+  getDayIsoForMonthWeek,
+  resolveMonthWeekStarts
+} from './calendar-utils.js';
 
 const DASHBOARD_KEY = 'spt-dashboard-v5-data';
 const WORKSPACE_V1_PREFIX = 'scholastic-ledger.workspace.';
@@ -39,8 +46,10 @@ const BUILTIN_EN = {
 };
 
 export const displayBuiltIn = (value, lang) => {
+  if (value && typeof value === 'object') return formatMonthName(value, lang);
   const raw = String(value ?? '');
-  return lang === 'en' ? (BUILTIN_EN[raw] || raw) : raw;
+  if (lang === 'en') return BUILTIN_EN[raw] || formatMonthName(raw, 'en');
+  return formatMonthName(raw, 'bn');
 };
 
 export const concernLabels = (tags, lang) => {
@@ -122,14 +131,21 @@ export function buildGuardianSnapshot(studentId, backup = null) {
   const { workspace, sourceVersion } = selectLatestWorkspace(v1, v2Rec);
   if (!student || !workspace) return null;
 
+  const dayOrder = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
   const updates = [];
   (workspace.months || []).forEach(month => (month.weeks || []).forEach((weekKey, index) => {
     (workspace.weeks?.[weekKey] || []).forEach(entry => {
-      if (entry?.notifyGuardian && concernLabels(entry.statuses || [], 'bn').length) {
+      const hasConcern = concernLabels(entry?.statuses || [], 'bn').length > 0;
+      const hasComment = Boolean(String(entry?.comment || '').trim());
+      if (entry?.notifyGuardian && (hasConcern || hasComment)) {
+        const dIdx = dayOrder.indexOf(entry.day);
+        const dateIso = dIdx >= 0 ? getDayIsoForMonthWeek(month, index, dIdx) : null;
         updates.push({
           id: `${month.id || month.name}:${weekKey}:${entry.id}`,
+          kind: hasConcern ? 'concern' : 'note',
           monthId: month.id,
           monthName: month.name,
+          dateIso,
           weekKey,
           weekIndex: index,
           day: entry.day,
@@ -419,20 +435,26 @@ export function renderWeeklyHtml(snapshot, monthId, weekKey, lang, weekWord, noD
   const weekIndex = Math.max(0, month?.weeks?.indexOf(chosen) ?? 0);
   const scores = entries.flatMap(entry => [entry.academic, entry.homework, entry.attention]).filter(value => value !== null && value !== undefined && value !== '').map(Number);
   const average = scores.length ? Math.round((scores.reduce((sum, value) => sum + value, 0) / scores.length) * 10) / 10 : null;
+  const weekStarts = resolveMonthWeekStarts(month);
+  const weekRange = weekStarts?.[weekIndex] ? formatWeekDateRange(weekStarts[weekIndex], lang) : '';
+  const dayOrder = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
   const rowsHtml = groupWeeklyEntries(entries).map(group => {
     const times = [...new Set(group.items.map(x => x.time).filter(Boolean))];
+    const dayIdx = dayOrder.indexOf(group.day);
+    const dayIso = dayIdx >= 0 ? getDayIsoForMonthWeek(month, weekIndex, dayIdx) : null;
+    const dayDate = dayIso ? formatShortDayDate(dayIso, lang) : '';
     return group.items.map((entry, idx) => {
       const subs = Array.isArray(entry.subtopics) && entry.subtopics.length
         ? `<div class="guardian-subtopic-chips">${entry.subtopics.map(tag => `<span>${guardianSafe(tag)}</span>`).join('')}</div>`
         : '';
       const trk = entry.track === 'pattern' ? '<small class="guardian-mini-track">🎯</small> ' : '';
       const dayCell = idx === 0
-        ? `<td class="guardian-day-cell" rowspan="${group.items.length}" style="vertical-align:middle;font-weight:700">${guardianSafe(displayBuiltIn(entry.day, lang))}${times.length ? `<br><small>${guardianSafe(times.join(' / '))}</small>` : ''}</td>`
+        ? `<td class="guardian-day-cell" rowspan="${group.items.length}" style="vertical-align:middle;font-weight:700">${guardianSafe(displayBuiltIn(entry.day, lang))}${dayDate ? `<br><small>${guardianSafe(dayDate)}</small>` : ''}${times.length ? `<br><small>${guardianSafe(times.join(' / '))}</small>` : ''}</td>`
         : '';
       return `<tr>${dayCell}<td>${guardianSafe(displayBuiltIn(entry.subject, lang))}</td><td>${trk}${guardianSafe(entry.topic || '—')}${subs}</td><td><span class="guardian-score tone-${Number(entry.academic) <= 1 ? 'red' : Number(entry.academic) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.academic, lang))}</span></td><td><span class="guardian-score tone-${Number(entry.homework) <= 1 ? 'red' : Number(entry.homework) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.homework, lang))}</span></td><td><span class="guardian-score tone-${Number(entry.attention) <= 1 ? 'red' : Number(entry.attention) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.attention, lang))}</span></td></tr>`;
     }).join('');
   }).join('');
-  return `<section class="guardian-week-head"><div><p>${guardianSafe(displayBuiltIn(month?.name || '', lang))} · ${guardianSafe(weekWord)} ${weekIndex + 1}</p><h3>${lang === 'en' ? 'Saved weekly learning record' : 'সংরক্ষিত সাপ্তাহিক শেখার রেকর্ড'}</h3></div>${average === null ? '' : `<span class="guardian-score-summary">${scoreLabel(average, lang)}</span>`}</section><div class="guardian-table-scroll"><table class="guardian-week-table"><thead><tr><th>${lang === 'en' ? 'Day' : 'দিন'}</th><th>${lang === 'en' ? 'Subject' : 'বিষয়'}</th><th>${lang === 'en' ? 'Topic & Tags' : 'আজকের টপিক ও ধাঁচ'}</th><th>${lang === 'en' ? 'Academic' : 'একাডেমিক'}</th><th>${lang === 'en' ? 'Homework' : 'হোমওয়ার্ক'}</th><th>${lang === 'en' ? 'Attention' : 'মনোযোগ'}</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${guardianSafe(noDataLabel)}</td></tr>`}</tbody></table></div>`;
+  return `<section class="guardian-week-head"><div><p>${guardianSafe(formatMonthName(month || '', lang))} · ${guardianSafe(weekWord)} ${weekIndex + 1}${weekRange ? ` (${guardianSafe(weekRange)})` : ''}</p><h3>${lang === 'en' ? 'Saved weekly learning record' : 'সংরক্ষিত সাপ্তাহিক শেখার রেকর্ড'}</h3></div>${average === null ? '' : `<span class="guardian-score-summary">${scoreLabel(average, lang)}</span>`}</section><div class="guardian-table-scroll"><table class="guardian-week-table"><thead><tr><th>${lang === 'en' ? 'Day' : 'দিন'}</th><th>${lang === 'en' ? 'Subject' : 'বিষয়'}</th><th>${lang === 'en' ? 'Topic & Tags' : 'আজকের টপিক ও ধাঁচ'}</th><th>${lang === 'en' ? 'Academic' : 'একাডেমিক'}</th><th>${lang === 'en' ? 'Homework' : 'হোমওয়ার্ক'}</th><th>${lang === 'en' ? 'Attention' : 'মনোযোগ'}</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${guardianSafe(noDataLabel)}</td></tr>`}</tbody></table></div>`;
 }
 
 /**
@@ -471,6 +493,7 @@ export function generateOfflineGuardianHtml(snapshot, initialLang = 'bn', palett
   .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--soft);color:var(--teal);margin:2px}
   .bar{height:9px;background:#e6ece9;border-radius:999px;overflow:hidden;margin-top:5px} .bar i{display:block;height:100%;background:var(--teal)}
   .alert{border:1px solid #eab3ad;border-left:4px solid #bd3d3d;background:#fff5f4;border-radius:10px;padding:10px;margin:8px 0}
+  .alert.is-note{border-color:#a5d8d0;border-left-color:var(--teal);background:var(--soft)}
   select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card);color:var(--ink)}
 </style>
 </head>
@@ -485,6 +508,27 @@ let monthId = SNAP.workspace?.activeMonthId || SNAP.workspace?.months?.[0]?.id |
 let weekKey = '';
 const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const L = (bn, en) => lang === 'en' ? en : bn;
+const BN_M = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const EN_M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const BN_MS = ['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'];
+const EN_MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const toBn = s => String(s ?? '').replace(/\\d/g, d => '০১২৩৪৫৬৭৮৯'[d] || d);
+const parseIso = s => { const m = String(s || '').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/); return m ? new Date(+m[1], +m[2]-1, +m[3], 12) : null; };
+const addIso = (s, n) => { const d = parseIso(s); if (!d) return null; d.setDate(d.getDate() + n); return d; };
+const fmtShortDate = d => d ? (lang === 'en' ? EN_MS[d.getMonth()] + ' ' + d.getDate() : toBn(d.getDate()) + ' ' + BN_MS[d.getMonth()]) : '';
+const fmtMonth = m => {
+  if (m && Number.isInteger(m.monthIndex)) {
+    const nm = (lang === 'en' ? EN_M : BN_M)[m.monthIndex] || m.name;
+    return Number.isInteger(m.year) ? nm + ' ' + (lang === 'en' ? m.year : toBn(m.year)) : nm;
+  }
+  return m?.name || '';
+};
+const fmtWeekRng = (m, idx) => {
+  const ws = Array.isArray(m?.weekStarts) ? m.weekStarts[idx] : null;
+  if (!ws) return '';
+  const a = parseIso(ws), b = addIso(ws, 6);
+  return (a && b) ? ' (' + fmtShortDate(a) + '–' + fmtShortDate(b) + ')' : '';
+};
 const tCount = t => {
   const walk = n => (n.children || []).reduce((a, c) => { const x = walk(c); return { done: a.done + x.done, total: a.total + x.total }; }, { done: (n.boxes || []).filter(b => b.done).length + (n.done ? 1 : 0), total: (n.boxes || []).length + 1 });
   const sub = (t.subtopics || []).reduce((a, c) => { const x = walk(c); return { done: a.done + x.done, total: a.total + x.total }; }, { done: 0, total: 0 });
@@ -520,18 +564,26 @@ function render() {
     '<div class="sc-card"><small>' + L('গড় পরীক্ষা', 'Exam average') + '</small><strong>' + (sc.exAvg !== null ? sc.exAvg + '%' : '—') + '</strong><span>' + (sc.exCount ? sc.exCount + L(' টি পরীক্ষা', ' exams') : L('পরীক্ষা নেই', 'No exams')) + '</span></div>' +
     '<div class="sc-card"><small>' + L('সতর্কবার্তা', 'Alerts') + '</small><strong>' + sc.alerts + '</strong><span>' + (sc.alerts ? L('নজর দেওয়া প্রয়োজন', 'Attention needed') : L('সব স্বাভাবিক', 'All clear')) + '</span></div>' +
   '</section>';
-  const alerts = (SNAP.updates || []).map(u => '<div class="alert"><strong>' + esc(u.day) + ' · ' + esc(u.subject) + '</strong><div>' + (u.tags || []).map(x => '<span class="pill">' + esc(x) + '</span>').join('') + '</div>' + (u.note ? '<p class="muted">' + esc(u.note) + '</p>' : '') + '</div>').join('');
+  const alerts = (SNAP.updates || []).map(u => {
+    const isNote = u.kind === 'note' || !(u.tags || []).length;
+    const dStr = u.dateIso ? ' · ' + fmtShortDate(parseIso(u.dateIso)) : '';
+    return '<div class="alert ' + (isNote ? 'is-note' : '') + '"><strong>' + esc(u.day) + dStr + ' · ' + esc(u.subject) + '</strong><div>' + (u.tags || []).map(x => '<span class="pill">' + esc(x) + '</span>').join('') + '</div>' + (u.note ? '<p class="muted">' + esc(u.note) + '</p>' : '') + '</div>';
+  }).join('');
   let body = '';
   if (tab === 'weekly') {
     const entries = SNAP.workspace?.weeks?.[weekKey] || [];
-    const dayBuckets = new Map(['শনিবার','রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার'].map(d => [d, []]));
+    const wIdx = Math.max(0, (month?.weeks || []).indexOf(weekKey));
+    const daysOrder = ['শনিবার','রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার'];
+    const dayBuckets = new Map(daysOrder.map(d => [d, []]));
     entries.forEach(e => { if (!dayBuckets.has(e.day || '')) dayBuckets.set(e.day || '', []); dayBuckets.get(e.day || '').push(e); });
-    const rowsHtml = [...dayBuckets.values()].filter(g => g.length).map(group =>
-      group.map((e, idx) => '<tr>' + (idx === 0 ? '<td rowspan="' + group.length + '" style="vertical-align:middle;font-weight:700">' + esc(e.day) + '</td>' : '') + '<td>' + esc(e.subject) + '</td><td>' + esc(e.topic || '—') + (e.subtopics || []).map(s => ' <span class="pill">' + esc(s) + '</span>').join('') + '</td><td>' + [esc(e.academic ?? '—'), esc(e.homework ?? '—'), esc(e.attention ?? '—')].join(' / ') + '</td></tr>').join('')
-    ).join('');
+    const rowsHtml = [...dayBuckets.entries()].filter(([, g]) => g.length).map(([dName, group]) => {
+      const dIso = Array.isArray(month?.weekStarts) && month.weekStarts[wIdx] ? addIso(month.weekStarts[wIdx], daysOrder.indexOf(dName)) : null;
+      const dShort = daysOrder.indexOf(dName) >= 0 ? fmtShortDate(dIso) : '';
+      return group.map((e, idx) => '<tr>' + (idx === 0 ? '<td rowspan="' + group.length + '" style="vertical-align:middle;font-weight:700">' + esc(e.day) + (dShort ? '<br><small>' + esc(dShort) + '</small>' : '') + '</td>' : '') + '<td>' + esc(e.subject) + '</td><td>' + esc(e.topic || '—') + (e.subtopics || []).map(s => ' <span class="pill">' + esc(s) + '</span>').join('') + '</td><td>' + [esc(e.academic ?? '—'), esc(e.homework ?? '—'), esc(e.attention ?? '—')].join(' / ') + '</td></tr>').join('');
+    }).join('');
     body = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
-      '<select id="mSel">' + months.map(m => '<option value="' + esc(m.id) + '" ' + (m.id === month?.id ? 'selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select>' +
-      '<select id="wSel">' + (month?.weeks || []).map((w, i) => '<option value="' + esc(w) + '" ' + (w === weekKey ? 'selected' : '') + '>' + L('সপ্তাহ ', 'Week ') + (i + 1) + '</option>').join('') + '</select></div>' +
+      '<select id="mSel">' + months.map(m => '<option value="' + esc(m.id) + '" ' + (m.id === month?.id ? 'selected' : '') + '>' + esc(fmtMonth(m)) + '</option>').join('') + '</select>' +
+      '<select id="wSel">' + (month?.weeks || []).map((w, i) => '<option value="' + esc(w) + '" ' + (w === weekKey ? 'selected' : '') + '>' + L('সপ্তাহ ', 'Week ') + (lang === 'en' ? (i + 1) : toBn(i + 1)) + esc(fmtWeekRng(month, i)) + '</option>').join('') + '</select></div>' +
       '<div class="scroll"><table><thead><tr><th>' + L('দিন', 'Day') + '</th><th>' + L('বিষয়', 'Subject') + '</th><th>' + L('পাঠ ও ধরন', 'Topic & Tags') + '</th><th>' + L('মূল্যায়ন', 'Scores (A/H/At)') + '</th></tr></thead><tbody>' +
       (rowsHtml || '<tr><td colspan="4">' + L('কোনো তথ্য নেই', 'No entries') + '</td></tr>') +
       '</tbody></table></div>';

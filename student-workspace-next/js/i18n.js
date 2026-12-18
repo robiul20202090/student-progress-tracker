@@ -1,6 +1,7 @@
 // Key-based & helper translations.
 // Language preference is shared across Dashboard & Workspace: 'en' | (anything else = Bengali).
 import { KEYS } from './constants.js?v=stage1-1';
+import { formatMonthName } from '../../js/calendar-utils.js';
 
 const D = {
   'app.name': ['শিক্ষার্থী প্রগতি', 'Student Progress'],
@@ -116,8 +117,8 @@ export const isEn = () => getLang() === 'en';
 export const bi = (bn, en) => (getLang() === 'en' ? en : bn);
 export const labelBuiltIn = val => {
   const raw = String(val ?? '');
-  if (!isEn()) return raw;
-  return BUILTIN_EN[raw] || raw.replace(/^(জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)/, m => BUILTIN_EN[m] || m);
+  if (!isEn()) return BUILTIN_EN[raw] ? raw : formatMonthName(raw, 'bn');
+  return BUILTIN_EN[raw] || formatMonthName(raw, 'en');
 };
 
 export function t(key, vars = {}) {

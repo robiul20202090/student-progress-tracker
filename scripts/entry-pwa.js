@@ -220,5 +220,21 @@
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
   addInstallHelp();
-  document.addEventListener('DOMContentLoaded', () => setTimeout(() => showGate(false), 0));
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      const q = new URLSearchParams(location.search);
+      if (q.get('downloadApk') === '1' && !isNativeHost()) {
+        removeGate();
+        showApkDownloadModal();
+        const u = new URL(location.href);
+        u.searchParams.delete('downloadApk');
+        history.replaceState(null, '', u);
+      } else {
+        showGate(false);
+      }
+      if (isNativeHost()) {
+        setTimeout(() => window.SPTAppSupport?.checkForAppUpdate?.({ manual: false }), 2800);
+      }
+    }, 0);
+  });
 })();
