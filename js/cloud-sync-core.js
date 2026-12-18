@@ -66,19 +66,121 @@ export function extractRoutines(raw) {
   return null;
 }
 
+const IGNORED_FP_KEYS = new Set([
+  'exportedAt',
+  'changedMarker',
+  'lastCloudSyncAt',
+  'syncDirty',
+  'snoozedUntil'
+]);
+
 export function stableData(value) {
   if (Array.isArray(value)) return value.map(stableData);
   if (value && typeof value === 'object') {
     return Object.keys(value).sort().reduce((out, key) => {
-      if (key !== 'exportedAt') out[key] = stableData(value[key]);
+      if (IGNORED_FP_KEYS.has(key)) return out;
+      const v = value[key];
+      if (v === undefined) return out;
+      out[key] = stableData(v);
       return out;
     }, {});
   }
   return value;
 }
 
+export function normalizePayloadShape(payload) {
+  if (!payload || typeof payload !== 'object') return payload;
+  return {
+    format: payload.format || 'student-progress-full-backup',
+    version: payload.version || 2,
+    dashboard: payload.dashboard || null,
+    workspaces: payload.workspaces || {},
+    workspacesNext: payload.workspacesNext || {},
+    routines: payload.routines ?? null,
+    routinesNext: payload.routinesNext ?? null,
+    relationalDB: payload.relationalDB ?? null
+  };
+}
+
 export function fingerprint(value) {
-  return JSON.stringify(stableData(value || {}));
+  return JSON.stringify(stableData(normalizePayloadShape(value || {})));
+}
+
+export function summarizePayload(payload) {
+  const dash = payload?.dashboard || {};
+  const students = Array.isArray(dash.students) ? dash.students.length : 0;
+  const batches = Array.isArray(dash.batches) ? dash.batches.length : 0;
+  const times = [
+    dash.updatedAt,
+    ...((dash.students || []).map(s => s?.updatedAt)),
+    ...Object.values(payload?.workspacesNext || {}).map(w => (w?.updatedAt ? Date.parse(w.updatedAt) : 0)),
+    ...Object.values(payload?.workspaces || {}).map(w => (w?.updatedAt ? Number(w.updatedAt) : 0))
+  ].map(Number).filter(n => Number.isFinite(n) && n > 0);
+  const latestAt = times.length ? Math.max(...times) : 0;
+  return { students, batches, latestAt };
+}
+
+export function mergeCloudAndLocalPayloads(local, remote) {
+  if (!remote || !remote.dashboard) return local;
+  if (!local || !local.dashboard) return remote;
+
+  const ts = obj => {
+    const raw = obj?.updatedAt || obj?.createdAt || obj?.migration?.at || 0;
+    const num = typeof raw === 'number' ? raw : Date.parse(raw);
+    return Number.isFinite(num) ? num : 0;
+  };
+  const mergeByNewerId = (arrA = [], arrB = []) => {
+    const map = new Map();
+    [...arrA, ...arrB].forEach(item => {
+      if (!item?.id) return;
+      const prev = map.get(item.id);
+      if (!prev || ts(item) >= ts(prev)) map.set(item.id, item);
+    });
+    return [...map.values()];
+  };
+
+  const mergedDash = {
+    ...remote.dashboard,
+    ...local.dashboard,
+    profile: (local.dashboard.profile?.name && local.dashboard.profile.name !== 'Guest শিক্ষক')
+      ? local.dashboard.profile
+      : (remote.dashboard.profile || local.dashboard.profile),
+    students: mergeByNewerId(remote.dashboard.students, local.dashboard.students),
+    batches: mergeByNewerId(remote.dashboard.batches, local.dashboard.batches),
+    requests: mergeByNewerId(remote.dashboard.requests, local.dashboard.requests),
+    trash: mergeByNewerId(remote.dashboard.trash, local.dashboard.trash),
+    activities: mergeByNewerId(remote.dashboard.activities, local.dashboard.activities)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .slice(0, 30)
+  };
+
+  const mergeWorkspaceMap = (mapA = {}, mapB = {}) => {
+    const out = { ...mapA };
+    Object.entries(mapB).forEach(([k, v]) => {
+      if (!out[k] || ts(v) >= ts(out[k])) out[k] = v;
+    });
+    return out;
+  };
+
+  const r1 = mergeByNewerId(remote.routines || [], local.routines || []);
+  const r2Remote = extractRoutines(remote.routinesNext) || [];
+  const r2Local = extractRoutines(local.routinesNext) || [];
+  const r2Merged = mergeByNewerId(r2Remote, r2Local);
+
+  return {
+    format: 'student-progress-full-backup',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    dashboard: mergedDash,
+    workspaces: mergeWorkspaceMap(remote.workspaces, local.workspaces),
+    workspacesNext: mergeWorkspaceMap(remote.workspacesNext, local.workspacesNext),
+    routines: r1.length ? r1 : (local.routines ?? remote.routines ?? null),
+    routinesNext: r2Merged.length
+      ? { ...(remote.routinesNext && typeof remote.routinesNext === 'object' && !Array.isArray(remote.routinesNext) ? remote.routinesNext : {}), schemaVersion: 2, routines: r2Merged }
+      : (local.routinesNext ?? remote.routinesNext ?? null),
+    changedMarker: local.changedMarker || remote.changedMarker || null,
+    relationalDB: local.relationalDB || remote.relationalDB || null
+  };
 }
 
 export function hasTeacherData(payload) {

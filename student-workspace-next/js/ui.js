@@ -4,7 +4,7 @@ import { KEYS } from './constants.js?v=stage1-1';
 import { t, num, getLang, setLang, bi } from './i18n.js?v=stage2-3';
 import { tone } from './logic.js?v=stage2-3';
 import { mountWorkspaceCloudBadge } from './cloud-badge.js';
-import { createWeeklyReport } from './weekly-report.js?v=stage2-3';
+import { createWeeklyReport } from './weekly-report.js?v=stage2-4';
 import { createChecklistPanel } from './checklist-panel.js?v=stage2-3';
 import { createProgressPanel } from './progress-panel.js?v=stage2-3';
 import { createExamPanel } from './exam-panel.js?v=stage2-3';

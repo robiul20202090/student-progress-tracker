@@ -21,11 +21,14 @@ import {
   fingerprint,
   hasTeacherData,
   inferOfflineCloudKind,
+  mergeCloudAndLocalPayloads,
   pushTeacherAndGuardianSnapshots,
   readCloudMetaCache,
   safeSameOriginUrl,
-  saveCloudMetaCache
+  saveCloudMetaCache,
+  summarizePayload
 } from '../js/cloud-sync-core.js';
+import { saveExportFile } from '../js/platform-adapter.js';
 
 let app = null;
 let auth = null;
@@ -662,6 +665,7 @@ function renderCloudControl() {
 
     menu.querySelector('[data-cloud-sync-now]').onclick = async () => {
       closeCloudPopover();
+      try { sessionStorage.removeItem('spt-cloud-conflict-snoozed'); } catch { /* ignore */ }
       if (!navigator.onLine) {
         setStatus('err', t(lang, 'failed'), 'unavailable');
         toast(en ? 'No internet connection. Local data is safe.' : 'ইন্টারনেট সংযোগ নেই। স্থানীয় তথ্য নিরাপদ আছে।', 'error');
@@ -727,23 +731,71 @@ const markLocalDirty = () => localStorage.setItem(SYNC_DIRTY_KEY, '1');
 const clearLocalDirty = () => localStorage.removeItem(SYNC_DIRTY_KEY);
 const downloadCloudBackup = remote => {
   if (!remote) return false;
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(remote, null, 2)], { type: 'application/json' }));
-  link.download = `student-progress-cloud-before-local-upload-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  saveExportFile(
+    `student-progress-cloud-before-local-upload-${new Date().toISOString().slice(0, 10)}.json`,
+    JSON.stringify(remote, null, 2),
+    'application/json'
+  );
   return true;
 };
 const downloadLocalBackup = () => {
   const payload = full();
   if (!payload) return false;
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-  link.download = `student-progress-local-before-cloud-replace-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  saveExportFile(
+    `student-progress-local-before-cloud-replace-${new Date().toISOString().slice(0, 10)}.json`,
+    JSON.stringify(payload, null, 2),
+    'application/json'
+  );
   return true;
 };
+function promptCloudConflictDecision({ local, remote, localChanged, en }) {
+  const modal = document.getElementById('appModal');
+  const body = document.getElementById('modalBody');
+  const ls = summarizePayload(local);
+  const rs = summarizePayload(remote);
+  if (!modal || !body) return Promise.resolve('later');
+
+  const timeFmt = ms => (ms ? dateText(ms, en ? 'en' : 'bn') : (en ? 'Unknown' : 'অজানা'));
+  return new Promise(resolve => {
+    let settled = false;
+    const done = choice => {
+      if (settled) return;
+      settled = true;
+      modal.removeEventListener('close', onClose);
+      if (modal.open) modal.close();
+      body.innerHTML = '';
+      resolve(choice);
+    };
+    const onClose = () => done('later');
+    modal.addEventListener('close', onClose);
+
+    body.innerHTML = `<section class="modal-card wide">
+      <header>
+        <div><p>${en ? 'Cloud Sync Review' : 'ক্লাউড সিঙ্ক যাচাই'}</p><h2>${localChanged ? (en ? 'Both device & cloud have updates' : 'এই ডিভাইস ও ক্লাউডে আলাদা তথ্য রয়েছে') : (en ? 'Cloud has newer saved data' : 'ক্লাউডে ভিন্ন তথ্য পাওয়া গেছে')}</h2></div>
+        <button class="close-button" type="button" data-sync-choice="later">×</button>
+      </header>
+      <p class="data-note">${en ? 'Nothing is erased unless you choose replace. Recommended: Merge & Keep Newer combines students, batches, and latest lessons safely.' : 'আপনি না চাইলে কোনো তথ্য মুছবে না। পরামর্শ: "উভয় দিক মিলিয়ে সংরক্ষণ" বেছে নিলে দুই জায়গার শিক্ষার্থী, ব্যাচ ও সাম্প্রতিক পাঠ নিরাপদে যুক্ত হবে।'}</p>
+      <div class="guardian-scorecard" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:12px 0">
+        <article class="guardian-scorecard-item"><small>${en ? '📱 This Device' : '📱 এই ডিভাইস'}</small><strong>${ls.students} ${en ? 'students' : 'শিক্ষার্থী'} · ${ls.batches} ${en ? 'batches' : 'ব্যাচ'}</strong><span>${en ? 'Latest edit:' : 'শেষ পরিবর্তন:'} ${safe(timeFmt(ls.latestAt))}</span></article>
+        <article class="guardian-scorecard-item"><small>${en ? '☁️ Cloud Copy' : '☁️ ক্লাউড কপি'}</small><strong>${rs.students} ${en ? 'students' : 'শিক্ষার্থী'} · ${rs.batches} ${en ? 'batches' : 'ব্যাচ'}</strong><span>${en ? 'Latest edit:' : 'শেষ পরিবর্তন:'} ${safe(timeFmt(rs.latestAt))}</span></article>
+      </div>
+      <div style="display:grid;gap:8px">
+        <button type="button" class="btn teal" data-sync-choice="merge">🤝 ${en ? 'Merge Both & Keep Newer (Recommended)' : 'উভয় দিক মিলিয়ে সংরক্ষণ করুন (সাজেস্টেড)'}</button>
+        <button type="button" class="btn outline" data-sync-choice="local">📱 ${en ? 'Keep This Device & Upload to Cloud' : 'এই ডিভাইসের তথ্য রাখুন ও ক্লাউডে আপলোড করুন'}</button>
+        <button type="button" class="btn outline" data-sync-choice="cloud">☁️ ${en ? 'Replace Device with Cloud Copy' : 'ক্লাউডের কপি এই ডিভাইসে আনুন'}</button>
+      </div>
+      <footer style="display:flex;justify-content:flex-end;margin-top:10px">
+        <button type="button" class="mini-add" data-sync-choice="later">${en ? 'Decide Later' : 'পরে সিদ্ধান্ত নেব'}</button>
+      </footer>
+    </section>`;
+
+    if (!modal.open) modal.showModal();
+    body.onclick = e => {
+      const btn = e.target.closest('[data-sync-choice]');
+      if (btn) done(btn.dataset.syncChoice);
+    };
+  });
+}
 
 async function push() {
   if (!user || !dashboard()) return;
@@ -815,24 +867,28 @@ async function syncOnLogin() {
           clearLocalDirty();
         } else if (baseFingerprint && remoteFingerprint === baseFingerprint) {
           await push();
+        } else if (sessionStorage.getItem('spt-cloud-conflict-snoozed') === '1') {
+          conflictSkipped = true;
         } else {
           const localChanged = !baseFingerprint || localFingerprint !== baseFingerprint;
           const en = teacherLocale() === 'en';
-          const useCloud = confirm(localChanged
-            ? (en
-              ? 'This device and the cloud both have different data.\n\nOK = bring the cloud data to this device (a backup of this device is downloaded first).\nCancel = keep this device data and upload it to the cloud (a backup of the cloud copy is downloaded first).'
-              : 'এই ডিভাইস ও ক্লাউড—দুই জায়গাতেই আলাদা তথ্য আছে।\n\nঠিক আছে = ক্লাউডের তথ্য এই ডিভাইসে আনুন (আগে এই ডিভাইসের ব্যাকআপ ডাউনলোড হবে)।\nবাতিল = এই ডিভাইসের তথ্য রাখুন ও ক্লাউডে আপলোড করুন (আগে ক্লাউডের ব্যাকআপ ডাউনলোড হবে)।')
-            : (en
-              ? 'The cloud has newer data, and this device has no changes since the last sync.\n\nOK = bring the cloud data to this device (a backup of this device is downloaded first).\nCancel = leave this device as it is.'
-              : 'ক্লাউডে নতুন তথ্য আছে, আর শেষ সিঙ্কের পর এই ডিভাইসে কোনো পরিবর্তন হয়নি।\n\nঠিক আছে = ক্লাউডের তথ্য এই ডিভাইসে আনুন (আগে এই ডিভাইসের ব্যাকআপ ডাউনলোড হবে)।\nবাতিল = এই ডিভাইস যেমন আছে তেমনই থাকবে।'));
-          if (useCloud) {
+          const choice = await promptCloudConflictDecision({ local, remote, localChanged, en });
+          if (choice === 'merge') {
+            downloadLocalBackup();
+            const merged = mergeCloudAndLocalPayloads(local, remote);
+            applyCloudPayloadToStorage(merged);
+            await push();
+            toast(en ? 'Merged device & cloud data safely.' : 'এই ডিভাইস ও ক্লাউডের তথ্য নিরাপদে মার্জ হয়েছে।');
+          } else if (choice === 'cloud') {
             downloadLocalBackup();
             applyCloudPayloadToStorage(remote);
-            toast(en ? 'Cloud backup restored to this browser.' : 'ক্লাউড ব্যাকআপ এই ব্রাউজারে পুনরুদ্ধার হয়েছে।');
-          } else if (localChanged) {
+            toast(en ? 'Cloud backup restored to this device.' : 'ক্লাউড ব্যাকআপ এই ডিভাইসে পুনরুদ্ধার হয়েছে।');
+          } else if (choice === 'local') {
             downloadCloudBackup(remote);
             await push();
+            toast(en ? 'Kept this device data and uploaded to cloud.' : 'এই ডিভাইসের তথ্য রেখে ক্লাউডে আপলোড হয়েছে।');
           } else {
+            try { sessionStorage.setItem('spt-cloud-conflict-snoozed', '1'); } catch { /* ignore */ }
             conflictSkipped = true;
           }
         }
