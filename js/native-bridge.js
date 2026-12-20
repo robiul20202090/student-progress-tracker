@@ -101,6 +101,71 @@ function initGoogleAuthBridge() {
   } catch { /* ignore bridge lookup failure */ }
 }
 
+function initNotificationAndWidgetBridge() {
+  const bridge = globalThis.SPTAndroidBridge;
+  if (!bridge) return;
+
+  globalThis.SPTNativeNotify = ({ channel = 'guardian_alerts', id = 1001, title = '', body = '', action = 'guardian' } = {}) => {
+    try {
+      bridge.notify?.(String(channel), Number(id) || 1001, String(title || ''), String(body || ''), String(action || ''));
+    } catch { /* ignore notification bridge failure */ }
+  };
+
+  globalThis.SPTNativeSyncGuardianState = payload => {
+    try {
+      bridge.syncGuardianBridgeState?.(JSON.stringify(payload || {}));
+    } catch { /* ignore widget state sync failure */ }
+  };
+
+  globalThis.SPTNativeRequestNotifyPermission = () => {
+    try {
+      bridge.requestNotificationPermission?.();
+    } catch { /* ignore permission prompt error */ }
+  };
+
+  globalThis.SPTNativePinWidget = async () => {
+    try {
+      return Boolean(bridge.requestPinWidget?.());
+    } catch {
+      return false;
+    }
+  };
+
+  const dispatchLaunchAction = () => {
+    try {
+      const action = String(bridge.consumePendingLaunchAction?.() || '').trim();
+      if (!action) return;
+      const run = () => {
+        if (action === 'guardian') {
+          if (globalThis.SPTOnline?.openGuardianEntryHub) {
+            globalThis.SPTOnline.openGuardianEntryHub();
+            return true;
+          }
+          return false;
+        }
+        if (action === 'update') {
+          if (globalThis.SPTAppSupport?.checkForAppUpdate) {
+            globalThis.SPTAppSupport.checkForAppUpdate({ manual: true });
+            return true;
+          }
+          return false;
+        }
+        return true;
+      };
+      if (!run()) {
+        let tries = 0;
+        const t = setInterval(() => {
+          tries++;
+          if (run() || tries >= 25) clearInterval(t);
+        }, 180);
+      }
+    } catch { /* ignore launch action error */ }
+  };
+
+  globalThis.addEventListener('spt-native-action', dispatchLaunchAction);
+  setTimeout(dispatchLaunchAction, 750);
+}
+
 function initBackButton() {
   const { App } = plugins();
   if (!App?.addListener) return;
@@ -156,6 +221,7 @@ if (typeof document !== 'undefined') {
     initExportBridge();
     initPrintBridge();
     initGoogleAuthBridge();
+    initNotificationAndWidgetBridge();
     initBackButton();
     globalThis.addEventListener('spt-theme-changed', syncStatusBar);
     globalThis.Capacitor?.Plugins?.SplashScreen?.hide?.().catch?.(() => {});

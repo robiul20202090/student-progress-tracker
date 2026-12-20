@@ -7,8 +7,8 @@ import { getCapabilities, saveExportFile } from './platform-adapter.js';
 import { getPalette, getThemeMode } from './theme-controller.js';
 
 export const APP_VERSION_INFO = {
-  version: '1.0.6',
-  versionCode: 106,
+  version: '1.0.7',
+  versionCode: 107,
   metaUrl: 'https://robiul20202090.github.io/student-progress-tracker/downloads/apk-meta.json',
   downloadPageUrl: 'https://robiul20202090.github.io/student-progress-tracker/?downloadApk=1',
   issuesUrl: 'https://github.com/robiul20202090/student-progress-tracker/issues/new',
@@ -17,6 +17,7 @@ export const APP_VERSION_INFO = {
 
 const UPDATE_CHECK_AT_KEY = 'spt-last-update-check-at-v1';
 const UPDATE_DISMISSED_CODE_KEY = 'spt-dismissed-update-code-v1';
+const UPDATE_NOTIFIED_CODE_KEY = 'spt-notified-update-code-v1';
 const CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000;
 
 function isTrustedUpdateUrl(rawUrl) {
@@ -148,6 +149,17 @@ export async function checkForAppUpdate({ manual = false } = {}) {
     const remoteCode = Number(remote?.versionCode || 0);
     if (remoteCode > APP_VERSION_INFO.versionCode) {
       const dismissed = Number(localStorage.getItem(UPDATE_DISMISSED_CODE_KEY) || 0);
+      const notified = Number(localStorage.getItem(UPDATE_NOTIFIED_CODE_KEY) || 0);
+      if (!manual && notified !== remoteCode && typeof globalThis.SPTNativeNotify === 'function') {
+        try { localStorage.setItem(UPDATE_NOTIFIED_CODE_KEY, String(remoteCode)); } catch { /* ignore */ }
+        globalThis.SPTNativeNotify({
+          channel: 'app_updates',
+          id: 20000 + remoteCode,
+          title: en ? `New app update: v${remote.version}` : `নতুন অ্যাপ আপডেট এসেছে (v${remote.version})`,
+          body: en ? 'Tap to download the latest APK safely without losing data.' : 'ট্যাপ করে সর্বশেষ সংস্করণ ডাউনলোড করুন (আপনার ডেটা সুরক্ষিত থাকবে)।',
+          action: 'update'
+        });
+      }
       if (manual || dismissed !== remoteCode) {
         openUpdateAvailableModal(remote);
       }

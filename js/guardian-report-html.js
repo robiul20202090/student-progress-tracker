@@ -135,6 +135,41 @@ function stripChecklistPrivateFields(list) {
   return Array.isArray(list) ? list.map(cleanNode) : [];
 }
 
+export function partitionGuardianUpdates(updates = [], seenIds = [], { maxReadAgeDays = 30, maxReadItems = 25, nowMs = Date.now() } = {}) {
+  const list = Array.isArray(updates) ? updates : [];
+  const seenSet = new Set(Array.isArray(seenIds) ? seenIds : []);
+  const cutoffMs = nowMs - Math.max(1, Number(maxReadAgeDays) || 30) * 86400000;
+  const unread = [];
+  const readRecent = [];
+  let expiredReadCount = 0;
+  let undatedReadCount = 0;
+
+  for (const item of list) {
+    if (!item || !item.id) continue;
+    if (!seenSet.has(item.id)) {
+      unread.push(item);
+      continue;
+    }
+    const isoMs = item.dateIso ? Date.parse(`${item.dateIso}T12:00:00Z`) : NaN;
+    const rawMs = Number(item.updatedAtMs || 0);
+    const ts = Number.isFinite(isoMs) ? isoMs : (rawMs > 0 ? rawMs : 0);
+    const withinWindow = ts > 0 ? ts >= cutoffMs : undatedReadCount < 10;
+    if (withinWindow && readRecent.length < maxReadItems) {
+      if (ts === 0) undatedReadCount++;
+      readRecent.push(item);
+    } else {
+      expiredReadCount++;
+    }
+  }
+
+  return {
+    unread,
+    readRecent,
+    expiredReadCount,
+    prunedSeenIds: readRecent.map(item => item.id)
+  };
+}
+
 export function buildGuardianSnapshot(studentId, backup = null) {
   const dash = backup?.dashboard || parseJsonSafe(DASHBOARD_KEY) || {};
   const student = (dash.students || []).find(item => item.id === studentId);
@@ -158,6 +193,7 @@ export function buildGuardianSnapshot(studentId, backup = null) {
           monthId: month.id,
           monthName: month.name,
           dateIso,
+          updatedAtMs: Number(entry?.updatedAt || 0) || null,
           weekKey,
           weekIndex: index,
           day: entry.day,
@@ -169,6 +205,11 @@ export function buildGuardianSnapshot(studentId, backup = null) {
     });
   }));
   updates.reverse();
+  const maxSnapshotCutoff = Date.now() - 90 * 86400000;
+  const trimmedUpdates = updates.filter((u, idx) => {
+    const ms = u.dateIso ? Date.parse(`${u.dateIso}T12:00:00Z`) : Number(u.updatedAtMs || 0);
+    return idx < 25 || !ms || ms >= maxSnapshotCutoff;
+  }).slice(0, 60);
 
   return {
     student: {
@@ -220,7 +261,7 @@ export function buildGuardianSnapshot(studentId, backup = null) {
       })),
       routines: readStoredRoutines(backup)
     },
-    updates,
+    updates: trimmedUpdates,
     updatedAt: new Date().toISOString()
   };
 }

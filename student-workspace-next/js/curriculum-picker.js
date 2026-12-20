@@ -166,9 +166,10 @@ export async function openCurriculumPicker(options = {}) {
   const topicsHost = document.createElement('div');
   topicsHost.className = 'spt-curriculum-topics';
 
-  // Quick Save to Auto-Library OR Question Pattern Pack
+  // Quick Save to Auto-Library OR Question Pattern Pack (collapsed by default so choices get maximum screen space)
   const quickAddBox = document.createElement('div');
   quickAddBox.className = 'spt-quick-custom';
+  quickAddBox.hidden = true;
   const quickMode = document.createElement('select');
   quickMode.className = 'spt-curriculum-search';
   quickMode.innerHTML = `<option value="book">${bi('Auto-Library পাঠ', 'Auto-Library Topic')}</option><option value="pattern">${bi('প্রশ্নের ধরন (Pattern)', 'Question Pattern')}</option>`;
@@ -188,6 +189,17 @@ export async function openCurriculumPicker(options = {}) {
 
   // Footer
   const footer = document.createElement('footer');
+  const quickToggleBtn = document.createElement('button');
+  quickToggleBtn.type = 'button';
+  quickToggleBtn.className = 'spt-curriculum-manual spt-quick-toggle-btn';
+  quickToggleBtn.textContent = bi('＋ নতুন পাঠ যোগ', '＋ Add custom');
+  quickToggleBtn.onclick = () => {
+    quickAddBox.hidden = !quickAddBox.hidden;
+    quickToggleBtn.textContent = quickAddBox.hidden
+      ? bi('＋ নতুন পাঠ যোগ', '＋ Add custom')
+      : bi('✕ ফর্ম লুকান', '✕ Hide custom');
+    if (!quickAddBox.hidden) quickTitle.focus();
+  };
   const manualBtn = document.createElement('button');
   manualBtn.type = 'button';
   manualBtn.className = 'spt-curriculum-manual';
@@ -197,7 +209,7 @@ export async function openCurriculumPicker(options = {}) {
     if (options.input?.focus) options.input.focus();
     else if (typeof options.onManual === 'function') options.onManual();
   };
-  footer.appendChild(manualBtn);
+  footer.append(quickToggleBtn, manualBtn);
 
   section.append(header, banner, fieldsDiv, modeTabs, searchBar, topicsHost, quickAddBox, footer);
   modal.appendChild(section);
@@ -445,7 +457,6 @@ export async function openCurriculumPicker(options = {}) {
   searchInput.oninput = renderList;
 
   await loadSelection();
-  searchInput.focus();
 }
 
 globalThis.openCurriculumPicker = openCurriculumPicker;

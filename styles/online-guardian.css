@@ -11,3 +11,18 @@
 .guardian-alert.is-note{border-color:#9bd2c8;border-left-color:#0f5b5a;background:#eef8f5}
 .guardian-alert.is-note p,.guardian-alert.is-note h3{color:#0f5b5a}
 .guardian-alert.is-note button{background:#0f5b5a;border-color:#0f5b5a}
+.guardian-alert-head-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.guardian-mark-all-btn{border:1px solid #0f5b5a;background:#eef7f4;color:#0f5b5a;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.guardian-alert-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;justify-content:center}
+.guardian-alert-actions .guardian-mark-seen-btn{background:#fff;color:#0f5b5a;border:1px solid #0f5b5a}
+.guardian-alert.seen .guardian-alert-actions{flex-direction:row}
+.guardian-read-history{margin-top:10px;border:1px solid #dce8e3;border-radius:12px;background:#fafcf9;padding:8px 12px}
+.guardian-read-history>summary{cursor:pointer;font-weight:700;font-size:13px;color:#3c615b;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.guardian-read-history>summary::-webkit-details-marker{display:none}
+.guardian-read-history[open]>summary{padding-bottom:8px;border-bottom:1px solid #e4eeea;margin-bottom:8px}
+.guardian-read-history-list .guardian-alert{padding:10px 12px;margin:7px 0;opacity:.88}
+.guardian-widget-pin-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;padding:10px 13px;border:1px dashed #9fc5bc;border-radius:12px;background:#eef7f4;font-size:13px;color:#1b4d48}
+.guardian-widget-pin-bar button{border:1px solid #0f5b5a;border-radius:9px;background:#0f5b5a;color:#fff;padding:7px 11px;font-weight:700;font-size:12px;cursor:pointer}
+.guardian-rejected-history{margin-top:10px;border:1px dashed #d5e2de;border-radius:10px;padding:8px 10px;font-size:12px;color:#58716d}
+.guardian-rejected-history>summary{cursor:pointer;font-weight:700}
+@media(max-width:640px){.guardian-alert-actions{flex-direction:row;margin-top:10px}.guardian-alert-actions button{flex:1;margin-top:0!important}}
