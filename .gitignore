@@ -11,3 +11,4 @@ android-app/android/build/
 android-app/android/app/build/
 android-app/android/local.properties
 android-app/android/app/release/
+android-app/android/app/google-services.json

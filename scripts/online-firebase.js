@@ -743,6 +743,7 @@ function renderCloudControl() {
       user = null;
       saveCloudMetaCache({ signedIn: false, email: '', uid: '', kind: 'offline' });
       try {
+        await globalThis.SPTNativeGoogleSignOut?.().catch?.(() => {});
         const sdk = await ensureFirebase();
         await sdk.fbAuth.signOut(sdk.auth);
       } catch (_) {}

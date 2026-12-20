@@ -68,16 +68,32 @@ function initPrintBridge() {
   }
 }
 
+function isAuthCancellation(err) {
+  const text = String(err?.message || err?.code || err || '').toLowerCase();
+  return text.includes('cancel') || text.includes('dismissed') || text.includes('16:');
+}
+
 function initGoogleAuthBridge() {
   const { FirebaseAuthentication } = plugins();
   if (!FirebaseAuthentication?.signInWithGoogle) return;
   globalThis.SPTNativeGoogleAuth = async () => {
-    const result = await FirebaseAuthentication.signInWithGoogle();
+    let result;
+    try {
+      result = await FirebaseAuthentication.signInWithGoogle();
+    } catch (err) {
+      if (isAuthCancellation(err)) throw err;
+      result = await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
+    }
     return {
       idToken: result?.credential?.idToken || '',
       accessToken: result?.credential?.accessToken || '',
       user: result?.user || null
     };
+  };
+  globalThis.SPTNativeGoogleSignOut = async () => {
+    if (typeof FirebaseAuthentication.signOut === 'function') {
+      await FirebaseAuthentication.signOut();
+    }
   };
 }
 
