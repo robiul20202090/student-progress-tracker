@@ -60,6 +60,7 @@ export async function openCurriculumPicker(options = {}) {
 
   let currentCurriculum = normalizeCurriculum(options.studentCurriculum || new URLSearchParams(location.search).get('curriculum') || 'madrasa');
   let currentClass = parseClassNo(options.studentClass || new URLSearchParams(location.search).get('grade') || 1);
+  let currentGroup = options.studentGroup || options.group || new URLSearchParams(location.search).get('group') || '';
   const rawSubject = options.subjectName || '';
   let resolvedSubjectKey = CurriculumDB.resolveSubjectKey(rawSubject) || '';
 
@@ -280,7 +281,7 @@ export async function openCurriculumPicker(options = {}) {
     const patternData = CurriculumDB.getQuestionPatterns({
       curriculum: currentCurriculum,
       classNo: currentClass,
-      subjectName: rawSubject || chosenBook?.bookTitle || '',
+      subjectName: chosenBook?.bookTitle || rawSubject || '',
       subjectKey: activeSubjectKey
     });
     const patternMatches = (pickerTab === 'all' || pickerTab === 'pattern')
@@ -380,16 +381,28 @@ export async function openCurriculumPicker(options = {}) {
     const curRow = CURRICULA_ROWS.find(c => c.id === currentCurriculum);
     const curLabelText = (isEn() ? curRow?.nameEn : curRow?.nameBn) || currentCurriculum;
     badgeBook.textContent = `${curLabelText} · ${bi('শ্রেণি', 'Class')} ${num(currentClass)} · ${bi('লোড হচ্ছে…', 'Loading…')}`;
-    currentLoaded = await CurriculumDB.loadClassEdition({ curriculum: currentCurriculum, classNo: currentClass });
+    currentLoaded = await CurriculumDB.loadClassEdition({
+      curriculum: currentCurriculum,
+      classNo: currentClass,
+      group: currentClass >= 9 ? currentGroup : ''
+    });
 
     bookSelect.innerHTML = '';
     const books = currentLoaded.books || [];
+    const wantedPaper = CurriculumDB.detectPaperNo(rawSubject);
     if (books.length) {
       const allOpt = document.createElement('option');
       allOpt.value = '';
       allOpt.textContent = bi('সব বই', 'All books');
       bookSelect.appendChild(allOpt);
       let matchedId = '';
+      const normRaw = normalizeText(rawSubject);
+      const exactTitleHit = normRaw ? books.find(b => normalizeText(b.bookTitle) === normRaw) : null;
+      if (exactTitleHit) matchedId = exactTitleHit.id;
+      if (!matchedId && resolvedSubjectKey && wantedPaper) {
+        const paperHit = books.find(b => b.subjectKey === resolvedSubjectKey && (b.paper || CurriculumDB.detectPaperNo(b.bookTitle)) === wantedPaper);
+        if (paperHit) matchedId = paperHit.id;
+      }
       books.forEach(b => {
         const opt = document.createElement('option');
         opt.value = b.id;

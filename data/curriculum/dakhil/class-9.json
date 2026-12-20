@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "dataVersion": "2026-12-r1",
+  "curriculum": "madrasa",
+  "stream": "dakhil",
+  "academicYear": 2026,
+  "classNo": 9,
+  "placeholder": true,
+  "books": [
+    {
+      "id": "dakhil-c9-quran-tajweed",
+      "subjectKey": "quran-tajweed",
+      "bookTitle": "কুরআন মাজীদ ও তাজভীদ",
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-quran-tajweed-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "কুরআন মাজীদ ও তাজভীদ — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-hadith",
+      "subjectKey": "hadith",
+      "bookTitle": "হাদিস শরীফ",
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-hadith-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "হাদিস শরীফ — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-aqidah-fiqh",
+      "subjectKey": "aqidah-fiqh",
+      "bookTitle": "আকাইদ ও ফিকহ",
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-aqidah-fiqh-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "আকাইদ ও ফিকহ — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-arabic-1",
+      "subjectKey": "arabic",
+      "bookTitle": "আরবি ১ম পত্র",
+      "paper": 1,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-arabic-1-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "আরবি ১ম পত্র — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-arabic-2",
+      "subjectKey": "arabic",
+      "bookTitle": "আরবি ২য় পত্র (নাহু–সরফ)",
+      "paper": 2,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-arabic-2-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "আরবি ২য় পত্র (নাহু–সরফ) — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-bangla-1",
+      "subjectKey": "bangla",
+      "bookTitle": "বাংলা সাহিত্য (১ম পত্র)",
+      "paper": 1,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-bangla-1-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "বাংলা সাহিত্য (১ম পত্র) — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-bangla-2",
+      "subjectKey": "bangla",
+      "bookTitle": "বাংলা ভাষার ব্যাকরণ (২য় পত্র)",
+      "paper": 2,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-bangla-2-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "বাংলা ভাষার ব্যাকরণ (২য় পত্র) — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-english-1",
+      "subjectKey": "english",
+      "bookTitle": "English for Today (1st Paper)",
+      "paper": 1,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-english-1-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "English for Today (1st Paper) — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-english-2",
+      "subjectKey": "english",
+      "bookTitle": "English Grammar & Composition (2nd Paper)",
+      "paper": 2,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-english-2-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "English Grammar & Composition (2nd Paper) — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-math",
+      "subjectKey": "math",
+      "bookTitle": "গণিত",
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-math-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "গণিত — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-ict",
+      "subjectKey": "ict",
+      "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-ict-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "তথ্য ও যোগাযোগ প্রযুক্তি — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-physics",
+      "subjectKey": "physics",
+      "bookTitle": "পদার্থবিজ্ঞান",
+      "groups": [
+        "science"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-physics-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "পদার্থবিজ্ঞান — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-chemistry",
+      "subjectKey": "chemistry",
+      "bookTitle": "রসায়ন",
+      "groups": [
+        "science"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-chemistry-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "রসায়ন — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-biology",
+      "subjectKey": "biology",
+      "bookTitle": "জীববিজ্ঞান",
+      "groups": [
+        "science"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-biology-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "জীববিজ্ঞান — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-higher-math",
+      "subjectKey": "higher-math",
+      "bookTitle": "উচ্চতর গণিত",
+      "groups": [
+        "science"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-higher-math-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "উচ্চতর গণিত — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-islamic-history",
+      "subjectKey": "islamic-history",
+      "bookTitle": "ইসলামের ইতিহাস",
+      "groups": [
+        "general",
+        "muzabbid"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-islamic-history-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "ইসলামের ইতিহাস — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-civics",
+      "subjectKey": "civics",
+      "bookTitle": "পৌরনীতি ও নাগরিকতা",
+      "groups": [
+        "general"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-civics-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "পৌরনীতি ও নাগরিকতা — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dakhil-c9-tajweed",
+      "subjectKey": "tajweed",
+      "bookTitle": "তাজভীদ নসর ও নজম",
+      "groups": [
+        "muzabbid"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "dakhil-c9-tajweed-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "তাজভীদ নসর ও নজম — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    }
+  ]
+}

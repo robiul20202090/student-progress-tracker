@@ -1,0 +1,5358 @@
+{
+  "schema": 1,
+  "dataVersion": "2026-12-r3",
+  "curriculum": "general",
+  "stream": "general",
+  "academicYear": 2026,
+  "classNo": 7,
+  "placeholder": false,
+  "source": "nctb-2026-pdf",
+  "books": [
+    {
+      "id": "general-c7-bangla-1",
+      "subjectKey": "bangla",
+      "bookTitle": "সপ্তবর্ণা (বাংলা ১ম পত্র)",
+      "paper": 1,
+      "structure": "বিভাগ (গদ্য/কবিতা) -> পাঠ",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c7-bn1-godyo",
+          "kind": "বিভাগ",
+          "number": "ক",
+          "title": "ক. গদ্য",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-bn1-g1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "কাবুলিওয়ালা — রবীন্দ্রনাথ ঠাকুর",
+              "page": "১"
+            },
+            {
+              "id": "gen-c7-bn1-g2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "লখার একুশে — আবুবকর সিদ্দিক",
+              "page": "৯"
+            },
+            {
+              "id": "gen-c7-bn1-g3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "মরু-ভাস্কর — হবীবুল্লাহ বাহার",
+              "page": "১৪"
+            },
+            {
+              "id": "gen-c7-bn1-g4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "শব্দ থেকে কবিতা — হুমায়ুন আজাদ",
+              "page": "১৯"
+            },
+            {
+              "id": "gen-c7-bn1-g5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাখি — লীলা মজুমদার",
+              "page": "২৪"
+            },
+            {
+              "id": "gen-c7-bn1-g6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পিতৃপুরুষের গল্প — হারুন হাবীব",
+              "page": "৩২"
+            },
+            {
+              "id": "gen-c7-bn1-g7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "ছবির রং — হাশেম খান",
+              "page": "৩৯"
+            },
+            {
+              "id": "gen-c7-bn1-g8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "সেই ছেলেটি — মামুনুর রশীদ",
+              "page": "৪৪"
+            },
+            {
+              "id": "gen-c7-bn1-g9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "বহু জাতিসত্তার দেশ- বাংলাদেশ — এ. কে. শেরাম",
+              "page": "৫০"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bn1-kobita",
+          "kind": "বিভাগ",
+          "number": "খ",
+          "title": "খ. কবিতা",
+          "page": "৫৭",
+          "children": [
+            {
+              "id": "gen-c7-bn1-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "নতুন দেশ — রবীন্দ্রনাথ ঠাকুর",
+              "page": "৫৭"
+            },
+            {
+              "id": "gen-c7-bn1-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "কুলি-মজুর — কাজী নজরুল ইসলাম",
+              "page": "৬২"
+            },
+            {
+              "id": "gen-c7-bn1-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "আমার বাড়ি — জসীমউদ্‌দীন",
+              "page": "৬৬"
+            },
+            {
+              "id": "gen-c7-bn1-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "শ্রাবণে — সুকুমার রায়",
+              "page": "৭১"
+            },
+            {
+              "id": "gen-c7-bn1-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "গরবিনী মা-জননী — সিকান্দার আবু জাফর",
+              "page": "৭৫"
+            },
+            {
+              "id": "gen-c7-bn1-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "সাম্য — সুফিয়া কামাল",
+              "page": "৮০"
+            },
+            {
+              "id": "gen-c7-bn1-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "মেলা — আহসান হাবীব",
+              "page": "৮৩"
+            },
+            {
+              "id": "gen-c7-bn1-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "এই অক্ষরে — মহাদেব সাহা",
+              "page": "৮৭"
+            },
+            {
+              "id": "gen-c7-bn1-p9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "সিঁথি — হাসান রোবায়েত",
+              "page": "৯২"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-bangla-rapid",
+      "subjectKey": "bangla-rapid",
+      "bookTitle": "আনন্দপাঠ (দ্রুতপঠন)",
+      "paper": 1,
+      "structure": "পাঠ (গল্প ও নাটিকা)",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "gen-c7-rapid-1",
+          "kind": "পাঠ",
+          "number": "১",
+          "title": "তোতা-কাহিনি — রবীন্দ্রনাথ ঠাকুর",
+          "page": "১-৫"
+        },
+        {
+          "id": "gen-c7-rapid-2",
+          "kind": "পাঠ",
+          "number": "২",
+          "title": "তিল — জসীমউদ্‌দীন",
+          "page": "৬-১০"
+        },
+        {
+          "id": "gen-c7-rapid-3",
+          "kind": "পাঠ",
+          "number": "৩",
+          "title": "দুখু গোয়ালের অভিমান — শওকত ওসমান",
+          "page": "১১-১৫"
+        },
+        {
+          "id": "gen-c7-rapid-4",
+          "kind": "পাঠ",
+          "number": "৪",
+          "title": "তিব্বত — মোতাহের হোসেন চৌধুরী",
+          "page": "১৬-২৪"
+        },
+        {
+          "id": "gen-c7-rapid-5",
+          "kind": "পাঠ",
+          "number": "৫",
+          "title": "পণ্য দোলার জোয়ার — মাহবুবুল হক",
+          "page": "২৫-৩১"
+        },
+        {
+          "id": "gen-c7-rapid-6",
+          "kind": "পাঠ",
+          "number": "৬",
+          "title": "কেরুনি — হান্স ক্রিশ্চিয়ান অ্যান্ডারসন (অনুবাদ: নূরুল হুদা)",
+          "page": "৩২-৩৯"
+        },
+        {
+          "id": "gen-c7-rapid-7",
+          "kind": "পাঠ",
+          "number": "৭",
+          "title": "রিং সিন্ধু — উপেন্দ্রকিশোর রায়চৌধুরী (রূপান্তর: আনোয়ারা হক)",
+          "page": "৪০-৪৭"
+        },
+        {
+          "id": "gen-c7-rapid-8",
+          "kind": "পাঠ",
+          "number": "৮",
+          "title": "তুষারমানব পিপলু — আবু রুশদ",
+          "page": "৪৮-৫৭"
+        },
+        {
+          "id": "gen-c7-rapid-9",
+          "kind": "পাঠ",
+          "number": "৯",
+          "title": "ভাঙা নূপুর — কাজী নজরুল ইসলাম",
+          "page": "৫৮-৬৮"
+        }
+      ]
+    },
+    {
+      "id": "general-c7-bangla-2",
+      "subjectKey": "bangla",
+      "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+      "paper": 2,
+      "structure": "বিভাগ -> অধ্যায় -> পাঠ",
+      "maxDepth": 3,
+      "nodes": [
+        {
+          "id": "gen-c7-bn2-byakaran",
+          "kind": "বিভাগ",
+          "number": "ক",
+          "title": "ক. ব্যাকরণ অংশ",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-bn2-ch1",
+              "kind": "অধ্যায়",
+              "number": "১",
+              "title": "অধ্যায় ১: ভাষা",
+              "page": "১-৯"
+            },
+            {
+              "id": "gen-c7-bn2-ch2",
+              "kind": "অধ্যায়",
+              "number": "২",
+              "title": "অধ্যায় ২: ব্যাকরণ",
+              "page": "১০-১১"
+            },
+            {
+              "id": "gen-c7-bn2-ch3",
+              "kind": "অধ্যায়",
+              "number": "৩",
+              "title": "অধ্যায় ৩: ধ্বনি ও বর্ণ",
+              "page": "১২-১৭"
+            },
+            {
+              "id": "gen-c7-bn2-ch4",
+              "kind": "অধ্যায়",
+              "number": "৪",
+              "title": "অধ্যায় ৪: সন্ধি",
+              "page": "১৮-২৬"
+            },
+            {
+              "id": "gen-c7-bn2-ch5",
+              "kind": "অধ্যায়",
+              "number": "৫",
+              "title": "অধ্যায় ৫: শব্দ ও পদ",
+              "page": "২৭",
+              "children": [
+                {
+                  "id": "gen-c7-bn2-ch5-1",
+                  "kind": "পাঠ",
+                  "number": "৫.১",
+                  "title": "কারক ও বিভক্তি",
+                  "page": "২৭-৩৪"
+                },
+                {
+                  "id": "gen-c7-bn2-ch5-2",
+                  "kind": "পাঠ",
+                  "number": "৫.২",
+                  "title": "সম্বন্ধ ও সম্বোধন পদ",
+                  "page": "৩৪-৩৮"
+                },
+                {
+                  "id": "gen-c7-bn2-ch5-3",
+                  "kind": "পাঠ",
+                  "number": "৫.৩",
+                  "title": "শব্দরূপ",
+                  "page": "৩৯-৪০"
+                },
+                {
+                  "id": "gen-c7-bn2-ch5-4",
+                  "kind": "পাঠ",
+                  "number": "৫.৪",
+                  "title": "বিশেষণের 'তর' ও 'তম'",
+                  "page": "৪১-৪২"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-bn2-ch6",
+              "kind": "অধ্যায়",
+              "number": "৬",
+              "title": "অধ্যায় ৬: শব্দগঠন",
+              "page": "৪৩",
+              "children": [
+                {
+                  "id": "gen-c7-bn2-ch6-1",
+                  "kind": "পাঠ",
+                  "number": "৬.১",
+                  "title": "উপসর্গযোগে শব্দগঠন",
+                  "page": "৪৫-৫২"
+                },
+                {
+                  "id": "gen-c7-bn2-ch6-2",
+                  "kind": "পাঠ",
+                  "number": "৬.২",
+                  "title": "প্রত্যয়যোগে শব্দগঠন",
+                  "page": "৫২-৫৭"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-bn2-ch7",
+              "kind": "অধ্যায়",
+              "number": "৭",
+              "title": "অধ্যায় ৭: বাক্য",
+              "page": "৫৮-৬২"
+            },
+            {
+              "id": "gen-c7-bn2-ch8",
+              "kind": "অধ্যায়",
+              "number": "৮",
+              "title": "অধ্যায় ৮: বিরামচিহ্ন",
+              "page": "৬৩-৬৭"
+            },
+            {
+              "id": "gen-c7-bn2-ch9",
+              "kind": "অধ্যায়",
+              "number": "৯",
+              "title": "অধ্যায় ৯: বানান",
+              "page": "৬৮-৭৩"
+            },
+            {
+              "id": "gen-c7-bn2-ch10",
+              "kind": "অধ্যায়",
+              "number": "১০",
+              "title": "অধ্যায় ১০: শব্দার্থ",
+              "page": "৭৪",
+              "children": [
+                {
+                  "id": "gen-c7-bn2-ch10-1",
+                  "kind": "পাঠ",
+                  "number": "১০.১",
+                  "title": "একই শব্দ বিভিন্ন অর্থে প্রয়োগ",
+                  "page": "৭৪-৭৮"
+                },
+                {
+                  "id": "gen-c7-bn2-ch10-2",
+                  "kind": "পাঠ",
+                  "number": "১০.২",
+                  "title": "বিপরীতার্থক শব্দ দিয়ে বাক্য রচনা",
+                  "page": "৭৯-৮২"
+                },
+                {
+                  "id": "gen-c7-bn2-ch10-3",
+                  "kind": "পাঠ",
+                  "number": "১০.৩",
+                  "title": "সমোচ্চারিত ভিন্নার্থক শব্দ দিয়ে বাক্য রচনা",
+                  "page": "৮২-৮৫"
+                },
+                {
+                  "id": "gen-c7-bn2-ch10-4",
+                  "kind": "পাঠ",
+                  "number": "১০.৪",
+                  "title": "এক কথায় প্রকাশ",
+                  "page": "৮৫-৮৮"
+                },
+                {
+                  "id": "gen-c7-bn2-ch10-5",
+                  "kind": "পাঠ",
+                  "number": "১০.৫",
+                  "title": "বাগধারা",
+                  "page": "৮৮-৯১"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bn2-nirmiti",
+          "kind": "বিভাগ",
+          "number": "খ",
+          "title": "খ. নির্মিতি অংশ",
+          "page": "৯২",
+          "children": [
+            {
+              "id": "gen-c7-bn2-ch11",
+              "kind": "অধ্যায়",
+              "number": "১১",
+              "title": "রচনা (১–১৩: আমাদের জাতীয় পতাকা .. সুন্দরবন)",
+              "page": "৯২-১১০"
+            },
+            {
+              "id": "gen-c7-bn2-n2",
+              "kind": "পাঠ",
+              "number": "",
+              "title": "অনুবাদ",
+              "page": "১১১"
+            },
+            {
+              "id": "gen-c7-bn2-n3",
+              "kind": "পাঠ",
+              "number": "",
+              "title": "সারমর্ম/সারাংশ",
+              "page": "১১২-১১৪"
+            },
+            {
+              "id": "gen-c7-bn2-n4",
+              "kind": "পাঠ",
+              "number": "",
+              "title": "ভাবসম্প্রসারণ",
+              "page": "১১৫-১২০"
+            },
+            {
+              "id": "gen-c7-bn2-n5",
+              "kind": "পাঠ",
+              "number": "",
+              "title": "আবেদনপত্র ও চিঠি",
+              "page": "১২১-১২৮"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-english-1",
+      "subjectKey": "english",
+      "bookTitle": "English For Today (1st Paper)",
+      "paper": 1,
+      "structure": "Unit -> Lesson",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c7-en1-u1",
+          "kind": "Unit",
+          "number": "1",
+          "title": "Unit 1: Attention, Please",
+          "page": "1",
+          "children": [
+            {
+              "id": "gen-c7-en1-u1-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: In the Classroom",
+              "page": "2"
+            },
+            {
+              "id": "gen-c7-en1-u1-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Outside School",
+              "page": "3"
+            },
+            {
+              "id": "gen-c7-en1-u1-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: In the House",
+              "page": "4"
+            },
+            {
+              "id": "gen-c7-en1-u1-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: In the Street",
+              "page": "5"
+            },
+            {
+              "id": "gen-c7-en1-u1-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: At a Bookshop",
+              "page": "7"
+            },
+            {
+              "id": "gen-c7-en1-u1-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: In a Restaurant",
+              "page": "8"
+            },
+            {
+              "id": "gen-c7-en1-u1-l7",
+              "kind": "Lesson",
+              "number": "7",
+              "title": "Lesson 7: At a Railway Station",
+              "page": "9"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-en1-u2",
+          "kind": "Unit",
+          "number": "2",
+          "title": "Unit 2: My Study Guide",
+          "page": "10",
+          "children": [
+            {
+              "id": "gen-c7-en1-u2-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Find Your Word",
+              "page": "11"
+            },
+            {
+              "id": "gen-c7-en1-u2-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Find Your Chapter",
+              "page": "13"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-en1-u3",
+          "kind": "Unit",
+          "number": "3",
+          "title": "Unit 3: What are Friends for?",
+          "page": "16",
+          "children": [
+            {
+              "id": "gen-c7-en1-u3-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Prize-giving Day at School",
+              "page": "17"
+            },
+            {
+              "id": "gen-c7-en1-u3-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Flora's First Day at School (1)",
+              "page": "19"
+            },
+            {
+              "id": "gen-c7-en1-u3-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Flora's First Day at School (2)",
+              "page": "21"
+            },
+            {
+              "id": "gen-c7-en1-u3-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: A Sad Day for Farabi",
+              "page": "23"
+            },
+            {
+              "id": "gen-c7-en1-u3-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: The Best Friend",
+              "page": "25"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-en1-u4",
+          "kind": "Unit",
+          "number": "4",
+          "title": "Unit 4: People Who Make a Difference",
+          "page": "26",
+          "children": [
+            {
+              "id": "gen-c7-en1-u4-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: A Teacher (1)",
+              "page": "27"
+            },
+            {
+              "id": "gen-c7-en1-u4-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: A Teacher(2)",
+              "page": "28"
+            },
+            {
+              "id": "gen-c7-en1-u4-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: A New Generation",
+              "page": "30"
+            },
+            {
+              "id": "gen-c7-en1-u4-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Whose Child is This?",
+              "page": "34"
+            },
+            {
+              "id": "gen-c7-en1-u4-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Fixed Price Shop",
+              "page": "36"
+            },
+            {
+              "id": "gen-c7-en1-u4-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: Morality Shop",
+              "page": "37"
+            },
+            {
+              "id": "gen-c7-en1-u4-l7",
+              "kind": "Lesson",
+              "number": "7",
+              "title": "Lesson 7: The Homemaker (1)",
+              "page": "39"
+            },
+            {
+              "id": "gen-c7-en1-u4-l8",
+              "kind": "Lesson",
+              "number": "8",
+              "title": "Lesson 8: The Homemaker (2)",
+              "page": "40"
+            },
+            {
+              "id": "gen-c7-en1-u4-l9",
+              "kind": "Lesson",
+              "number": "9",
+              "title": "Lesson 9: Hridoy Gets a Letter from His Cousin",
+              "page": "42"
+            },
+            {
+              "id": "gen-c7-en1-u4-l10",
+              "kind": "Lesson",
+              "number": "10",
+              "title": "Lesson 10: A Friend of the Poor",
+              "page": "43"
+            },
+            {
+              "id": "gen-c7-en1-u4-l11",
+              "kind": "Lesson",
+              "number": "11",
+              "title": "Lesson 11: Waiting for a Torch Bearer",
+              "page": "45"
+            },
+            {
+              "id": "gen-c7-en1-u4-l12",
+              "kind": "Lesson",
+              "number": "12",
+              "title": "Lesson 12: A Hospital Window",
+              "page": "46"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-en1-u5",
+          "kind": "Unit",
+          "number": "5",
+          "title": "Unit 5: Great Women to Remember",
+          "page": "48",
+          "children": [
+            {
+              "id": "gen-c7-en1-u5-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Begum Rokeya (1)",
+              "page": "49"
+            },
+            {
+              "id": "gen-c7-en1-u5-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Begum Rokeya (2)",
+              "page": "50"
+            },
+            {
+              "id": "gen-c7-en1-u5-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Helen Keller",
+              "page": "51"
+            },
+            {
+              "id": "gen-c7-en1-u5-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Two Women",
+              "page": "53"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-en1-u6",
+          "kind": "Unit",
+          "number": "6",
+          "title": "Unit 6: Leisure",
+          "page": "55",
+          "children": [
+            {
+              "id": "gen-c7-en1-u6-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: A Day in Zishan's Life",
+              "page": "56"
+            },
+            {
+              "id": "gen-c7-en1-u6-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Leisure",
+              "page": "57"
+            },
+            {
+              "id": "gen-c7-en1-u6-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: What are They Doing?",
+              "page": "58"
+            },
+            {
+              "id": "gen-c7-en1-u6-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Travelling by train (1)",
+              "page": "59"
+            },
+            {
+              "id": "gen-c7-en1-u6-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Travelling by Train (2)",
+              "page": "61"
+            },
+            {
+              "id": "gen-c7-en1-u6-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: From a Railway Carriage",
+              "page": "62"
+            },
+            {
+              "id": "gen-c7-en1-u6-l7",
+              "kind": "Lesson",
+              "number": "7",
+              "title": "Lesson 7: Under the Full Moon",
+              "page": "63"
+            },
+            {
+              "id": "gen-c7-en1-u6-l8",
+              "kind": "Lesson",
+              "number": "8",
+              "title": "Lesson 8: The Selfish Giant (1)",
+              "page": "65"
+            },
+            {
+              "id": "gen-c7-en1-u6-l9",
+              "kind": "Lesson",
+              "number": "9",
+              "title": "Lesson 9: The Selfish Giant (2)",
+              "page": "67"
+            },
+            {
+              "id": "gen-c7-en1-u6-l10",
+              "kind": "Lesson",
+              "number": "10",
+              "title": "Lesson 10: The Selfish Giant (3)",
+              "page": "68"
+            },
+            {
+              "id": "gen-c7-en1-u6-l11",
+              "kind": "Lesson",
+              "number": "11",
+              "title": "Lesson 11: The Selfish Giant (4)",
+              "page": "69"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-en1-u7",
+          "kind": "Unit",
+          "number": "7",
+          "title": "Unit 7: Games and Sports",
+          "page": "72",
+          "children": [
+            {
+              "id": "gen-c7-en1-u7-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Tales of Two Players (1)",
+              "page": "73"
+            },
+            {
+              "id": "gen-c7-en1-u7-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Tales of two players (2)",
+              "page": "76"
+            },
+            {
+              "id": "gen-c7-en1-u7-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: What Games and Sports do You Like?",
+              "page": "78"
+            },
+            {
+              "id": "gen-c7-en1-u7-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Sports Personalities",
+              "page": "80"
+            },
+            {
+              "id": "gen-c7-en1-u7-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Our Winners in the Global Arena",
+              "page": "82"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-en1-u8",
+          "kind": "Unit",
+          "number": "8",
+          "title": "Unit 8: Likes and Dislikes",
+          "page": "86",
+          "children": [
+            {
+              "id": "gen-c7-en1-u8-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: I Like Folk Songs",
+              "page": "87"
+            },
+            {
+              "id": "gen-c7-en1-u8-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Kobita's Village",
+              "page": "89"
+            },
+            {
+              "id": "gen-c7-en1-u8-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Paul Visits Sundarpur",
+              "page": "91"
+            },
+            {
+              "id": "gen-c7-en1-u8-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Paul Visits Kobita's House",
+              "page": "92"
+            },
+            {
+              "id": "gen-c7-en1-u8-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Paul and His Family",
+              "page": "94"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-en1-u9",
+          "kind": "Unit",
+          "number": "9",
+          "title": "Unit 9: Climate Change",
+          "page": "98",
+          "children": [
+            {
+              "id": "gen-c7-en1-u9-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Planet Earth in Crisis",
+              "page": "99"
+            },
+            {
+              "id": "gen-c7-en1-u9-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: What Happens in Bangladesh?",
+              "page": "102"
+            },
+            {
+              "id": "gen-c7-en1-u9-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: What Can We Do?",
+              "page": "105"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-english-2",
+      "subjectKey": "english",
+      "bookTitle": "English Grammar and Composition (2nd Paper)",
+      "paper": 2,
+      "structure": "Part -> Unit",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c7-en2-partA",
+          "kind": "Part",
+          "number": "A",
+          "title": "Part A: Grammar",
+          "page": "1",
+          "children": [
+            {
+              "id": "gen-c7-en2-u1",
+              "kind": "Unit",
+              "number": "1",
+              "title": "Unit 1: Parts of Speech",
+              "page": "1"
+            },
+            {
+              "id": "gen-c7-en2-u2",
+              "kind": "Unit",
+              "number": "2",
+              "title": "Unit 2: Modals",
+              "page": "12"
+            },
+            {
+              "id": "gen-c7-en2-u3",
+              "kind": "Unit",
+              "number": "3",
+              "title": "Unit 3: The Tense",
+              "page": "16"
+            },
+            {
+              "id": "gen-c7-en2-u4",
+              "kind": "Unit",
+              "number": "4",
+              "title": "Unit 4: Forms of Verbs",
+              "page": "30"
+            },
+            {
+              "id": "gen-c7-en2-u5",
+              "kind": "Unit",
+              "number": "5",
+              "title": "Unit 5: More about Adjectives",
+              "page": "49"
+            },
+            {
+              "id": "gen-c7-en2-u6",
+              "kind": "Unit",
+              "number": "6",
+              "title": "Unit 6: More about Adverbs",
+              "page": "58"
+            },
+            {
+              "id": "gen-c7-en2-u7",
+              "kind": "Unit",
+              "number": "7",
+              "title": "Unit 7: More about Prepositions",
+              "page": "65"
+            },
+            {
+              "id": "gen-c7-en2-u8",
+              "kind": "Unit",
+              "number": "8",
+              "title": "Unit 8: Linking Words",
+              "page": "79"
+            },
+            {
+              "id": "gen-c7-en2-u9",
+              "kind": "Unit",
+              "number": "9",
+              "title": "Unit 9: Introducing Articles",
+              "page": "83"
+            },
+            {
+              "id": "gen-c7-en2-u10",
+              "kind": "Unit",
+              "number": "10",
+              "title": "Unit 10: Possessives",
+              "page": "90"
+            },
+            {
+              "id": "gen-c7-en2-u11",
+              "kind": "Unit",
+              "number": "11",
+              "title": "Unit 11: The Sentence",
+              "page": "95"
+            },
+            {
+              "id": "gen-c7-en2-u12",
+              "kind": "Unit",
+              "number": "12",
+              "title": "Unit 12: Introductory 'There'",
+              "page": "113"
+            },
+            {
+              "id": "gen-c7-en2-u13",
+              "kind": "Unit",
+              "number": "13",
+              "title": "Unit 13: There isn't/ There aren't",
+              "page": "119"
+            },
+            {
+              "id": "gen-c7-en2-u14",
+              "kind": "Unit",
+              "number": "14",
+              "title": "Unit 14: Infinitives, Gerunds and Participles",
+              "page": "124"
+            },
+            {
+              "id": "gen-c7-en2-u15",
+              "kind": "Unit",
+              "number": "15",
+              "title": "Unit 15: Capitalization and Punctuation",
+              "page": "130"
+            },
+            {
+              "id": "gen-c7-en2-u16",
+              "kind": "Unit",
+              "number": "16",
+              "title": "Unit 16: Direct Speech and Indirect Speech",
+              "page": "136"
+            },
+            {
+              "id": "gen-c7-en2-u17",
+              "kind": "Unit",
+              "number": "17",
+              "title": "Unit 17: Voice",
+              "page": "148"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-en2-partB",
+          "kind": "Part",
+          "number": "B",
+          "title": "Part B: Composition",
+          "page": "166",
+          "children": [
+            {
+              "id": "gen-c7-en2-u18",
+              "kind": "Unit",
+              "number": "18",
+              "title": "Unit 18: Writing Paragraphs",
+              "page": "166"
+            },
+            {
+              "id": "gen-c7-en2-u19",
+              "kind": "Unit",
+              "number": "19",
+              "title": "Unit 19: Letter Writing",
+              "page": "178"
+            },
+            {
+              "id": "gen-c7-en2-sq",
+              "kind": "পাঠ",
+              "number": "",
+              "title": "NCTB Sample Question & Guidelines",
+              "page": "191"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-math",
+      "subjectKey": "math",
+      "bookTitle": "গণিত",
+      "structure": "অধ্যায় -> অনুশীলনী / বিভাগ -> উপ-অধ্যায়",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c7-math-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "অধ্যায় ১: মূলদ ও অমূলদ সংখ্যা",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-math-s1-1",
+              "kind": "বিভাগ",
+              "number": "১.১",
+              "title": "১.১ বর্গ ও বর্গমূল",
+              "page": "১"
+            },
+            {
+              "id": "gen-c7-math-s1-2",
+              "kind": "বিভাগ",
+              "number": "১.২",
+              "title": "১.২ পূর্ণবর্গ সংখ্যা",
+              "page": "২"
+            },
+            {
+              "id": "gen-c7-math-s1-3",
+              "kind": "বিভাগ",
+              "number": "১.৩",
+              "title": "১.৩ ভাগের সাহায্যে বর্গমূল নির্ণয়",
+              "page": "৫"
+            },
+            {
+              "id": "gen-c7-math-ex1-1",
+              "kind": "অনুশীলনী",
+              "number": "১.১",
+              "title": "অনুশীলনী ১.১",
+              "page": "৮"
+            },
+            {
+              "id": "gen-c7-math-s1-4",
+              "kind": "বিভাগ",
+              "number": "১.৪",
+              "title": "১.৪ দশমিক ভগ্নাংশের বর্গমূল নির্ণয়",
+              "page": "৮"
+            },
+            {
+              "id": "gen-c7-math-s1-5",
+              "kind": "বিভাগ",
+              "number": "১.৫",
+              "title": "১.৫ পূর্ণবর্গ ভগ্নাংশ",
+              "page": "১০"
+            },
+            {
+              "id": "gen-c7-math-s1-6",
+              "kind": "বিভাগ",
+              "number": "১.৬",
+              "title": "১.৬ ভগ্নাংশের বর্গমূল",
+              "page": "১০"
+            },
+            {
+              "id": "gen-c7-math-s1-7",
+              "kind": "বিভাগ",
+              "number": "১.৭",
+              "title": "১.৭ মূলদ ও অমূলদ সংখ্যা",
+              "page": "১১"
+            },
+            {
+              "id": "gen-c7-math-s1-8",
+              "kind": "বিভাগ",
+              "number": "১.৮",
+              "title": "১.৮ সংখ্যারেখায় মূলদ ও অমূলদ সংখ্যাকে প্রকাশ",
+              "page": "১২"
+            },
+            {
+              "id": "gen-c7-math-ex1-2",
+              "kind": "অনুশীলনী",
+              "number": "১.২",
+              "title": "অনুশীলনী ১.২",
+              "page": "১৫"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch2",
+          "kind": "অধ্যায়",
+          "number": "২",
+          "title": "অধ্যায় ২: সমানুপাত ও লাভ-ক্ষতি",
+          "page": "১৮",
+          "children": [
+            {
+              "id": "gen-c7-math-s2-1",
+              "kind": "বিভাগ",
+              "number": "২.১",
+              "title": "২.১ বহু রাশিক অনুপাত ও ধারাবাহিক অনুপাত",
+              "page": "১৮"
+            },
+            {
+              "id": "gen-c7-math-s2-2",
+              "kind": "বিভাগ",
+              "number": "২.২",
+              "title": "২.২ সমানুপাত",
+              "page": "১৯"
+            },
+            {
+              "id": "gen-c7-math-ex2-1",
+              "kind": "অনুশীলনী",
+              "number": "২.১",
+              "title": "অনুশীলনী ২.১",
+              "page": "২৪"
+            },
+            {
+              "id": "gen-c7-math-s2-3",
+              "kind": "বিভাগ",
+              "number": "২.৩",
+              "title": "২.৩ লাভ-ক্ষতি",
+              "page": "২৫"
+            },
+            {
+              "id": "gen-c7-math-ex2-2",
+              "kind": "অনুশীলনী",
+              "number": "২.২",
+              "title": "অনুশীলনী ২.২",
+              "page": "৩১"
+            },
+            {
+              "id": "gen-c7-math-s2-4",
+              "kind": "বিভাগ",
+              "number": "২.৪",
+              "title": "২.৪ গতি বিষয়ক সমস্যা",
+              "page": "৩২"
+            },
+            {
+              "id": "gen-c7-math-ex2-3",
+              "kind": "অনুশীলনী",
+              "number": "২.৩",
+              "title": "অনুশীলনী ২.৩",
+              "page": "৩৫"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch3",
+          "kind": "অধ্যায়",
+          "number": "৩",
+          "title": "অধ্যায় ৩: পরিমাপ",
+          "page": "৩৮",
+          "children": [
+            {
+              "id": "gen-c7-math-s3-1",
+              "kind": "বিভাগ",
+              "number": "৩.১",
+              "title": "৩.১ দৈর্ঘ্য পরিমাপ",
+              "page": "৩৮"
+            },
+            {
+              "id": "gen-c7-math-s3-2",
+              "kind": "বিভাগ",
+              "number": "৩.২",
+              "title": "৩.২ ক্ষেত্রফল পরিমাপ",
+              "page": "৪০"
+            },
+            {
+              "id": "gen-c7-math-s3-3",
+              "kind": "বিভাগ",
+              "number": "৩.৩",
+              "title": "৩.৩ ওজন পরিমাপ",
+              "page": "৪১"
+            },
+            {
+              "id": "gen-c7-math-s3-4",
+              "kind": "বিভাগ",
+              "number": "৩.৪",
+              "title": "৩.৪ তরল পদার্থের আয়তন পরিমাপ",
+              "page": "৪২"
+            },
+            {
+              "id": "gen-c7-math-ex3",
+              "kind": "অনুশীলনী",
+              "number": "৩",
+              "title": "অনুশীলনী ৩",
+              "page": "৪৭"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch4",
+          "kind": "অধ্যায়",
+          "number": "৪",
+          "title": "অধ্যায় ৪: বীজগণিতীয় রাশির গুণ ও ভাগ",
+          "page": "৫০",
+          "children": [
+            {
+              "id": "gen-c7-math-s4-1",
+              "kind": "বিভাগ",
+              "number": "৪.১",
+              "title": "৪.১ বীজগণিতীয় রাশির গুণ",
+              "page": "৫০"
+            },
+            {
+              "id": "gen-c7-math-s4-2",
+              "kind": "বিভাগ",
+              "number": "৪.২",
+              "title": "৪.২ চিহ্নযুক্ত রাশির গুণ",
+              "page": "৫১"
+            },
+            {
+              "id": "gen-c7-math-s4-3",
+              "kind": "বিভাগ",
+              "number": "৪.৩",
+              "title": "৪.৩ একপদী রাশিকে একপদী রাশি দ্বারা গুণ",
+              "page": "৫২"
+            },
+            {
+              "id": "gen-c7-math-s4-4",
+              "kind": "বিভাগ",
+              "number": "৪.৪",
+              "title": "৪.৪ বহুপদী রাশিকে একপদী রাশি দ্বারা গুণ",
+              "page": "৫৩"
+            },
+            {
+              "id": "gen-c7-math-s4-5",
+              "kind": "বিভাগ",
+              "number": "৪.৫",
+              "title": "৪.৫ বহুপদী রাশিকে বহুপদী রাশি দ্বারা গুণ",
+              "page": "৫৪"
+            },
+            {
+              "id": "gen-c7-math-ex4-1",
+              "kind": "অনুশীলনী",
+              "number": "৪.১",
+              "title": "অনুশীলনী ৪.১",
+              "page": "৫৭"
+            },
+            {
+              "id": "gen-c7-math-s4-6",
+              "kind": "বিভাগ",
+              "number": "৪.৬",
+              "title": "৪.৬ বীজগণিতীয় রাশির ভাগ",
+              "page": "৫৭"
+            },
+            {
+              "id": "gen-c7-math-s4-7",
+              "kind": "বিভাগ",
+              "number": "৪.৭",
+              "title": "৪.৭ চিহ্নযুক্ত রাশির ভাগ",
+              "page": "৫৮"
+            },
+            {
+              "id": "gen-c7-math-s4-8",
+              "kind": "বিভাগ",
+              "number": "৪.৮",
+              "title": "৪.৮ একপদী রাশিকে একপদী রাশি দ্বারা ভাগ",
+              "page": "৫৮"
+            },
+            {
+              "id": "gen-c7-math-s4-9",
+              "kind": "বিভাগ",
+              "number": "৪.৯",
+              "title": "৪.৯ বহুপদী রাশিকে একপদী রাশি দ্বারা ভাগ",
+              "page": "৫৯"
+            },
+            {
+              "id": "gen-c7-math-s4-10",
+              "kind": "বিভাগ",
+              "number": "৪.১০",
+              "title": "৪.১০ বহুপদী রাশিকে বহুপদী রাশি দ্বারা ভাগ",
+              "page": "৬১"
+            },
+            {
+              "id": "gen-c7-math-ex4-2",
+              "kind": "অনুশীলনী",
+              "number": "৪.২",
+              "title": "অনুশীলনী ৪.২",
+              "page": "৬৩"
+            },
+            {
+              "id": "gen-c7-math-s4-11",
+              "kind": "বিভাগ",
+              "number": "৪.১১",
+              "title": "৪.১১ বন্ধনীর ব্যবহার",
+              "page": "৬৪"
+            },
+            {
+              "id": "gen-c7-math-ex4-3",
+              "kind": "অনুশীলনী",
+              "number": "৪.৩",
+              "title": "অনুশীলনী ৪.৩",
+              "page": "৬৬"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch5",
+          "kind": "অধ্যায়",
+          "number": "৫",
+          "title": "অধ্যায় ৫: বীজগণিতীয় সূত্রাবলি ও প্রয়োগ",
+          "page": "৬৯",
+          "children": [
+            {
+              "id": "gen-c7-math-s5-1",
+              "kind": "বিভাগ",
+              "number": "৫.১",
+              "title": "৫.১ বীজগণিতীয় সূত্রাবলি",
+              "page": "৬৯"
+            },
+            {
+              "id": "gen-c7-math-ex5-1",
+              "kind": "অনুশীলনী",
+              "number": "৫.১",
+              "title": "অনুশীলনী ৫.১",
+              "page": "৭৪"
+            },
+            {
+              "id": "gen-c7-math-ex5-2",
+              "kind": "অনুশীলনী",
+              "number": "৫.২",
+              "title": "অনুশীলনী ৫.২",
+              "page": "৭৬"
+            },
+            {
+              "id": "gen-c7-math-s5-2",
+              "kind": "বিভাগ",
+              "number": "৫.২",
+              "title": "৫.২ বীজগণিতীয় রাশির উৎপাদক",
+              "page": "৭৬"
+            },
+            {
+              "id": "gen-c7-math-ex5-3",
+              "kind": "অনুশীলনী",
+              "number": "৫.৩",
+              "title": "অনুশীলনী ৫.৩",
+              "page": "৭৯"
+            },
+            {
+              "id": "gen-c7-math-s5-3",
+              "kind": "বিভাগ",
+              "number": "৫.৩",
+              "title": "৫.৩ ভাজ্য, ভাজক, গুণনীয়ক ও গুণিতক",
+              "page": "৮০"
+            },
+            {
+              "id": "gen-c7-math-s5-4",
+              "kind": "বিভাগ",
+              "number": "৫.৪",
+              "title": "৫.৪ গরিষ্ঠ সাধারণ গুণনীয়ক (গ.সা.গু.)",
+              "page": "৮০"
+            },
+            {
+              "id": "gen-c7-math-s5-5",
+              "kind": "বিভাগ",
+              "number": "৫.৫",
+              "title": "৫.৫ লঘিষ্ঠ সাধারণ গুণিতক (ল.সা.গু.)",
+              "page": "৮২"
+            },
+            {
+              "id": "gen-c7-math-ex5-4",
+              "kind": "অনুশীলনী",
+              "number": "৫.৪",
+              "title": "অনুশীলনী ৫.৪",
+              "page": "৮৪"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch6",
+          "kind": "অধ্যায়",
+          "number": "৬",
+          "title": "অধ্যায় ৬: বীজগণিতীয় ভগ্নাংশ",
+          "page": "৮৯",
+          "children": [
+            {
+              "id": "gen-c7-math-s6-1",
+              "kind": "বিভাগ",
+              "number": "৬.১",
+              "title": "৬.১ ভগ্নাংশ",
+              "page": "৮৯"
+            },
+            {
+              "id": "gen-c7-math-s6-2",
+              "kind": "বিভাগ",
+              "number": "৬.২",
+              "title": "৬.২ সমতুল ভগ্নাংশ",
+              "page": "৯০"
+            },
+            {
+              "id": "gen-c7-math-s6-3",
+              "kind": "বিভাগ",
+              "number": "৬.৩",
+              "title": "৬.৩ ভগ্নাংশের লঘুকরণ",
+              "page": "৯০"
+            },
+            {
+              "id": "gen-c7-math-s6-4",
+              "kind": "বিভাগ",
+              "number": "৬.৪",
+              "title": "৬.৪ সাধারণ হরবিশিষ্ট ভগ্নাংশ",
+              "page": "৯১"
+            },
+            {
+              "id": "gen-c7-math-ex6-1",
+              "kind": "অনুশীলনী",
+              "number": "৬.১",
+              "title": "অনুশীলনী ৬.১",
+              "page": "৯৪"
+            },
+            {
+              "id": "gen-c7-math-s6-5",
+              "kind": "বিভাগ",
+              "number": "৬.৫",
+              "title": "৬.৫ বীজগণিতীয় ভগ্নাংশের যোগ, বিয়োগ ও সরলীকরণ",
+              "page": "৯৫"
+            },
+            {
+              "id": "gen-c7-math-ex6-2",
+              "kind": "অনুশীলনী",
+              "number": "৬.২",
+              "title": "অনুশীলনী ৬.২",
+              "page": "৯৮"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch7",
+          "kind": "অধ্যায়",
+          "number": "৭",
+          "title": "অধ্যায় ৭: সরল সমীকরণ",
+          "page": "১০২",
+          "children": [
+            {
+              "id": "gen-c7-math-s7-1",
+              "kind": "বিভাগ",
+              "number": "৭.১",
+              "title": "৭.১ পূর্ব পাঠের পুনরালোচনা",
+              "page": "১০২"
+            },
+            {
+              "id": "gen-c7-math-s7-2",
+              "kind": "বিভাগ",
+              "number": "৭.২",
+              "title": "৭.২ সমীকরণের বিধিসমূহ",
+              "page": "১০৩"
+            },
+            {
+              "id": "gen-c7-math-ex7-1",
+              "kind": "অনুশীলনী",
+              "number": "৭.১",
+              "title": "অনুশীলনী ৭.১",
+              "page": "১০৭"
+            },
+            {
+              "id": "gen-c7-math-s7-3",
+              "kind": "বিভাগ",
+              "number": "৭.৩",
+              "title": "৭.৩ সরল সমীকরণ গঠন ও সমাধান",
+              "page": "১০৮"
+            },
+            {
+              "id": "gen-c7-math-ex7-2",
+              "kind": "অনুশীলনী",
+              "number": "৭.২",
+              "title": "অনুশীলনী ৭.২",
+              "page": "১১২"
+            },
+            {
+              "id": "gen-c7-math-s7-4",
+              "kind": "বিভাগ",
+              "number": "৭.৪",
+              "title": "৭.৪ স্থানাঙ্কের ধারণা",
+              "page": "১১৩"
+            },
+            {
+              "id": "gen-c7-math-s7-5",
+              "kind": "বিভাগ",
+              "number": "৭.৫",
+              "title": "৭.৫ বিন্দু পাতন",
+              "page": "১১৩"
+            },
+            {
+              "id": "gen-c7-math-s7-6",
+              "kind": "বিভাগ",
+              "number": "৭.৬",
+              "title": "৭.৬ লেখচিত্রে সমীকরণের সমাধান",
+              "page": "১১৫"
+            },
+            {
+              "id": "gen-c7-math-ex7-3",
+              "kind": "অনুশীলনী",
+              "number": "৭.৩",
+              "title": "অনুশীলনী ৭.৩",
+              "page": "১১৬"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch8",
+          "kind": "অধ্যায়",
+          "number": "৮",
+          "title": "অধ্যায় ৮: সমান্তরাল সরলরেখা",
+          "page": "১১৯",
+          "children": [
+            {
+              "id": "gen-c7-math-s8-1",
+              "kind": "বিভাগ",
+              "number": "৮.১",
+              "title": "৮.১ জ্যামিতিক যুক্তি পদ্ধতি",
+              "page": "১১৯"
+            },
+            {
+              "id": "gen-c7-math-s8-2",
+              "kind": "বিভাগ",
+              "number": "৮.২",
+              "title": "৮.২ ছেদক",
+              "page": "১২০"
+            },
+            {
+              "id": "gen-c7-math-s8-3",
+              "kind": "বিভাগ",
+              "number": "৮.৩",
+              "title": "৮.৩ জোড়া সমান্তরাল সরলরেখা",
+              "page": "১২১"
+            },
+            {
+              "id": "gen-c7-math-s8-4",
+              "kind": "বিভাগ",
+              "number": "৮.৪",
+              "title": "৮.৪ সমান্তরাল সরলরেখাদ্বয়ের ছেদক দ্বারা উৎপন্ন কোণসমূহ",
+              "page": "১২১"
+            },
+            {
+              "id": "gen-c7-math-ch8-thm1",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ১",
+              "title": "উপপাদ্য ১: দুটি সমান্তরাল সরলরেখাকে অপর একটি সরলরেখা ছেদ করলে একান্তর কোণ জোড়া সমান",
+              "page": "১২৩"
+            },
+            {
+              "id": "gen-c7-math-ex8",
+              "kind": "অনুশীলনী",
+              "number": "৮",
+              "title": "অনুশীলনী ৮",
+              "page": "১২৪"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch9",
+          "kind": "অধ্যায়",
+          "number": "৯",
+          "title": "অধ্যায় ৯: ত্রিভুজ",
+          "page": "১২৭",
+          "children": [
+            {
+              "id": "gen-c7-math-s9-1",
+              "kind": "বিভাগ",
+              "number": "৯.১",
+              "title": "৯.১ ত্রিভুজের মধ্যমা",
+              "page": "১২৭"
+            },
+            {
+              "id": "gen-c7-math-s9-2",
+              "kind": "বিভাগ",
+              "number": "৯.২",
+              "title": "৯.২ ত্রিভুজের উচ্চতা",
+              "page": "১২৮"
+            },
+            {
+              "id": "gen-c7-math-s9-3",
+              "kind": "বিভাগ",
+              "number": "৯.৩",
+              "title": "৯.৩ ত্রিভুজের বহিঃস্থ ও অন্তঃস্থ কোণ",
+              "page": "১২৮"
+            },
+            {
+              "id": "gen-c7-math-s9-4",
+              "kind": "বিভাগ",
+              "number": "৯.৪",
+              "title": "৯.৪ ত্রিভুজের তিন কোণের যোগফল",
+              "page": "১২৮"
+            },
+            {
+              "id": "gen-c7-math-ch9-thm1",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ১",
+              "title": "উপপাদ্য ১: ত্রিভুজের তিন কোণের সমষ্টি দুই সমকোণের সমান",
+              "page": "১২৯"
+            },
+            {
+              "id": "gen-c7-math-ex9-1",
+              "kind": "অনুশীলনী",
+              "number": "৯.১",
+              "title": "অনুশীলনী ৯.১",
+              "page": "১৩০"
+            },
+            {
+              "id": "gen-c7-math-s9-5",
+              "kind": "বিভাগ",
+              "number": "৯.৫",
+              "title": "৯.৫ ত্রিভুজের বাহু ও কোণের সম্পর্ক",
+              "page": "১৩১"
+            },
+            {
+              "id": "gen-c7-math-ch9-thm2",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ২",
+              "title": "উপপাদ্য ২: কোনো ত্রিভুজের একটি বাহু অপর একটি বাহু অপেক্ষা বৃহত্তর হলে, বৃহত্তর বাহুর বিপরীত কোণ ক্ষুদ্রতর বাহুর বিপরীত কোণ অপেক্ষা বৃহত্তর হবে",
+              "page": "১৩১"
+            },
+            {
+              "id": "gen-c7-math-ch9-thm3",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ৩",
+              "title": "উপপাদ্য ৩: কোনো ত্রিভুজের একটি কোণ অপর একটি কোণ অপেক্ষা বৃহত্তর হলে, বৃহত্তর কোণের বিপরীত বাহু ক্ষুদ্রতর কোণের বিপরীত বাহু অপেক্ষা বৃহত্তর",
+              "page": "১৩২"
+            },
+            {
+              "id": "gen-c7-math-s9-6",
+              "kind": "বিভাগ",
+              "number": "৯.৬",
+              "title": "৯.৬ ত্রিভুজের দুই বাহুর দৈর্ঘ্যের যোগফল",
+              "page": "১৩৩"
+            },
+            {
+              "id": "gen-c7-math-ch9-thm4",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ৪",
+              "title": "উপপাদ্য ৪: ত্রিভুজের যেকোনো দুই বাহুর দৈর্ঘ্যের সমষ্টি এর তৃতীয় বাহু অপেক্ষা বৃহত্তর",
+              "page": "১৩৪"
+            },
+            {
+              "id": "gen-c7-math-ex9-2",
+              "kind": "অনুশীলনী",
+              "number": "৯.২",
+              "title": "অনুশীলনী ৯.২",
+              "page": "১৩৪"
+            },
+            {
+              "id": "gen-c7-math-s9-7",
+              "kind": "বিভাগ",
+              "number": "৯.৭",
+              "title": "৯.৭ ত্রিভুজ অঙ্কন",
+              "page": "১৩৬"
+            },
+            {
+              "id": "gen-c7-math-ch9-con1",
+              "kind": "বিভাগ",
+              "number": "সম্পাদ্য ১",
+              "title": "সম্পাদ্য ১: কোনো ত্রিভুজের তিনটি বাহু দেওয়া আছে, ত্রিভুজটি আঁকতে হবে",
+              "page": "১৩৬"
+            },
+            {
+              "id": "gen-c7-math-ch9-con2",
+              "kind": "বিভাগ",
+              "number": "সম্পাদ্য ২",
+              "title": "সম্পাদ্য ২: কোনো ত্রিভুজের দুটি বাহু ও এদের অন্তর্ভুক্ত কোণ দেওয়া আছে, ত্রিভুজটি আঁকতে হবে",
+              "page": "১৩৮"
+            },
+            {
+              "id": "gen-c7-math-ch9-con3",
+              "kind": "বিভাগ",
+              "number": "সম্পাদ্য ৩",
+              "title": "সম্পাদ্য ৩: কোনো ত্রিভুজের একটি বাহু ও এর সংলগ্ন দুটি কোণ দেওয়া আছে, ত্রিভুজটি আঁকতে হবে",
+              "page": "১৩৮"
+            },
+            {
+              "id": "gen-c7-math-ch9-con4",
+              "kind": "বিভাগ",
+              "number": "সম্পাদ্য ৪",
+              "title": "সম্পাদ্য ৪: কোনো ত্রিভুজের দুটি কোণ এবং এদের একটির বিপরীত বাহু দেওয়া আছে, ত্রিভুজটি আঁকতে হবে",
+              "page": "১৩৯"
+            },
+            {
+              "id": "gen-c7-math-ch9-con5",
+              "kind": "বিভাগ",
+              "number": "সম্পাদ্য ৫",
+              "title": "সম্পাদ্য ৫: কোনো ত্রিভুজের দুটি বাহু এবং এদের একটির বিপরীত কোণ দেওয়া আছে, ত্রিভুজটি আঁকতে হবে",
+              "page": "১৪০"
+            },
+            {
+              "id": "gen-c7-math-ch9-con6",
+              "kind": "বিভাগ",
+              "number": "সম্পাদ্য ৬",
+              "title": "সম্পাদ্য ৬: কোনো সমকোণী ত্রিভুজের অতিভুজ ও অপর একটি বাহু দেওয়া আছে, ত্রিভুজটি আঁকতে হবে",
+              "page": "১৪১"
+            },
+            {
+              "id": "gen-c7-math-ex9-3",
+              "kind": "অনুশীলনী",
+              "number": "৯.৩",
+              "title": "অনুশীলনী ৯.৩",
+              "page": "১৪১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch10",
+          "kind": "অধ্যায়",
+          "number": "১০",
+          "title": "অধ্যায় ১০: সর্বসমতা ও সদৃশতা",
+          "page": "১৪৫",
+          "children": [
+            {
+              "id": "gen-c7-math-s10-1",
+              "kind": "বিভাগ",
+              "number": "১০.১",
+              "title": "১০.১ সর্বসমতা",
+              "page": "১৪৫"
+            },
+            {
+              "id": "gen-c7-math-s10-2",
+              "kind": "বিভাগ",
+              "number": "১০.২",
+              "title": "১০.২ ত্রিভুজের সর্বসমতা",
+              "page": "১৪৬"
+            },
+            {
+              "id": "gen-c7-math-ch10-thm1",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ১",
+              "title": "উপপাদ্য ১ (বাহু-কোণ-বাহু উপপাদ্য): যদি দুটি ত্রিভুজের একটির দুই বাহু যথাক্রমে অপরটির দুই বাহুর সমান হয় এবং বাহু দুটির অন্তর্ভুক্ত কোণ দুটি পরস্পর সমান হয়, তবে ত্রিভুজ দুটি সর্বসম",
+              "page": "১৪৭"
+            },
+            {
+              "id": "gen-c7-math-ex10-1",
+              "kind": "অনুশীলনী",
+              "number": "১০.১",
+              "title": "অনুশীলনী ১০.১",
+              "page": "১৪৮"
+            },
+            {
+              "id": "gen-c7-math-ch10-thm2",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ২",
+              "title": "উপপাদ্য ২ (বাহু-বাহু-বাহু উপপাদ্য): যদি একটি ত্রিভুজের তিন বাহু যথাক্রমে অপর একটি ত্রিভুজের তিন বাহুর সমান হয়, তবে ত্রিভুজ দুটি সর্বসম হবে",
+              "page": "১৪৯"
+            },
+            {
+              "id": "gen-c7-math-ch10-thm3",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ৩",
+              "title": "উপপাদ্য ৩ (কোণ-বাহু-কোণ উপপাদ্য): যদি একটি ত্রিভুজের দুটি কোণ ও এদের সংলগ্ন বাহু যথাক্রমে অপর একটি ত্রিভুজের দুটি কোণ ও এদের সংলগ্ন বাহুর সমান হয়, তবে ত্রিভুজ দুটি সর্বসম হবে",
+              "page": "১৫০"
+            },
+            {
+              "id": "gen-c7-math-ch10-thm4",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ৪",
+              "title": "উপপাদ্য ৪: প্রমাণ করো যে, কোনো ত্রিভুজের শিরঃকোণের সমদ্বিখণ্ডক যদি ভূমির উপর লম্ব হয়, তবে ত্রিভুজটি সমদ্বিবাহু",
+              "page": "১৫১"
+            },
+            {
+              "id": "gen-c7-math-ch10-thm5",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ৫",
+              "title": "উপপাদ্য ৫ (সমকোণী ত্রিভুজের অতিভুজ-বাহু উপপাদ্য): দুটি সমকোণী ত্রিভুজের অতিভুজদ্বয় সমান হলে এবং একটির এক বাহু অপরটির অপর এক বাহুর সমান হলে, ত্রিভুজদ্বয় সর্বসম হবে",
+              "page": "১৫১"
+            },
+            {
+              "id": "gen-c7-math-ex10-2",
+              "kind": "অনুশীলনী",
+              "number": "১০.২",
+              "title": "অনুশীলনী ১০.২",
+              "page": "১৫২"
+            },
+            {
+              "id": "gen-c7-math-s10-3",
+              "kind": "বিভাগ",
+              "number": "১০.৩",
+              "title": "১০.৩ সদৃশতা",
+              "page": "১৫৩"
+            },
+            {
+              "id": "gen-c7-math-s10-4",
+              "kind": "বিভাগ",
+              "number": "১০.৪",
+              "title": "১০.৪ সদৃশ ত্রিভুজ",
+              "page": "১৫৫"
+            },
+            {
+              "id": "gen-c7-math-s10-5",
+              "kind": "বিভাগ",
+              "number": "১০.৫",
+              "title": "১০.৫ ত্রিভুজের সদৃশতার শর্ত",
+              "page": "১৫৬"
+            },
+            {
+              "id": "gen-c7-math-s10-6",
+              "kind": "বিভাগ",
+              "number": "১০.৬",
+              "title": "১০.৬ সদৃশ চতুর্ভুজ",
+              "page": "১৫৭"
+            },
+            {
+              "id": "gen-c7-math-ch10-thm1b",
+              "kind": "বিভাগ",
+              "number": "উপপাদ্য ১",
+              "title": "উপপাদ্য ১: ABC সমবাহু ত্রিভুজের AD, BE ও CF তিনটি মধ্যমা",
+              "page": "১৫৮"
+            },
+            {
+              "id": "gen-c7-math-ex10-3",
+              "kind": "অনুশীলনী",
+              "number": "১০.৩",
+              "title": "অনুশীলনী ১০.৩",
+              "page": "১৫৯"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-math-ch11",
+          "kind": "অধ্যায়",
+          "number": "১১",
+          "title": "অধ্যায় ১১: তথ্য ও উপাত্ত",
+          "page": "১৬২",
+          "children": [
+            {
+              "id": "gen-c7-math-s11-1",
+              "kind": "বিভাগ",
+              "number": "১১.১",
+              "title": "১১.১ তথ্য ও উপাত্ত",
+              "page": "১৬২"
+            },
+            {
+              "id": "gen-c7-math-s11-2",
+              "kind": "বিভাগ",
+              "number": "১১.২",
+              "title": "১১.২ পরিসংখ্যান উপাত্ত",
+              "page": "১৬২"
+            },
+            {
+              "id": "gen-c7-math-s11-3",
+              "kind": "বিভাগ",
+              "number": "১১.৩",
+              "title": "১১.৩ অবিন্যস্ত ও বিন্যস্ত উপাত্ত",
+              "page": "১৬৩"
+            },
+            {
+              "id": "gen-c7-math-s11-4",
+              "kind": "বিভাগ",
+              "number": "১১.৪",
+              "title": "১১.৪ গণসংখ্যা আয়তলেখ",
+              "page": "১৬৫"
+            },
+            {
+              "id": "gen-c7-math-ex11",
+              "kind": "অনুশীলনী",
+              "number": "১১",
+              "title": "অনুশীলনী ১১",
+              "page": "১৬৭"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-ict",
+      "subjectKey": "ict",
+      "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+      "structure": "অধ্যায় -> পাঠ",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c7-ict-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "অধ্যায় ১: প্রাত্যহিক জীবনে তথ্য ও যোগাযোগ প্রযুক্তি",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-ict-ch1-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: ব্যক্তিজীবনে তথ্য ও যোগাযোগ প্রযুক্তি",
+              "page": "২"
+            },
+            {
+              "id": "gen-c7-ict-ch1-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: ব্যক্তিজীবনে তথ্য ও যোগাযোগ প্রযুক্তি",
+              "page": "৪"
+            },
+            {
+              "id": "gen-c7-ict-ch1-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: কর্মক্ষেত্রে তথ্য ও যোগাযোগ প্রযুক্তি",
+              "page": "৬"
+            },
+            {
+              "id": "gen-c7-ict-ch1-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: কর্মক্ষেত্রে তথ্য ও যোগাযোগ প্রযুক্তি",
+              "page": "৮"
+            },
+            {
+              "id": "gen-c7-ict-ch1-l5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫: কর্মক্ষেত্রে তথ্য ও যোগাযোগ প্রযুক্তি",
+              "page": "১০"
+            },
+            {
+              "id": "gen-c7-ict-ch1-l6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬: সমাজ জীবনে তথ্য ও যোগাযোগ প্রযুক্তি",
+              "page": "১২"
+            },
+            {
+              "id": "gen-c7-ict-ch1-l7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭: সমাজ জীবনে তথ্য ও যোগাযোগ প্রযুক্তি",
+              "page": "১৪"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-ict-ch2",
+          "kind": "অধ্যায়",
+          "number": "২",
+          "title": "অধ্যায় ২: কম্পিউটার-সংশ্লিষ্ট যন্ত্রপাতি",
+          "page": "১৭",
+          "children": [
+            {
+              "id": "gen-c7-ict-ch2-l8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮: ইনপুট ডিভাইস",
+              "page": "১৮"
+            },
+            {
+              "id": "gen-c7-ict-ch2-l9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ ৯: ইনপুট ডিভাইস",
+              "page": "২০"
+            },
+            {
+              "id": "gen-c7-ict-ch2-l10",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "পাঠ ১০: মেমোরি ও স্টোরেজ ডিভাইস",
+              "page": "২২"
+            },
+            {
+              "id": "gen-c7-ict-ch2-l11",
+              "kind": "পাঠ",
+              "number": "১১",
+              "title": "পাঠ ১১: স্টোরেজ ডিভাইস",
+              "page": "২৪"
+            },
+            {
+              "id": "gen-c7-ict-ch2-l12-13",
+              "kind": "পাঠ",
+              "number": "১২ ও ১৩",
+              "title": "পাঠ ১২ ও ১৩: মাদারবোর্ড ও পাওয়ার সাপ্লাই",
+              "page": "২৬"
+            },
+            {
+              "id": "gen-c7-ict-ch2-l14",
+              "kind": "পাঠ",
+              "number": "১৪",
+              "title": "পাঠ ১৪: প্রসেসর",
+              "page": "২৮"
+            },
+            {
+              "id": "gen-c7-ict-ch2-l15",
+              "kind": "পাঠ",
+              "number": "১৫",
+              "title": "পাঠ ১৫: ইনপুট ও আউটপুট ডিভাইস",
+              "page": "৩০"
+            },
+            {
+              "id": "gen-c7-ict-ch2-l16-17",
+              "kind": "পাঠ",
+              "number": "১৬ ও ১৭",
+              "title": "পাঠ ১৬ ও ১৭: আউটপুট ডিভাইস",
+              "page": "৩২"
+            },
+            {
+              "id": "gen-c7-ict-ch2-l18",
+              "kind": "পাঠ",
+              "number": "১৮",
+              "title": "পাঠ ১৮: আউটপুট ডিভাইস",
+              "page": "৩৪"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-ict-ch3",
+          "kind": "অধ্যায়",
+          "number": "৩",
+          "title": "অধ্যায় ৩: নিরাপদ ও নৈতিক ব্যবহার",
+          "page": "৩৭",
+          "children": [
+            {
+              "id": "gen-c7-ict-ch3-l19",
+              "kind": "পাঠ",
+              "number": "১৯",
+              "title": "পাঠ ১৯: সচেতন ব্যবহার",
+              "page": "৩৮"
+            },
+            {
+              "id": "gen-c7-ict-ch3-l20-22",
+              "kind": "পাঠ",
+              "number": "২০-২২",
+              "title": "পাঠ ২০-২২: আসক্তি",
+              "page": "৪০"
+            },
+            {
+              "id": "gen-c7-ict-ch3-l23",
+              "kind": "পাঠ",
+              "number": "২৩",
+              "title": "পাঠ ২৩: কপিরাইট",
+              "page": "৪৫"
+            },
+            {
+              "id": "gen-c7-ict-ch3-l24-26",
+              "kind": "পাঠ",
+              "number": "২৪-২৬",
+              "title": "পাঠ ২৪-২৬: নৈতিকতা ও প্লেজারিজম",
+              "page": "৪৭"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-ict-ch4",
+          "kind": "অধ্যায়",
+          "number": "৪",
+          "title": "অধ্যায় ৪: ওয়ার্ড প্রসেসিং",
+          "page": "৫৩",
+          "children": [
+            {
+              "id": "gen-c7-ict-ch4-l27-54",
+              "kind": "পাঠ",
+              "number": "২৭ থেকে ৫৪",
+              "title": "পাঠ ২৭ থেকে ৫৪: ওয়ার্ড প্রসেসিং ও বাংলা কী-বোর্ডের ব্যবহার",
+              "page": "৫৪"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-ict-ch5",
+          "kind": "অধ্যায়",
+          "number": "৫",
+          "title": "অধ্যায় ৫: শিক্ষায় ইন্টারনেটের ব্যবহার",
+          "page": "৬১",
+          "children": [
+            {
+              "id": "gen-c7-ict-ch5-l55",
+              "kind": "পাঠ",
+              "number": "৫৫",
+              "title": "পাঠ ৫৫: শিক্ষায় ইন্টারনেট",
+              "page": "৬২"
+            },
+            {
+              "id": "gen-c7-ict-ch5-l56",
+              "kind": "পাঠ",
+              "number": "৫৬",
+              "title": "পাঠ ৫৬: শিক্ষায় ইন্টারনেট",
+              "page": "৬৪"
+            },
+            {
+              "id": "gen-c7-ict-ch5-l57-70",
+              "kind": "পাঠ",
+              "number": "৫৭-৭০",
+              "title": "পাঠ ৫৭-৭০: ওয়েব ব্রাউজার ব্যবহার করে শিক্ষা সংশ্লিষ্ট তথ্য অনুসন্ধান",
+              "page": "৬৬"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-bgs",
+      "subjectKey": "bgs",
+      "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+      "structure": "অধ্যায় -> পাঠ",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c7-bgs-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "অধ্যায় ১: বাংলাদেশের মুক্তিসংগ্রাম ও গণআন্দোলন",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch1-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: রাষ্ট্রভাষা আন্দোলন",
+              "page": "১"
+            },
+            {
+              "id": "gen-c7-bgs-ch1-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: যুক্তফ্রন্ট",
+              "page": "৪"
+            },
+            {
+              "id": "gen-c7-bgs-ch1-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: ছয় দফা আন্দোলন",
+              "page": "৭"
+            },
+            {
+              "id": "gen-c7-bgs-ch1-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: ঐতিহাসিক আগরতলা মামলা",
+              "page": "৮"
+            },
+            {
+              "id": "gen-c7-bgs-ch1-l5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫: ঊনসত্তরের গণঅভ্যুত্থান",
+              "page": "৯"
+            },
+            {
+              "id": "gen-c7-bgs-ch1-l6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬: ১৯৭০ সালের নির্বাচন",
+              "page": "৯"
+            },
+            {
+              "id": "gen-c7-bgs-ch1-l7-8",
+              "kind": "পাঠ",
+              "number": "৭ ও ৮",
+              "title": "পাঠ ৭ ও ৮: পূর্ব ও পশ্চিম পাকিস্তানের মধ্যে বৈষম্য",
+              "page": "১০"
+            },
+            {
+              "id": "gen-c7-bgs-ch1-l9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ ৯: বাংলাদেশের গণআন্দোলন ও চব্বিশের জুলাই গণঅভ্যুত্থান",
+              "page": "১৪"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch2",
+          "kind": "অধ্যায়",
+          "number": "২",
+          "title": "অধ্যায় ২: বাংলাদেশের সংস্কৃতি ও সাংস্কৃতিক বৈচিত্র্য",
+          "page": "১৭",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch2-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: বাংলাদেশের সাংস্কৃতিক বৈচিত্র্যের ধারণা",
+              "page": "১৭"
+            },
+            {
+              "id": "gen-c7-bgs-ch2-l2-3",
+              "kind": "পাঠ",
+              "number": "২ ও ৩",
+              "title": "পাঠ ২ ও ৩: বাংলাদেশের গ্রাম ও শহরের সংস্কৃতি",
+              "page": "২০"
+            },
+            {
+              "id": "gen-c7-bgs-ch2-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: বাংলাদেশের লোকসংস্কৃতি ও এর বিভিন্ন উপাদান",
+              "page": "২৩"
+            },
+            {
+              "id": "gen-c7-bgs-ch2-l5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫: বাংলাদেশের বিভিন্ন নৃগোষ্ঠীর সংস্কৃতি",
+              "page": "২৪"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch3",
+          "kind": "অধ্যায়",
+          "number": "৩",
+          "title": "অধ্যায় ৩: পরিবারে শিশুর বেড়ে ওঠা",
+          "page": "২৯",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch3-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: পরিবারের ধারণা ও ধরন",
+              "page": "২৯"
+            },
+            {
+              "id": "gen-c7-bgs-ch3-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: বাংলাদেশের গ্রাম ও শহরের পরিবার",
+              "page": "৩০"
+            },
+            {
+              "id": "gen-c7-bgs-ch3-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: পরিবর্তনশীল পরিবার ও শিশুর সামাজিকীকরণ",
+              "page": "৩০"
+            },
+            {
+              "id": "gen-c7-bgs-ch3-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: শিশুর সামাজিকীকরণে পরিবারের সদস্য ও তাদের পারস্পরিক সম্পর্কের ভূমিকা",
+              "page": "৩২"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch4",
+          "kind": "অধ্যায়",
+          "number": "৪",
+          "title": "অধ্যায় ৪: বাংলাদেশের অর্থনীতি",
+          "page": "৩৫",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch4-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: বাংলাদেশের গ্রাম ও শহরের অনানুষ্ঠানিক অর্থনৈতিক কার্যাবলি",
+              "page": "৩৫"
+            },
+            {
+              "id": "gen-c7-bgs-ch4-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: বাংলাদেশের শিল্প",
+              "page": "৩৭"
+            },
+            {
+              "id": "gen-c7-bgs-ch4-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: বাংলাদেশের আমদানি ও রপ্তানি",
+              "page": "৩৯"
+            },
+            {
+              "id": "gen-c7-bgs-ch4-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: কৃষিপণ্য প্রক্রিয়াজাতকরণ শিল্প",
+              "page": "৪১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch5",
+          "kind": "অধ্যায়",
+          "number": "৫",
+          "title": "অধ্যায় ৫: বাংলাদেশ ও বাংলাদেশের নাগরিক",
+          "page": "৪৫",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch5-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: সুনাগরিকের গুণাবলি",
+              "page": "৪৫"
+            },
+            {
+              "id": "gen-c7-bgs-ch5-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: বাংলাদেশের সুনাগরিকতার প্রতিবন্ধকতা",
+              "page": "৪৭"
+            },
+            {
+              "id": "gen-c7-bgs-ch5-l2-1",
+              "kind": "পাঠ",
+              "number": "২.১",
+              "title": "পাঠ ২.১: সুনাগরিকের প্রতিবন্ধকতা দূরীকরণের উপায়",
+              "page": "৪৮"
+            },
+            {
+              "id": "gen-c7-bgs-ch5-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: বাংলাদেশের আর্থ-সামাজিক উন্নয়নে সুনাগরিকের গুরুত্ব",
+              "page": "৪৮"
+            },
+            {
+              "id": "gen-c7-bgs-ch5-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: নাগরিকের অধিকার অর্জন ও দায়িত্ব পালন",
+              "page": "৪৯"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch6",
+          "kind": "অধ্যায়",
+          "number": "৬",
+          "title": "অধ্যায় ৬: বাংলাদেশের জলবায়ু",
+          "page": "৫৩",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch6-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: বাংলাদেশের জলবায়ুর প্রকৃতি",
+              "page": "৫৩"
+            },
+            {
+              "id": "gen-c7-bgs-ch6-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: বাংলাদেশের জলবায়ু পরিবর্তনের কারণ",
+              "page": "৫৫"
+            },
+            {
+              "id": "gen-c7-bgs-ch6-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: জলবায়ু পরিবর্তনের ফলে সৃষ্ট দুর্যোগ",
+              "page": "৫৬"
+            },
+            {
+              "id": "gen-c7-bgs-ch6-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: জলবায়ু পরিবর্তনজনিত প্রভাব মোকাবিলায় করণীয়",
+              "page": "৬০"
+            },
+            {
+              "id": "gen-c7-bgs-ch6-l5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫: আর্থ-সামাজিক ক্ষেত্রে জলবায়ু পরিবর্তনের প্রভাব",
+              "page": "৬১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch7",
+          "kind": "অধ্যায়",
+          "number": "৭",
+          "title": "অধ্যায় ৭: বাংলাদেশের জনসংখ্যা পরিচিতি",
+          "page": "৬৪",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch7-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: বাংলাদেশের আঞ্চলিক কয়েকটি দেশের জনসংখ্যার তুলনা",
+              "page": "৬৪"
+            },
+            {
+              "id": "gen-c7-bgs-ch7-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: জনসংখ্যা পরিবর্তনের ধারণা",
+              "page": "৬৬"
+            },
+            {
+              "id": "gen-c7-bgs-ch7-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: বাংলাদেশের জনসংখ্যা অভ্যন্তরীণ ও আন্তর্জাতিক স্থানান্তরের কারণ ও ফলাফল",
+              "page": "৬৭"
+            },
+            {
+              "id": "gen-c7-bgs-ch7-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: বাংলাদেশের জনসংখ্যা ও প্রাকৃতিক সম্পদ",
+              "page": "৭২"
+            },
+            {
+              "id": "gen-c7-bgs-ch7-l5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫: বাংলাদেশের জনসংখ্যা বৃদ্ধির কারণ, প্রভাব ও সমাধান পদক্ষেপ",
+              "page": "৭৩"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch8",
+          "kind": "অধ্যায়",
+          "number": "৮",
+          "title": "অধ্যায় ৮: বাংলাদেশের সামাজিক সমস্যা",
+          "page": "৭৭",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch8-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: যৌতুকের ধারণা, কারণ ও প্রভাব",
+              "page": "৭৭"
+            },
+            {
+              "id": "gen-c7-bgs-ch8-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: যৌতুক নিরোধ আইন",
+              "page": "৭৯"
+            },
+            {
+              "id": "gen-c7-bgs-ch8-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: যৌতুক প্রতিরোধে সামাজিক আন্দোলন",
+              "page": "৮০"
+            },
+            {
+              "id": "gen-c7-bgs-ch8-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: বাল্যবিবাহের ধারণা ও কারণ",
+              "page": "৮০"
+            },
+            {
+              "id": "gen-c7-bgs-ch8-l5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫: বাল্যবিবাহের প্রভাব, প্রতিরোধ ও আইন",
+              "page": "৮১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch9",
+          "kind": "অধ্যায়",
+          "number": "৯",
+          "title": "অধ্যায় ৯: বাংলাদেশে প্রবীণ ব্যক্তি ও নারীর অধিকার",
+          "page": "৮৪",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch9-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: প্রবীণ অধিকারের ধারণা ও প্রবীণদের অধিকারসমূহ",
+              "page": "৮৪"
+            },
+            {
+              "id": "gen-c7-bgs-ch9-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: প্রবীণদের সমস্যা",
+              "page": "৮৬"
+            },
+            {
+              "id": "gen-c7-bgs-ch9-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: বাংলাদেশের প্রবীণদের জন্য কল্যাণমূলক কার্যক্রম",
+              "page": "৮৭"
+            },
+            {
+              "id": "gen-c7-bgs-ch9-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: নারী অধিকারের ধারণা এবং বাংলাদেশের সমাজে নারীর অবস্থান অধিকার পরিস্থিতি",
+              "page": "৮৮"
+            },
+            {
+              "id": "gen-c7-bgs-ch9-l5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫: বাংলাদেশে নারী অধিকারসমূহ ও নারী অধিকারের গুরুত্ব",
+              "page": "৮৯"
+            },
+            {
+              "id": "gen-c7-bgs-ch9-l6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬: বাংলাদেশের নারী অধিকার প্রতিষ্ঠার সুপারিশ বা পদক্ষেপসমূহ",
+              "page": "৯১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch10",
+          "kind": "অধ্যায়",
+          "number": "১০",
+          "title": "অধ্যায় ১০: এশিয়ার কয়েকটি দেশ",
+          "page": "৯৪",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch10-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: বাংলাদেশের সঙ্গে ভারত ও চীনের বন্ধুত্ব ও সহযোগিতার সম্পর্ক",
+              "page": "৯৪"
+            },
+            {
+              "id": "gen-c7-bgs-ch10-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: বাংলাদেশের সঙ্গে জাপান, কোরিয়া ও মালয়েশিয়ার সম্পর্ক",
+              "page": "৯৭"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-bgs-ch11",
+          "kind": "অধ্যায়",
+          "number": "১১",
+          "title": "অধ্যায় ১১: বাংলাদেশ ও আন্তর্জাতিক সহযোগিতা",
+          "page": "১০২",
+          "children": [
+            {
+              "id": "gen-c7-bgs-ch11-l1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১: আন্তর্জাতিক সহযোগিতা: ধারণা ও গুরুত্ব",
+              "page": "১০২"
+            },
+            {
+              "id": "gen-c7-bgs-ch11-l2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২: জাতিসংঘ ও এর গঠন",
+              "page": "১০৪"
+            },
+            {
+              "id": "gen-c7-bgs-ch11-l3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩: জাতিসংঘ গঠনের উদ্দেশ্য ও মৌলিক নীতি",
+              "page": "১০৬"
+            },
+            {
+              "id": "gen-c7-bgs-ch11-l4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪: জাতিসংঘের কাজ",
+              "page": "১০৭"
+            },
+            {
+              "id": "gen-c7-bgs-ch11-l5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫: বিশ্বশান্তি প্রতিষ্ঠায় জাতিসংঘের ভূমিকা",
+              "page": "১০৭"
+            },
+            {
+              "id": "gen-c7-bgs-ch11-l6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬: বিশ্ব শান্তিরক্ষা বাহিনীতে বাংলাদেশের ভূমিকা",
+              "page": "১০৯"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-science",
+      "subjectKey": "science",
+      "bookTitle": "বিজ্ঞান",
+      "structure": "অধ্যায় -> পাঠ",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c7-sci-ch1",
+          "kind": "অধ্যায়",
+          "number": "প্রথম",
+          "title": "প্রথম অধ্যায় : নিম্নশ্রেণির জীব",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch1-p1-2",
+              "kind": "পাঠ",
+              "number": "১-২",
+              "title": "পাঠ ১-২ : অণুজীব জগৎ",
+              "page": "২"
+            },
+            {
+              "id": "gen-c7-sci-ch1-p3-4",
+              "kind": "পাঠ",
+              "number": "৩-৪",
+              "title": "পাঠ ৩-৪ : ভাইরাস ও ব্যাকটেরিয়া",
+              "page": "২"
+            },
+            {
+              "id": "gen-c7-sci-ch1-p5-6",
+              "kind": "পাঠ",
+              "number": "৫-৬",
+              "title": "পাঠ ৫-৬ : ছত্রাক, শৈবাল ও অ্যামিবা",
+              "page": "৪"
+            },
+            {
+              "id": "gen-c7-sci-ch1-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : এন্টামিবা",
+              "page": "৫"
+            },
+            {
+              "id": "gen-c7-sci-ch1-p8-9",
+              "kind": "পাঠ",
+              "number": "৮-৯",
+              "title": "পাঠ ৮-৯ : স্বাস্থ্যঝুঁকি সৃষ্টিতে অণুজীবের ভূমিকা",
+              "page": "৬"
+            },
+            {
+              "id": "gen-c7-sci-ch1-p10",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "পাঠ ১০ : মানবদেহে অণুজীব সৃষ্ট স্বাস্থ্যঝুঁকি প্রতিরোধ ও প্রতিকার",
+              "page": "৬"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch2",
+          "kind": "অধ্যায়",
+          "number": "দ্বিতীয়",
+          "title": "দ্বিতীয় অধ্যায় : উদ্ভিদ ও প্রাণীর কোষীয় সংগঠন",
+          "page": "৯",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch2-p2-3",
+              "kind": "পাঠ",
+              "number": "২-৩",
+              "title": "পাঠ ২-৩ : উদ্ভিদ ও প্রাণিকোষের পরিচিতি",
+              "page": "১১"
+            },
+            {
+              "id": "gen-c7-sci-ch2-p4-5",
+              "kind": "পাঠ",
+              "number": "৪-৫",
+              "title": "পাঠ ৪-৫ : সাইটোপ্লাজমীয় অঙ্গাণু",
+              "page": "১২"
+            },
+            {
+              "id": "gen-c7-sci-ch2-p6-11",
+              "kind": "পাঠ",
+              "number": "৬-১১",
+              "title": "পাঠ ৬-১১ : প্রাণিটিস্যুর বৈশিষ্ট্য ও কাজ",
+              "page": "১৫"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch3",
+          "kind": "অধ্যায়",
+          "number": "তৃতীয়",
+          "title": "তৃতীয় অধ্যায় : উদ্ভিদের বাহ্যিক বৈশিষ্ট্য",
+          "page": "২২",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch3-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : প্রধান মূলের রূপান্তর",
+              "page": "২৩"
+            },
+            {
+              "id": "gen-c7-sci-ch3-p2-4",
+              "kind": "পাঠ",
+              "number": "২-৪",
+              "title": "পাঠ ২-৪ : রূপান্তরিত অস্থানিক মূল",
+              "page": "২৩"
+            },
+            {
+              "id": "gen-c7-sci-ch3-p5-7",
+              "kind": "পাঠ",
+              "number": "৫-৭",
+              "title": "পাঠ ৫-৭ : রূপান্তরিত কাণ্ড",
+              "page": "২৬"
+            },
+            {
+              "id": "gen-c7-sci-ch3-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : রূপান্তরিত পাতা",
+              "page": "২৮"
+            },
+            {
+              "id": "gen-c7-sci-ch3-p9-10",
+              "kind": "পাঠ",
+              "number": "৯ ও ১০",
+              "title": "পাঠ ৯ ও ১০ : দলগত কাজ",
+              "page": "২৯"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch4",
+          "kind": "অধ্যায়",
+          "number": "চতুর্থ",
+          "title": "চতুর্থ অধ্যায় : শ্বসন",
+          "page": "৩২",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch4-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : শ্বসন কী?",
+              "page": "৩২"
+            },
+            {
+              "id": "gen-c7-sci-ch4-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : জীবজগতে শ্বসন",
+              "page": "৩৩"
+            },
+            {
+              "id": "gen-c7-sci-ch4-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : প্রাণীর শ্বসন",
+              "page": "৩৪"
+            },
+            {
+              "id": "gen-c7-sci-ch4-p4-6",
+              "kind": "পাঠ",
+              "number": "৪-৬",
+              "title": "পাঠ ৪-৬ : শ্বসন পদ্ধতি",
+              "page": "৩৫"
+            },
+            {
+              "id": "gen-c7-sci-ch4-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : শ্বসনতন্ত্রের সাধারণ রোগ",
+              "page": "৩৬"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch5",
+          "kind": "অধ্যায়",
+          "number": "পঞ্চম",
+          "title": "পঞ্চম অধ্যায় : পরিপাকতন্ত্র ও রক্ত সংবহনতন্ত্র",
+          "page": "৪০",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch5-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : খাদ্য পরিপাক",
+              "page": "৪১"
+            },
+            {
+              "id": "gen-c7-sci-ch5-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : লালা ও এনজাইম",
+              "page": "৪২"
+            },
+            {
+              "id": "gen-c7-sci-ch5-p3-5",
+              "kind": "পাঠ",
+              "number": "৩ - ৫",
+              "title": "পাঠ ৩ - ৫ : পরিপাকতন্ত্র",
+              "page": "৪৩"
+            },
+            {
+              "id": "gen-c7-sci-ch5-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : সাধারণ রোগ ও প্রতিকার",
+              "page": "৪৬"
+            },
+            {
+              "id": "gen-c7-sci-ch5-p7-8",
+              "kind": "পাঠ",
+              "number": "৭-৮",
+              "title": "পাঠ ৭-৮ : রক্তসংবহন তন্ত্র",
+              "page": "৪৬"
+            },
+            {
+              "id": "gen-c7-sci-ch5-p9-10",
+              "kind": "পাঠ",
+              "number": "৯-১০",
+              "title": "পাঠ ৯-১০ : রক্তনালি",
+              "page": "৪৮"
+            },
+            {
+              "id": "gen-c7-sci-ch5-p11-12",
+              "kind": "পাঠ",
+              "number": "১১-১২",
+              "title": "পাঠ ১১-১২ : হৃদ্‌রোগ",
+              "page": "৫০"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch6",
+          "kind": "অধ্যায়",
+          "number": "ষষ্ঠ",
+          "title": "ষষ্ঠ অধ্যায় : পদার্থের গঠন",
+          "page": "৫৫",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch6-p1-2",
+              "kind": "পাঠ",
+              "number": "১-২",
+              "title": "পাঠ ১-২ : পদার্থের উপাদান",
+              "page": "৫৬"
+            },
+            {
+              "id": "gen-c7-sci-ch6-p4-5",
+              "kind": "পাঠ",
+              "number": "৪-৫",
+              "title": "পাঠ ৪-৫ : পরমাণু ও অণু",
+              "page": "৫৮"
+            },
+            {
+              "id": "gen-c7-sci-ch6-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : পরমাণু ও প্রতীক",
+              "page": "৫৯"
+            },
+            {
+              "id": "gen-c7-sci-ch6-p7-8",
+              "kind": "পাঠ",
+              "number": "৭-৮",
+              "title": "পাঠ ৭-৮ : অণু ও সংকেত",
+              "page": "৫৯"
+            },
+            {
+              "id": "gen-c7-sci-ch6-p9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ ৯ : পরমাণুর কণা",
+              "page": "৬২"
+            },
+            {
+              "id": "gen-c7-sci-ch6-p10-11",
+              "kind": "পাঠ",
+              "number": "১০-১১",
+              "title": "পাঠ ১০-১১ : সার্বজনীন দ্রাবক হিসেবে পানির ব্যবহার",
+              "page": "৬২"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch7",
+          "kind": "অধ্যায়",
+          "number": "সপ্তম",
+          "title": "সপ্তম অধ্যায় : শক্তির ব্যবহার",
+          "page": "৬৬",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch7-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : কাজ, ক্ষমতা ও শক্তি",
+              "page": "৬৭"
+            },
+            {
+              "id": "gen-c7-sci-ch7-p2-3",
+              "kind": "পাঠ",
+              "number": "২-৩",
+              "title": "পাঠ ২-৩ : শক্তির বিভিন্ন রূপ",
+              "page": "৬৮"
+            },
+            {
+              "id": "gen-c7-sci-ch7-p4-6",
+              "kind": "পাঠ",
+              "number": "৪-৬",
+              "title": "পাঠ ৪-৬ : শক্তির রূপান্তর",
+              "page": "৭০"
+            },
+            {
+              "id": "gen-c7-sci-ch7-p7-9",
+              "kind": "পাঠ",
+              "number": "৭-৯",
+              "title": "পাঠ ৭-৯ : নবায়নযোগ্য শক্তি",
+              "page": "৭৩"
+            },
+            {
+              "id": "gen-c7-sci-ch7-p11",
+              "kind": "পাঠ",
+              "number": "১১",
+              "title": "পাঠ ১১ : শক্তির ব্যবহার ও সংকট",
+              "page": "৭৫"
+            },
+            {
+              "id": "gen-c7-sci-ch7-p12",
+              "kind": "পাঠ",
+              "number": "১২",
+              "title": "পাঠ ১২ : শক্তির বিকল্প উৎসের সন্ধান",
+              "page": "৭৫"
+            },
+            {
+              "id": "gen-c7-sci-ch7-p10",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "পাঠ ১০ : আমাদের জীবনে শক্তির প্রভাব ও এর সাশ্রয়ী ব্যবহার",
+              "page": "৭৭"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch8",
+          "kind": "অধ্যায়",
+          "number": "অষ্টম",
+          "title": "অষ্টম অধ্যায় : শব্দের কথা",
+          "page": "৮০",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch8-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : শব্দ ও এর ধরন",
+              "page": "৮১"
+            },
+            {
+              "id": "gen-c7-sci-ch8-p2-3",
+              "kind": "পাঠ",
+              "number": "২-৩",
+              "title": "পাঠ ২-৩ : শব্দের উৎপত্তি",
+              "page": "৮১"
+            },
+            {
+              "id": "gen-c7-sci-ch8-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : শব্দের সঞ্চালন",
+              "page": "৮২"
+            },
+            {
+              "id": "gen-c7-sci-ch8-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : তরল পদার্থে শব্দের সঞ্চালন ও শব্দের বেগ",
+              "page": "৮৩"
+            },
+            {
+              "id": "gen-c7-sci-ch8-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : কঠিন পদার্থে শব্দের সঞ্চালন ও শব্দের বেগ",
+              "page": "৮৪"
+            },
+            {
+              "id": "gen-c7-sci-ch8-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : প্রাণীরা কীভাবে শব্দ শুনতে পায়?",
+              "page": "৮৪"
+            },
+            {
+              "id": "gen-c7-sci-ch8-p8-9",
+              "kind": "পাঠ",
+              "number": "৮-৯",
+              "title": "পাঠ ৮-৯ : শ্রাব্যতার সীমা ও শ্রুতিকটু শব্দ বা নয়েজ (noise)",
+              "page": "৮৫"
+            },
+            {
+              "id": "gen-c7-sci-ch8-p10-11",
+              "kind": "পাঠ",
+              "number": "১০-১১",
+              "title": "পাঠ ১০-১১ : শব্দ সৃষ্টিকারী যন্ত্র",
+              "page": "৮৬"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch9",
+          "kind": "অধ্যায়",
+          "number": "নবম",
+          "title": "নবম অধ্যায় : তাপ ও তাপমাত্রা",
+          "page": "৯০",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch9-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : তাপ",
+              "page": "৯১"
+            },
+            {
+              "id": "gen-c7-sci-ch9-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : তাপমাত্রা",
+              "page": "৯১"
+            },
+            {
+              "id": "gen-c7-sci-ch9-p3-5",
+              "kind": "পাঠ",
+              "number": "৩-৫",
+              "title": "পাঠ ৩-৫ : তাপমাত্রার পরিমাপ",
+              "page": "৯২"
+            },
+            {
+              "id": "gen-c7-sci-ch9-p6-7",
+              "kind": "পাঠ",
+              "number": "৬-৭",
+              "title": "পাঠ ৬-৭ : তাপের প্রভাবে পদার্থের প্রসারণ",
+              "page": "৯৪"
+            },
+            {
+              "id": "gen-c7-sci-ch9-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : আর্দ্রতা ও বায়ুচাপের উপর তাপমাত্রার প্রভাব",
+              "page": "৯৬"
+            },
+            {
+              "id": "gen-c7-sci-ch9-p9-10",
+              "kind": "পাঠ",
+              "number": "৯-১০",
+              "title": "পাঠ ৯-১০ : তাপ সঞ্চালন",
+              "page": "৯৭"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch10",
+          "kind": "অধ্যায়",
+          "number": "দশম",
+          "title": "দশম অধ্যায় : বিদ্যুৎ ও চুম্বকের ঘটনা",
+          "page": "১০১",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch10-p1-2",
+              "kind": "পাঠ",
+              "number": "১-২",
+              "title": "পাঠ ১-২ : আধান বা চার্জের উৎপত্তি",
+              "page": "১০২"
+            },
+            {
+              "id": "gen-c7-sci-ch10-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : চার্জের অস্তিত্ব",
+              "page": "১০৩"
+            },
+            {
+              "id": "gen-c7-sci-ch10-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : পরিবাহী, অপরিবাহী ও অর্ধপরিবাহী",
+              "page": "১০৪"
+            },
+            {
+              "id": "gen-c7-sci-ch10-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : স্থিরবিদ্যুৎ হতে চলবিদ্যুৎ সৃষ্টি",
+              "page": "১০৪"
+            },
+            {
+              "id": "gen-c7-sci-ch10-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : সরল বর্তনী ও এর ব্যবহার",
+              "page": "১০৪"
+            },
+            {
+              "id": "gen-c7-sci-ch10-p7-8",
+              "kind": "পাঠ",
+              "number": "৭-৮",
+              "title": "পাঠ ৭-৮ : চলবিদ্যুতের ব্যবহার",
+              "page": "১০৫"
+            },
+            {
+              "id": "gen-c7-sci-ch10-p9-10",
+              "kind": "পাঠ",
+              "number": "৯ - ১০",
+              "title": "পাঠ ৯ - ১০ : চুম্বক কী?",
+              "page": "১০৬"
+            },
+            {
+              "id": "gen-c7-sci-ch10-p11",
+              "kind": "পাঠ",
+              "number": "১১",
+              "title": "পাঠ ১১ : চৌম্বক ও অচৌম্বক পদার্থ",
+              "page": "১০৭"
+            },
+            {
+              "id": "gen-c7-sci-ch10-p12-13",
+              "kind": "পাঠ",
+              "number": "১২-১৩",
+              "title": "পাঠ ১২-১৩ : চৌম্বক পদার্থকে চুম্বকে রূপান্তর",
+              "page": "১০৭"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch11",
+          "kind": "অধ্যায়",
+          "number": "একাদশ",
+          "title": "একাদশ অধ্যায় : পারিপার্শ্বিক পরিবর্তন ও বিভিন্ন ঘটনা",
+          "page": "১১২",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch11-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : গলন ও স্ফুটন",
+              "page": "১১৩"
+            },
+            {
+              "id": "gen-c7-sci-ch11-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : ধাতুর ক্ষয়",
+              "page": "১১৩"
+            },
+            {
+              "id": "gen-c7-sci-ch11-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : স্টেইনলেস স্টিল",
+              "page": "১১৪"
+            },
+            {
+              "id": "gen-c7-sci-ch11-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : দহন",
+              "page": "১১৫"
+            },
+            {
+              "id": "gen-c7-sci-ch11-p5-6",
+              "kind": "পাঠ",
+              "number": "৫-৬",
+              "title": "পাঠ ৫-৬ : সালোকসংশ্লেষণ, পানিচক্র, কার্বনচক্র ও অক্সিজেনচক্র",
+              "page": "১১৬"
+            },
+            {
+              "id": "gen-c7-sci-ch11-p7-8",
+              "kind": "পাঠ",
+              "number": "৭-৮",
+              "title": "পাঠ ৭-৮ : ম্যাগনেসিয়াম ও বায়ুর দহন এবং কার্বনেট যৌগ ও এসিডের বিক্রিয়া পর্যবেক্ষণ",
+              "page": "১১৮"
+            },
+            {
+              "id": "gen-c7-sci-ch11-p9-10",
+              "kind": "পাঠ",
+              "number": "৯-১০",
+              "title": "পাঠ ৯-১০ : ধাতু ও এসিডের বিক্রিয়া পর্যবেক্ষণ",
+              "page": "১১৯"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch12",
+          "kind": "অধ্যায়",
+          "number": "দ্বাদশ",
+          "title": "দ্বাদশ অধ্যায় : সৌরজগৎ ও আমাদের পৃথিবী",
+          "page": "১২৩",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch12-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : সূর্যের চারদিকে পৃথিবী ঘোরে",
+              "page": "১২৪"
+            },
+            {
+              "id": "gen-c7-sci-ch12-p2-4",
+              "kind": "পাঠ",
+              "number": "২-৪",
+              "title": "পাঠ ২-৪ : সৌরজগতের গঠন ও পরিচয়",
+              "page": "১২৪"
+            },
+            {
+              "id": "gen-c7-sci-ch12-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : আমাদের বাসভূমি পৃথিবী",
+              "page": "১২৭"
+            },
+            {
+              "id": "gen-c7-sci-ch12-p6-7",
+              "kind": "পাঠ",
+              "number": "৬-৭",
+              "title": "পাঠ ৬-৭ : পৃথিবীর নিজ অক্ষে আবর্তন এবং সূর্যকে কেন্দ্র করে ঘূর্ণন",
+              "page": "১২৮"
+            },
+            {
+              "id": "gen-c7-sci-ch12-p8-9",
+              "kind": "পাঠ",
+              "number": "৮-৯",
+              "title": "পাঠ ৮-৯ : সূর্যের চারদিকে পৃথিবীর ঘূর্ণন – পৃথিবীর বার্ষিক গতি",
+              "page": "১২৯"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch13",
+          "kind": "অধ্যায়",
+          "number": "ত্রয়োদশ",
+          "title": "ত্রয়োদশ অধ্যায় : প্রাকৃতিক পরিবেশ এবং দূষণ",
+          "page": "১৩৫",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch13-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : পরিবেশ দূষণ",
+              "page": "১৩৬"
+            },
+            {
+              "id": "gen-c7-sci-ch13-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : পরিবেশের উপাদানসমূহের দূষণের কারণ",
+              "page": "১৩৭"
+            },
+            {
+              "id": "gen-c7-sci-ch13-p3-4",
+              "kind": "পাঠ",
+              "number": "৩-৪",
+              "title": "পাঠ ৩-৪ : মাটিদূষণ",
+              "page": "১৩৭"
+            },
+            {
+              "id": "gen-c7-sci-ch13-p5-6",
+              "kind": "পাঠ",
+              "number": "৫-৬",
+              "title": "পাঠ ৫-৬ : পানিদূষণ",
+              "page": "১৩৮"
+            },
+            {
+              "id": "gen-c7-sci-ch13-p7-8",
+              "kind": "পাঠ",
+              "number": "৭-৮",
+              "title": "পাঠ ৭-৮ : বায়ুদূষণ",
+              "page": "১৩৯"
+            },
+            {
+              "id": "gen-c7-sci-ch13-p10",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "পাঠ ১০ : দূষণ প্রতিরোধ ও পরিবেশ সংরক্ষণ",
+              "page": "১৪১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-sci-ch14",
+          "kind": "অধ্যায়",
+          "number": "চতুর্দশ",
+          "title": "চতুর্দশ অধ্যায় : জলবায়ু পরিবর্তন",
+          "page": "১৪৬",
+          "children": [
+            {
+              "id": "gen-c7-sci-ch14-p1-2",
+              "kind": "পাঠ",
+              "number": "১ - ২",
+              "title": "পাঠ ১ - ২ : পৃথিবীর বায়ুমণ্ডল",
+              "page": "১৪৭"
+            },
+            {
+              "id": "gen-c7-sci-ch14-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : পরিবেশে পানির গুরুত্ব",
+              "page": "১৪৮"
+            },
+            {
+              "id": "gen-c7-sci-ch14-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : পরিবেশে কার্বন ও অক্সিজেনের ভারসাম্য",
+              "page": "১৪৯"
+            },
+            {
+              "id": "gen-c7-sci-ch14-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : আবহাওয়া ও জলবায়ু",
+              "page": "১৪৯"
+            },
+            {
+              "id": "gen-c7-sci-ch14-p6-7",
+              "kind": "পাঠ",
+              "number": "৬-৭",
+              "title": "পাঠ ৬-৭ : আবহাওয়ার পরিবর্তন",
+              "page": "১৫১"
+            },
+            {
+              "id": "gen-c7-sci-ch14-p8-10",
+              "kind": "পাঠ",
+              "number": "৮-১০",
+              "title": "পাঠ ৮-১০ : জলবায়ুর পরিবর্তন",
+              "page": "১৫২"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-islam",
+      "subjectKey": "aqidah-fiqh",
+      "bookTitle": "ইসলাম শিক্ষা",
+      "structure": "অধ্যায় -> পাঠ",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c7-islam-ch1",
+          "kind": "অধ্যায়",
+          "number": "প্রথম",
+          "title": "প্রথম অধ্যায় : আকাইদ",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-islam-ch1-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : তাওহিদ",
+              "page": "২"
+            },
+            {
+              "id": "gen-c7-islam-ch1-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : তাওহিদ ও নৈতিকতা",
+              "page": "৫"
+            },
+            {
+              "id": "gen-c7-islam-ch1-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : কুফর",
+              "page": "৬"
+            },
+            {
+              "id": "gen-c7-islam-ch1-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : শিরক",
+              "page": "৮"
+            },
+            {
+              "id": "gen-c7-islam-ch1-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : ইমানে মুফাস্‌সাল",
+              "page": "৯"
+            },
+            {
+              "id": "gen-c7-islam-ch1-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : আল-আসমাউল হুসনা",
+              "page": "১২"
+            },
+            {
+              "id": "gen-c7-islam-ch1-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : রিসালাত",
+              "page": "১৫"
+            },
+            {
+              "id": "gen-c7-islam-ch1-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : ওহি",
+              "page": "১৭"
+            },
+            {
+              "id": "gen-c7-islam-ch1-p9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ ৯ : আখিরাত",
+              "page": "১৯"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-islam-ch2",
+          "kind": "অধ্যায়",
+          "number": "দ্বিতীয়",
+          "title": "দ্বিতীয় অধ্যায় : ইবাদত",
+          "page": "২৫",
+          "children": [
+            {
+              "id": "gen-c7-islam-ch2-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : সালাত",
+              "page": "২৫"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : বিভিন্ন প্রকার সালাত",
+              "page": "২৭"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : ঈদের সালাত",
+              "page": "৩১"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : সালাতুল জানাজা",
+              "page": "৩৪"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : সালাতুত তারাবিহ",
+              "page": "৩৬"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : সালাতুত তাহাজ্জুদ",
+              "page": "৩৭"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : সালাতুল ইশরাক",
+              "page": "৩৮"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : সাওম",
+              "page": "৪০"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ ৯ : সাহ্‌রি",
+              "page": "৪২"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p10",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "পাঠ ১০ : ইতিকাফ",
+              "page": "৪৪"
+            },
+            {
+              "id": "gen-c7-islam-ch2-p11",
+              "kind": "পাঠ",
+              "number": "১১",
+              "title": "পাঠ ১১ : সাওমের (রোজা) নৈতিক শিক্ষা",
+              "page": "৪৬"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-islam-ch3",
+          "kind": "অধ্যায়",
+          "number": "তৃতীয়",
+          "title": "তৃতীয় অধ্যায় : কুরআন ও হাদিস শিক্ষা",
+          "page": "৫১",
+          "children": [
+            {
+              "id": "gen-c7-islam-ch3-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : কুরআন মাজিদ",
+              "page": "৫২"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : তাজবিদ",
+              "page": "৫৫"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : মাদ্‌",
+              "page": "৫৬"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : ওয়াক্‌ফ",
+              "page": "৫৮"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : নাজিরা তিলাওয়াত",
+              "page": "৬০"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : সুরা আল-আদিয়াত",
+              "page": "৬১"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : সুরা আল-কারিয়াহ",
+              "page": "৬৪"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : সুরা আত-তাকাসুর",
+              "page": "৬৬"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ ৯ : সুরা আল-লাহাব",
+              "page": "৬৯"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p10",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "পাঠ ১০ : সুরা আল-ইখলাস",
+              "page": "৭১"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p11",
+              "kind": "পাঠ",
+              "number": "১১",
+              "title": "পাঠ ১১ : মুনাজাতমূলক আয়াত",
+              "page": "৭৩"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p12",
+              "kind": "পাঠ",
+              "number": "১২",
+              "title": "পাঠ ১২ : আল-হাদিস",
+              "page": "৭৫"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p13",
+              "kind": "পাঠ",
+              "number": "১৩",
+              "title": "পাঠ ১৩ : মুনাজাত বিষয়ক তিনটি হাদিস",
+              "page": "৭৭"
+            },
+            {
+              "id": "gen-c7-islam-ch3-p14",
+              "kind": "পাঠ",
+              "number": "১৪",
+              "title": "পাঠ ১৪ : নৈতিক গুণাবলি বিষয়ক তিনটি হাদিস",
+              "page": "৭৮"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-islam-ch4",
+          "kind": "অধ্যায়",
+          "number": "চতুর্থ",
+          "title": "চতুর্থ অধ্যায় : আখলাক",
+          "page": "৮৩",
+          "children": [
+            {
+              "id": "gen-c7-islam-ch4-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : আখলাকে হামিদাহ",
+              "page": "৮৩"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : পরোপকার",
+              "page": "৮৪"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : শালীনতাবোধ",
+              "page": "৮৬"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : সৃষ্টির সেবা",
+              "page": "৮৭"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : আমানত",
+              "page": "৮৮"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : শ্রমের মর্যাদা",
+              "page": "৮৯"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : ক্ষমা",
+              "page": "৯১"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : আখলাকে যামিমাহ",
+              "page": "৯২"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ ৯ : হিংসা",
+              "page": "৯৩"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p10",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "পাঠ ১০ : ক্রোধ",
+              "page": "৯৪"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p11",
+              "kind": "পাঠ",
+              "number": "১১",
+              "title": "পাঠ ১১ : লোভ",
+              "page": "৯৫"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p12",
+              "kind": "পাঠ",
+              "number": "১২",
+              "title": "পাঠ ১২ : প্রতারণা",
+              "page": "৯৬"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p13",
+              "kind": "পাঠ",
+              "number": "১৩",
+              "title": "পাঠ ১৩ : পিতামাতার অবাধ্য হওয়া",
+              "page": "৯৭"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p14",
+              "kind": "পাঠ",
+              "number": "১৪",
+              "title": "পাঠ ১৪ : ইভটিজিং",
+              "page": "৯৯"
+            },
+            {
+              "id": "gen-c7-islam-ch4-p15",
+              "kind": "পাঠ",
+              "number": "১৫",
+              "title": "পাঠ ১৫ : ছিনতাই",
+              "page": "১০০"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-islam-ch5",
+          "kind": "অধ্যায়",
+          "number": "পঞ্চম",
+          "title": "পঞ্চম অধ্যায় : আদর্শ জীবনচরিত",
+          "page": "১০৪",
+          "children": [
+            {
+              "id": "gen-c7-islam-ch5-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : হযরত ইসমাইল (আ.)",
+              "page": "১০৪"
+            },
+            {
+              "id": "gen-c7-islam-ch5-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : হযরত ইউসুফ (আ.)",
+              "page": "১০৭"
+            },
+            {
+              "id": "gen-c7-islam-ch5-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : হযরত মুহাম্মদ (সা.)-এর জীবনাদর্শ",
+              "page": "১০৯"
+            },
+            {
+              "id": "gen-c7-islam-ch5-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : হযরত উসমান (রা.)",
+              "page": "১১২"
+            },
+            {
+              "id": "gen-c7-islam-ch5-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : হযরত আলি (রা.)",
+              "page": "১১৩"
+            },
+            {
+              "id": "gen-c7-islam-ch5-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : হযরত ফাতিমা (রা.)",
+              "page": "১১৫"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-hindu",
+      "subjectKey": "hindu-religion",
+      "bookTitle": "হিন্দুধর্ম শিক্ষা",
+      "structure": "অধ্যায় -> পরিচ্ছেদ / পাঠ",
+      "maxDepth": 3,
+      "nodes": [
+        {
+          "id": "gen-c7-hindu-ch1",
+          "kind": "অধ্যায়",
+          "number": "প্রথম",
+          "title": "প্রথম অধ্যায় : ঈশ্বরের স্বরূপ",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-hindu-ch1-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : স্রষ্টা ও ঈশ্বর শব্দের অর্থ",
+              "page": "২"
+            },
+            {
+              "id": "gen-c7-hindu-ch1-p2-3",
+              "kind": "পাঠ",
+              "number": "২ ও ৩",
+              "title": "পাঠ ২ ও ৩ : ঈশ্বরের স্বরূপ- নিরাকার ও সাকার",
+              "page": "২"
+            },
+            {
+              "id": "gen-c7-hindu-ch1-p4-5",
+              "kind": "পাঠ",
+              "number": "৪ ও ৫",
+              "title": "পাঠ ৪ ও ৫ : ঈশ্বরের একত্ব",
+              "page": "৪"
+            },
+            {
+              "id": "gen-c7-hindu-ch1-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : ঈশ্বরের স্বরূপ সম্পর্কে শ্রীমদ্ভগবদ্‌গীতার শ্লোক",
+              "page": "৬"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-hindu-ch2",
+          "kind": "অধ্যায়",
+          "number": "দ্বিতীয়",
+          "title": "দ্বিতীয় অধ্যায় : হিন্দুধর্মের স্বরূপ ও বিশ্বাস",
+          "page": "৯",
+          "children": [
+            {
+              "id": "gen-c7-hindu-ch2-sec1",
+              "kind": "পরিচ্ছেদ",
+              "number": "প্রথম",
+              "title": "প্রথম পরিচ্ছেদ : হিন্দুধর্মের স্বরূপ",
+              "page": "১০",
+              "children": [
+                {
+                  "id": "gen-c7-hindu-ch2-sec1-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ : হিন্দুধর্মের বৈশিষ্ট্য",
+                  "page": "১০"
+                },
+                {
+                  "id": "gen-c7-hindu-ch2-sec1-p2-3",
+                  "kind": "পাঠ",
+                  "number": "২ ও ৩",
+                  "title": "পাঠ ২ ও ৩ : ঈশ্বরে বিশ্বাস ও ভক্তি",
+                  "page": "১১"
+                },
+                {
+                  "id": "gen-c7-hindu-ch2-sec1-p4-5",
+                  "kind": "পাঠ",
+                  "number": "৪ ও ৫",
+                  "title": "পাঠ ৪ ও ৫ : জীব ও জগতের কল্যাণসাধন",
+                  "page": "১২"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-hindu-ch2-sec2",
+              "kind": "পরিচ্ছেদ",
+              "number": "দ্বিতীয়",
+              "title": "দ্বিতীয় পরিচ্ছেদ : হিন্দুধর্মের বিশ্বাস",
+              "page": "১৩",
+              "children": [
+                {
+                  "id": "gen-c7-hindu-ch2-sec2-p1-2-3",
+                  "kind": "পাঠ",
+                  "number": "১, ২ ও ৩",
+                  "title": "পাঠ ১, ২ ও ৩ : কর্মফল ও জন্মান্তরবাদ",
+                  "page": "১৩"
+                },
+                {
+                  "id": "gen-c7-hindu-ch2-sec2-p4-5",
+                  "kind": "পাঠ",
+                  "number": "৪ ও ৫",
+                  "title": "পাঠ ৪ ও ৫ : নারীর মর্যাদা",
+                  "page": "১৪"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-hindu-ch3",
+          "kind": "অধ্যায়",
+          "number": "তৃতীয়",
+          "title": "তৃতীয় অধ্যায় : ধর্মগ্রন্থ",
+          "page": "১৮",
+          "children": [
+            {
+              "id": "gen-c7-hindu-ch3-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : পুরাণ",
+              "page": "১৮"
+            },
+            {
+              "id": "gen-c7-hindu-ch3-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : পুরাণের বিষয়বস্তু ও শিক্ষা",
+              "page": "১৯"
+            },
+            {
+              "id": "gen-c7-hindu-ch3-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : ধর্মশিক্ষা ও নৈতিকতায় পুরাণ",
+              "page": "২০"
+            },
+            {
+              "id": "gen-c7-hindu-ch3-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : শ্রীচণ্ডী",
+              "page": "২০"
+            },
+            {
+              "id": "gen-c7-hindu-ch3-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : শ্রীচণ্ডী-পুরাণ মাহাত্ম্য",
+              "page": "২১"
+            },
+            {
+              "id": "gen-c7-hindu-ch3-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : মহিষাসুর বধ",
+              "page": "২২"
+            },
+            {
+              "id": "gen-c7-hindu-ch3-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : শুম্ভ-নিশুম্ভ বধ",
+              "page": "২৩"
+            },
+            {
+              "id": "gen-c7-hindu-ch3-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : শ্রীচণ্ডীর শিক্ষা",
+              "page": "২৩"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-hindu-ch4",
+          "kind": "অধ্যায়",
+          "number": "চতুর্থ",
+          "title": "চতুর্থ অধ্যায় : নিত্যকর্ম ও যোগাসন",
+          "page": "২৭",
+          "children": [
+            {
+              "id": "gen-c7-hindu-ch4-p1-2-3",
+              "kind": "পাঠ",
+              "number": "১, ২ ও ৩",
+              "title": "পাঠ ১, ২ ও ৩ : নিত্যকর্মসমূহ",
+              "page": "২৮"
+            },
+            {
+              "id": "gen-c7-hindu-ch4-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : নিত্যকর্মের গুরুত্ব ও প্রভাব",
+              "page": "২৯"
+            },
+            {
+              "id": "gen-c7-hindu-ch4-p5-6",
+              "kind": "পাঠ",
+              "number": "৫ ও ৬",
+              "title": "পাঠ ৫ ও ৬ : শবাসন",
+              "page": "৩০"
+            },
+            {
+              "id": "gen-c7-hindu-ch4-p7-8",
+              "kind": "পাঠ",
+              "number": "৭ ও ৮",
+              "title": "পাঠ ৭ ও ৮ : পশ্চিমোত্তানাসন",
+              "page": "৩১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-hindu-ch5",
+          "kind": "অধ্যায়",
+          "number": "পঞ্চম",
+          "title": "পঞ্চম অধ্যায় : পূজা-পার্বণ",
+          "page": "৩৪",
+          "children": [
+            {
+              "id": "gen-c7-hindu-ch5-p1-2-3",
+              "kind": "পাঠ",
+              "number": "১, ২ ও ৩",
+              "title": "পাঠ ১, ২ ও ৩ : পূজাবিধি",
+              "page": "৩৫"
+            },
+            {
+              "id": "gen-c7-hindu-ch5-p4-5",
+              "kind": "পাঠ",
+              "number": "৪ ও ৫",
+              "title": "পাঠ ৪ ও ৫ : শ্রীশ্রীলক্ষ্মীদেবীর পরিচয় ও পূজা পদ্ধতি",
+              "page": "৩৬"
+            },
+            {
+              "id": "gen-c7-hindu-ch5-p6-7",
+              "kind": "পাঠ",
+              "number": "৬ ও ৭",
+              "title": "পাঠ ৬ ও ৭ : লক্ষ্মীপূজার পুষ্পাঞ্জলি, প্রণামমন্ত্র এবং লক্ষ্মীপূজার শিক্ষা ও প্রভাব",
+              "page": "৩৭"
+            },
+            {
+              "id": "gen-c7-hindu-ch5-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : বিশ্বকর্মা দেবের পরিচয় ও পূজাপদ্ধতি",
+              "page": "৩৭"
+            },
+            {
+              "id": "gen-c7-hindu-ch5-p9-10",
+              "kind": "পাঠ",
+              "number": "৯ ও ১০",
+              "title": "পাঠ ৯ ও ১০ : বিশ্বকর্মা পূজার পুষ্পাঞ্জলি, প্রণামমন্ত্র এবং বিশ্বকর্মা পূজার শিক্ষা ও প্রভাব",
+              "page": "৩৮"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-hindu-ch6",
+          "kind": "অধ্যায়",
+          "number": "ষষ্ঠ",
+          "title": "ষষ্ঠ অধ্যায় : ধর্মীয় উপাখ্যানে নৈতিক শিক্ষা",
+          "page": "৪১",
+          "children": [
+            {
+              "id": "gen-c7-hindu-ch6-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : সততা",
+              "page": "৪১"
+            },
+            {
+              "id": "gen-c7-hindu-ch6-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : উপাখ্যান - সততার পুরস্কার",
+              "page": "৪২"
+            },
+            {
+              "id": "gen-c7-hindu-ch6-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : কর্তব্যনিষ্ঠা",
+              "page": "৪৪"
+            },
+            {
+              "id": "gen-c7-hindu-ch6-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : আরুণির কর্তব্যনিষ্ঠা",
+              "page": "৪৪"
+            },
+            {
+              "id": "gen-c7-hindu-ch6-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : ত্যাগ-তিতিক্ষা",
+              "page": "৪৫"
+            },
+            {
+              "id": "gen-c7-hindu-ch6-p6-7",
+              "kind": "পাঠ",
+              "number": "৬ ও ৭",
+              "title": "পাঠ ৬ ও ৭ : শ্রীরামচন্দ্রের ত্যাগ-তিতিক্ষা",
+              "page": "৪৬"
+            },
+            {
+              "id": "gen-c7-hindu-ch6-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : সৎ-জীবন পরিচালনার গুরুত্ব",
+              "page": "৪৭"
+            },
+            {
+              "id": "gen-c7-hindu-ch6-p9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ ৯ : সৎ-জীবন পরিচালনায় পারিবারিক ভূমিকা",
+              "page": "৪৭"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-hindu-ch7",
+          "kind": "অধ্যায়",
+          "number": "সপ্তম",
+          "title": "সপ্তম অধ্যায় : অবতার ও আদর্শ জীবনচরিত",
+          "page": "৫০",
+          "children": [
+            {
+              "id": "gen-c7-hindu-ch7-p1-2-3",
+              "kind": "পাঠ",
+              "number": "১, ২ ও ৩",
+              "title": "পাঠ ১, ২ ও ৩ : শ্রীকৃষ্ণ",
+              "page": "৫০"
+            },
+            {
+              "id": "gen-c7-hindu-ch7-p4-5",
+              "kind": "পাঠ",
+              "number": "৪ ও ৫",
+              "title": "পাঠ ৪ ও ৫ : শ্রীচৈতন্য",
+              "page": "৫৪"
+            },
+            {
+              "id": "gen-c7-hindu-ch7-p6-7-8",
+              "kind": "পাঠ",
+              "number": "৬, ৭ ও ৮",
+              "title": "পাঠ ৬, ৭ ও ৮ : সাধক রামপ্রসাদ",
+              "page": "৫৫"
+            },
+            {
+              "id": "gen-c7-hindu-ch7-p10-11-12",
+              "kind": "পাঠ",
+              "number": "১০, ১১ ও ১২",
+              "title": "পাঠ ১০, ১১ ও ১২ : সারদা দেবী",
+              "page": "৫৭"
+            },
+            {
+              "id": "gen-c7-hindu-ch7-p13-14-15",
+              "kind": "পাঠ",
+              "number": "১৩, ১৪ ও ১৫",
+              "title": "পাঠ ১৩, ১৪ ও ১৫ : স্বামী বিবেকানন্দ",
+              "page": "৫৯"
+            },
+            {
+              "id": "gen-c7-hindu-ch7-p16-17-18-19",
+              "kind": "পাঠ",
+              "number": "১৬, ১৭, ১৮ ও ১৯",
+              "title": "পাঠ ১৬, ১৭, ১৮ ও ১৯ : প্রভু জগদ্বন্ধু",
+              "page": "৬১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-hindu-ch8",
+          "kind": "অধ্যায়",
+          "number": "অষ্টম",
+          "title": "অষ্টম অধ্যায় : হিন্দুধর্ম ও নৈতিক মূল্যবোধ",
+          "page": "৬৮",
+          "children": [
+            {
+              "id": "gen-c7-hindu-ch8-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : ধর্ম ও নৈতিক শিক্ষার পারস্পরিক সম্পর্ক",
+              "page": "৬৯"
+            },
+            {
+              "id": "gen-c7-hindu-ch8-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : উদারতা",
+              "page": "৬৯"
+            },
+            {
+              "id": "gen-c7-hindu-ch8-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : পরোপকার",
+              "page": "৭০"
+            },
+            {
+              "id": "gen-c7-hindu-ch8-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : সেবা",
+              "page": "৭১"
+            },
+            {
+              "id": "gen-c7-hindu-ch8-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : সাহস",
+              "page": "৭২"
+            },
+            {
+              "id": "gen-c7-hindu-ch8-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : পরমতসহিষ্ণুতা",
+              "page": "৭২"
+            },
+            {
+              "id": "gen-c7-hindu-ch8-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : উদারতা, পরোপকার, সেবা, সাহস ও পরমতসহিষ্ণুতা- এই নৈতিক গুণগুলো অনুশীলনের গুরুত্ব ও উপায়",
+              "page": "৭৩"
+            },
+            {
+              "id": "gen-c7-hindu-ch8-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : মাদক সেবন অনৈতিক কাজ",
+              "page": "৭৪"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-agriculture",
+      "subjectKey": "agriculture",
+      "bookTitle": "কৃষিশিক্ষা",
+      "structure": "অধ্যায় -> পাঠ",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c7-agri-ch1",
+          "kind": "অধ্যায়",
+          "number": "প্রথম",
+          "title": "প্রথম অধ্যায় : কৃষি এবং আমাদের সংস্কৃতি",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-agri-ch1-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ ১ : পরিবার গঠনে কৃষি",
+              "page": "২"
+            },
+            {
+              "id": "gen-c7-agri-ch1-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ ২ : সমাজ গঠনে কৃষি",
+              "page": "৩"
+            },
+            {
+              "id": "gen-c7-agri-ch1-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ ৩ : কৃষি ও কৃষকের উপর মানুষের নির্ভরশীলতা",
+              "page": "৪"
+            },
+            {
+              "id": "gen-c7-agri-ch1-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ ৪ : কৃষি পরিবেশ, বাংলাদেশের ঋতুচক্র ও কৃষিজ উৎপাদন",
+              "page": "৬"
+            },
+            {
+              "id": "gen-c7-agri-ch1-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ ৫ : কৃষিজ উৎপাদনে বৈচিত্র্য",
+              "page": "৭"
+            },
+            {
+              "id": "gen-c7-agri-ch1-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ ৬ : উৎপন্ন ফসলের বৈচিত্র্য",
+              "page": "৮"
+            },
+            {
+              "id": "gen-c7-agri-ch1-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ ৭ : কৃষিতে প্রাণিজ উৎপাদনের বৈচিত্র্য",
+              "page": "৯"
+            },
+            {
+              "id": "gen-c7-agri-ch1-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ ৮ : বাংলাদেশের কৃষি ও সংস্কৃতি",
+              "page": "১১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-agri-ch2",
+          "kind": "অধ্যায়",
+          "number": "দ্বিতীয়",
+          "title": "দ্বিতীয় অধ্যায় : কৃষি প্রযুক্তি",
+          "page": "১৬",
+          "children": [
+            {
+              "id": "gen-c7-agri-ch2-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ-১ : পানি সেচের প্রয়োজনীয়তা ও কার্যকারিতা বৃদ্ধি",
+              "page": "১৭"
+            },
+            {
+              "id": "gen-c7-agri-ch2-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ-২ : সেচ পদ্ধতি",
+              "page": "১৯"
+            },
+            {
+              "id": "gen-c7-agri-ch2-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ-৩ : পানি নিকাশের ধারণা ও উদ্দেশ্য",
+              "page": "২১"
+            },
+            {
+              "id": "gen-c7-agri-ch2-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ-৪ : মাছের পুকুরের পানি শোধন",
+              "page": "২২"
+            },
+            {
+              "id": "gen-c7-agri-ch2-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ-৫ : বীজ উৎপাদন প্রযুক্তি",
+              "page": "২৫"
+            },
+            {
+              "id": "gen-c7-agri-ch2-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ-৬ : বীজ হতে চারা উৎপাদন",
+              "page": "২৭"
+            },
+            {
+              "id": "gen-c7-agri-ch2-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ-৭ : উদ্ভিদের অঙ্গজ বংশবৃদ্ধি",
+              "page": "২৯"
+            },
+            {
+              "id": "gen-c7-agri-ch2-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ-৮ : প্রাণিজ বংশবৃদ্ধির প্রযুক্তি",
+              "page": "৩০"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-agri-ch3",
+          "kind": "অধ্যায়",
+          "number": "তৃতীয়",
+          "title": "তৃতীয় অধ্যায় : কৃষি উপকরণ",
+          "page": "৩৭",
+          "children": [
+            {
+              "id": "gen-c7-agri-ch3-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ-১ : উদ্ভিদের পুষ্টি উপাদান",
+              "page": "৩৮"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ-২ : পুষ্টি উপাদানের কাজ",
+              "page": "৩৯"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ-৩ : পুষ্টি উপাদানের অভাবজনিত লক্ষণ",
+              "page": "৪০"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ-৪ : গবাদিপশুর পুষ্টি উপাদান",
+              "page": "৪২"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ-৫ : দুগ্ধবতী গাভির পুষ্টি উপাদান",
+              "page": "৪৩"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ-৬ : সম্পূরক খাদ্য",
+              "page": "৪৪"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ-৭ : পশুর সম্পূরক খাদ্য",
+              "page": "৪৬"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ-৮ : মুরগির সম্পূরক খাদ্য",
+              "page": "৪৭"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ-৯ : জৈব সার",
+              "page": "৪৭"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p10",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "পাঠ-১০ : সবুজ সার তৈরি",
+              "page": "৪৯"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p11",
+              "kind": "পাঠ",
+              "number": "১১",
+              "title": "পাঠ-১১ : জৈব ও অরাসায়নিক বালাইনাশকের পরিচিতি",
+              "page": "৫০"
+            },
+            {
+              "id": "gen-c7-agri-ch3-p12",
+              "kind": "পাঠ",
+              "number": "১২",
+              "title": "পাঠ-১২ : কৃষিতে রাসায়নিক বালাইনাশক ব্যবহারের কুফল",
+              "page": "৫১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-agri-ch4",
+          "kind": "অধ্যায়",
+          "number": "চতুর্থ",
+          "title": "চতুর্থ অধ্যায় : কৃষি ও জলবায়ু",
+          "page": "৫৬",
+          "children": [
+            {
+              "id": "gen-c7-agri-ch4-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ-১ : কৃষি মৌসুম",
+              "page": "৫৭"
+            },
+            {
+              "id": "gen-c7-agri-ch4-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ-২ : রবি মৌসুমের ফসল",
+              "page": "৫৮"
+            },
+            {
+              "id": "gen-c7-agri-ch4-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ-৩ : খরিপ মৌসুমের ফসল",
+              "page": "৬০"
+            },
+            {
+              "id": "gen-c7-agri-ch4-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ-৪ : মৌসুম নিরপেক্ষ ফসল",
+              "page": "৬২"
+            },
+            {
+              "id": "gen-c7-agri-ch4-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ-৫ : ফসল উৎপাদনে আবহাওয়া ও জলবায়ুর প্রভাব",
+              "page": "৬৩"
+            },
+            {
+              "id": "gen-c7-agri-ch4-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ-৬ : ফসল উৎপাদনে প্রতিকূল আবহাওয়া ও জলবায়ুর প্রভাব",
+              "page": "৬৫"
+            },
+            {
+              "id": "gen-c7-agri-ch4-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ-৭ : কৃষি পরিবেশ অঞ্চল",
+              "page": "৬৭"
+            },
+            {
+              "id": "gen-c7-agri-ch4-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ-৮ : কৃষি পরিবেশ অঞ্চল অনুযায়ী ফসল বৈচিত্র্য",
+              "page": "৬৮"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-agri-ch5",
+          "kind": "অধ্যায়",
+          "number": "পঞ্চম",
+          "title": "পঞ্চম অধ্যায় : কৃষিজ উৎপাদন",
+          "page": "৭৪",
+          "children": [
+            {
+              "id": "gen-c7-agri-ch5-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ-১ : ভুট্টা চাষ পদ্ধতি",
+              "page": "৭৫"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ-২ : ভুট্টা চাষে পরিচর্যা ও ফসল সংগ্রহ",
+              "page": "৭৬"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ-৩ : রজনীগন্ধা ফুলের চাষ পদ্ধতি",
+              "page": "৭৮"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ-৪ : গাঁদা ফুলের চাষ পদ্ধতি",
+              "page": "৭৯"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ-৫ : পেয়ারা চাষ পদ্ধতি",
+              "page": "৮১"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ-৬ : শিম চাষ পদ্ধতি",
+              "page": "৮৩"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ-৭ : কৃষি হিসাব রক্ষণ পদ্ধতি (ফসল উৎপাদন)",
+              "page": "৮৪"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ-৮ : কৈ মাছ চাষ পদ্ধতি",
+              "page": "৮৬"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p9",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "পাঠ-৯ : কৈ মাছের রোগ ব্যবস্থাপনা",
+              "page": "৮৭"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p10",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "পাঠ-১০ : মুরগি পালন পদ্ধতি",
+              "page": "৮৯"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p11",
+              "kind": "পাঠ",
+              "number": "১১",
+              "title": "পাঠ-১১ : মুরগির খাদ্য ও পানি ব্যবস্থাপনা",
+              "page": "৯০"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p12",
+              "kind": "পাঠ",
+              "number": "১২",
+              "title": "পাঠ-১২ : মুরগির রোগ ব্যবস্থাপনা",
+              "page": "৯৩"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p13",
+              "kind": "পাঠ",
+              "number": "১৩",
+              "title": "পাঠ-১৩ : ছাগল পালন পদ্ধতি",
+              "page": "৯৪"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p14",
+              "kind": "পাঠ",
+              "number": "১৪",
+              "title": "পাঠ-১৪ : ছাগলের খাদ্য ব্যবস্থাপনা",
+              "page": "৯৬"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p15",
+              "kind": "পাঠ",
+              "number": "১৫",
+              "title": "পাঠ-১৫ : ছাগলের রোগ দমন",
+              "page": "৯৮"
+            },
+            {
+              "id": "gen-c7-agri-ch5-p16",
+              "kind": "পাঠ",
+              "number": "১৬",
+              "title": "পাঠ-১৬ : কৃষি হিসাব রক্ষণ পদ্ধতি (মুরগি পালন)",
+              "page": "১০০"
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-agri-ch6",
+          "kind": "অধ্যায়",
+          "number": "ষষ্ঠ",
+          "title": "ষষ্ঠ অধ্যায় : বনায়ন",
+          "page": "১০৫",
+          "children": [
+            {
+              "id": "gen-c7-agri-ch6-p1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "পাঠ-১ : ফলদ বৃক্ষ কাঁঠালের পরিচিতি, গুরুত্ব ও চাষ পদ্ধতি",
+              "page": "১০৬"
+            },
+            {
+              "id": "gen-c7-agri-ch6-p2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "পাঠ-২ : বনজ বৃক্ষ মেহগনির পরিচিতি, গুরুত্ব ও চাষ পদ্ধতি",
+              "page": "১০৮"
+            },
+            {
+              "id": "gen-c7-agri-ch6-p3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "পাঠ-৩ : নির্মাণ সামগ্রী উদ্ভিদ বাঁশের পরিচিতি, গুরুত্ব ও চাষ পদ্ধতি",
+              "page": "১১০"
+            },
+            {
+              "id": "gen-c7-agri-ch6-p4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "পাঠ-৪ : ঔষধি বৃক্ষ নিম গাছের পরিচিতি, গুরুত্ব ও চাষ পদ্ধতি",
+              "page": "১১২"
+            },
+            {
+              "id": "gen-c7-agri-ch6-p5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "পাঠ-৫ : বৃক্ষ ও বন সংরক্ষণ",
+              "page": "১১৪"
+            },
+            {
+              "id": "gen-c7-agri-ch6-p6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পাঠ-৬ : কাণ্ড থেকে নতুন চারা তৈরি পদ্ধতি",
+              "page": "১১৬"
+            },
+            {
+              "id": "gen-c7-agri-ch6-p7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "পাঠ-৭ : কৃষিজ নির্মাণ সামগ্রী কাঠের ব্যবহার",
+              "page": "১১৯"
+            },
+            {
+              "id": "gen-c7-agri-ch6-p8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "পাঠ-৮ : কৃষিজ নির্মাণ সামগ্রী বাঁশের ব্যবহার",
+              "page": "১২১"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c7-home-science",
+      "subjectKey": "home-science",
+      "bookTitle": "গার্হস্থ্যবিজ্ঞান",
+      "structure": "বিভাগ -> অধ্যায় -> পাঠ",
+      "maxDepth": 3,
+      "nodes": [
+        {
+          "id": "gen-c7-home-div-ka",
+          "kind": "বিভাগ",
+          "number": "ক",
+          "title": "ক বিভাগ : গৃহ ব্যবস্থাপনা ও গৃহসম্পদ",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c7-home-ch1",
+              "kind": "অধ্যায়",
+              "number": "প্রথম",
+              "title": "প্রথম অধ্যায় : গৃহ ব্যবস্থাপনার স্তর ও গৃহসম্পদ",
+              "page": "২",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch1-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – গৃহ ব্যবস্থাপনার স্তর",
+                  "page": "২"
+                },
+                {
+                  "id": "gen-c7-home-ch1-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – গৃহসম্পদ",
+                  "page": "৩"
+                },
+                {
+                  "id": "gen-c7-home-ch1-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – সম্পদের শ্রেণিবিভাগ",
+                  "page": "৫"
+                },
+                {
+                  "id": "gen-c7-home-ch1-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – অর্থ, সময়, শক্তি",
+                  "page": "৭"
+                },
+                {
+                  "id": "gen-c7-home-ch1-p5",
+                  "kind": "পাঠ",
+                  "number": "৫",
+                  "title": "পাঠ ৫ – কাজ সহজীকরণের কলাকৌশল",
+                  "page": "৮"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch2",
+              "kind": "অধ্যায়",
+              "number": "দ্বিতীয়",
+              "title": "দ্বিতীয় অধ্যায় : গৃহসামগ্রী ক্রয়",
+              "page": "১২",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch2-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – গৃহসামগ্রী ক্রয়ের নীতি",
+                  "page": "১২"
+                },
+                {
+                  "id": "gen-c7-home-ch2-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – ক্রেতা হিসেবে নিজের অধিকার",
+                  "page": "১৩"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch3",
+              "kind": "অধ্যায়",
+              "number": "তৃতীয়",
+              "title": "তৃতীয় অধ্যায় : গৃহকে মনোরম ও আকর্ষণীয় করার নীতি",
+              "page": "১৭",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch3-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – শিল্প উপাদান",
+                  "page": "১৭"
+                },
+                {
+                  "id": "gen-c7-home-ch3-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – শিল্পনীতি",
+                  "page": "২১"
+                },
+                {
+                  "id": "gen-c7-home-ch3-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – অভ্যন্তরীণ আসবাবপত্র যথাস্থানে সংস্থাপন",
+                  "page": "২২"
+                },
+                {
+                  "id": "gen-c7-home-ch3-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – কক্ষসজ্জার উপকরণ",
+                  "page": "২৪"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-home-div-kha",
+          "kind": "বিভাগ",
+          "number": "খ",
+          "title": "খ বিভাগ : শিশুর বিকাশ ও সামাজিক সম্পর্ক",
+          "page": "৩১",
+          "children": [
+            {
+              "id": "gen-c7-home-ch4",
+              "kind": "অধ্যায়",
+              "number": "চতুর্থ",
+              "title": "চতুর্থ অধ্যায় : পরিবার ও সমাজের সদস্য হিসেবে শিশু",
+              "page": "৩২",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch4-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – পরিবার ও সমাজে শিশু",
+                  "page": "৩২"
+                },
+                {
+                  "id": "gen-c7-home-ch4-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – পারিবারিক পরিবেশের ভূমিকা",
+                  "page": "৩৩"
+                },
+                {
+                  "id": "gen-c7-home-ch4-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – শিশুর বিকাশে পরিবারের ভূমিকা",
+                  "page": "৩৫"
+                },
+                {
+                  "id": "gen-c7-home-ch4-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – শিশুর বিকাশে সমাজের ভূমিকা",
+                  "page": "৩৬"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch5",
+              "kind": "অধ্যায়",
+              "number": "পঞ্চম",
+              "title": "পঞ্চম অধ্যায় : শিশুর বিকাশে খেলাধুলা",
+              "page": "৪০",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch5-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – খেলাধুলার শ্রেণিবিভাগ",
+                  "page": "৪০"
+                },
+                {
+                  "id": "gen-c7-home-ch5-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – শারীরিক বিকাশে খেলাধুলা",
+                  "page": "৪২"
+                },
+                {
+                  "id": "gen-c7-home-ch5-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – সামাজিক বিকাশে খেলাধুলা",
+                  "page": "৪৩"
+                },
+                {
+                  "id": "gen-c7-home-ch5-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – বুদ্ধি ও সৃজনশীলতা বিকাশে খেলাধুলা",
+                  "page": "৪৫"
+                },
+                {
+                  "id": "gen-c7-home-ch5-p5",
+                  "kind": "পাঠ",
+                  "number": "৫",
+                  "title": "পাঠ ৫ – শিশুর শখ ও বিনোদন",
+                  "page": "৪৭"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch6",
+              "kind": "অধ্যায়",
+              "number": "ষষ্ঠ",
+              "title": "ষষ্ঠ অধ্যায় : জাতিসংঘ সনদ অনুযায়ী শিশুর অধিকার",
+              "page": "৫১",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch6-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – শিশুর অধিকার",
+                  "page": "৫১"
+                },
+                {
+                  "id": "gen-c7-home-ch6-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – শিশুরা কোনো শাস্তি ভোগ করবে না, শিশুর স্বার্থ সবার ওপরে ও শিশুশ্রম",
+                  "page": "৫৩"
+                },
+                {
+                  "id": "gen-c7-home-ch6-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – শিশুপাচার",
+                  "page": "৫৪"
+                },
+                {
+                  "id": "gen-c7-home-ch6-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – ইচ্ছার বিরুদ্ধে শিশুকে বিচ্ছিন্ন করা নিষিদ্ধ",
+                  "page": "৫৬"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch7",
+              "kind": "অধ্যায়",
+              "number": "সপ্তম",
+              "title": "সপ্তম অধ্যায় : প্রতিবন্ধী শিশু",
+              "page": "৫৯",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch7-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – প্রতিবন্ধিতার শ্রেণিবিভাগ",
+                  "page": "৫৯"
+                },
+                {
+                  "id": "gen-c7-home-ch7-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – দৃষ্টি প্রতিবন্ধী",
+                  "page": "৬১"
+                },
+                {
+                  "id": "gen-c7-home-ch7-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – প্রতিবন্ধী শিশুর প্রতি পরিবারের দায়িত্ব",
+                  "page": "৬৩"
+                },
+                {
+                  "id": "gen-c7-home-ch7-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – প্রতিবন্ধী শিশুর প্রতি সমাজের দায়িত্ব",
+                  "page": "৬৫"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-home-div-ga",
+          "kind": "বিভাগ",
+          "number": "গ",
+          "title": "গ বিভাগ : খাদ্য, পুষ্টি ও স্বাস্থ্য",
+          "page": "৬৮",
+          "children": [
+            {
+              "id": "gen-c7-home-ch8",
+              "kind": "অধ্যায়",
+              "number": "অষ্টম",
+              "title": "অষ্টম অধ্যায় : খাদ্য উপাদান, পরিপাক ও শোষণ",
+              "page": "৬৯",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch8-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – প্রোটিন (Protein)",
+                  "page": "৬৯"
+                },
+                {
+                  "id": "gen-c7-home-ch8-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – কার্বোহাইড্রেট (Carbohydrate)",
+                  "page": "৭১"
+                },
+                {
+                  "id": "gen-c7-home-ch8-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – স্নেহ পদার্থ (Fat)",
+                  "page": "৭২"
+                },
+                {
+                  "id": "gen-c7-home-ch8-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – ভিটামিন (Vitamins)",
+                  "page": "৭৪"
+                },
+                {
+                  "id": "gen-c7-home-ch8-p5",
+                  "kind": "পাঠ",
+                  "number": "৫",
+                  "title": "পাঠ ৫ – খনিজ লবণ বা ধাতব লবণ (Minerals)",
+                  "page": "৭৬"
+                },
+                {
+                  "id": "gen-c7-home-ch8-p6",
+                  "kind": "পাঠ",
+                  "number": "৬",
+                  "title": "পাঠ ৬ – পানি (Water)",
+                  "page": "৭৮"
+                },
+                {
+                  "id": "gen-c7-home-ch8-p7",
+                  "kind": "পাঠ",
+                  "number": "৭",
+                  "title": "পাঠ ৭ – খাদ্য পরিপাক ও শোষণের প্রয়োজনীয়তা",
+                  "page": "৮০"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch9",
+              "kind": "অধ্যায়",
+              "number": "নবম",
+              "title": "নবম অধ্যায় : মৌলিক খাদ্যগোষ্ঠী",
+              "page": "৮৪",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch9-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – মৌলিক খাদ্যগোষ্ঠীর সংজ্ঞা",
+                  "page": "৮৫"
+                },
+                {
+                  "id": "gen-c7-home-ch9-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – মৌলিক খাদ্যগোষ্ঠীর শ্রেণিবিভাগ",
+                  "page": "৮৫"
+                },
+                {
+                  "id": "gen-c7-home-ch9-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – পরিবেশন পরিমাণ",
+                  "page": "৮৭"
+                },
+                {
+                  "id": "gen-c7-home-ch9-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – সুষম খাদ্য পরিকল্পনায় মৌলিক খাদ্যগোষ্ঠীর ব্যবহার",
+                  "page": "৮৮"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch10",
+              "kind": "অধ্যায়",
+              "number": "দশম",
+              "title": "দশম অধ্যায় : রোগীর পথ্য ও পথ্য পরিকল্পনা",
+              "page": "৯৩",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch10-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – রোগীর পথ্য",
+                  "page": "৯৩"
+                },
+                {
+                  "id": "gen-c7-home-ch10-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – বিভিন্ন রোগের পথ্য",
+                  "page": "৯৪"
+                },
+                {
+                  "id": "gen-c7-home-ch10-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – উচ্চ রক্তচাপ ও ডায়াবেটিসে পথ্য",
+                  "page": "৯৭"
+                },
+                {
+                  "id": "gen-c7-home-ch10-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – হৃদরোগ ও জন্ডিসে পথ্য",
+                  "page": "৯৯"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch11",
+              "kind": "অধ্যায়",
+              "number": "একাদশ",
+              "title": "একাদশ অধ্যায় : খাদ্য সংরক্ষণ",
+              "page": "১০২",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch11-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – খাদ্য সংরক্ষণের প্রয়োজনীয়তা",
+                  "page": "১০২"
+                },
+                {
+                  "id": "gen-c7-home-ch11-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – পচনশীলতার ভিত্তিতে খাদ্যের শ্রেণিবিভাগ",
+                  "page": "১০৩"
+                },
+                {
+                  "id": "gen-c7-home-ch11-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – খাদ্য নষ্ট হওয়ার কারণ",
+                  "page": "১০৫"
+                },
+                {
+                  "id": "gen-c7-home-ch11-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – গৃহে খাদ্য সংরক্ষণ পদ্ধতি",
+                  "page": "১০৭"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gen-c7-home-div-gha",
+          "kind": "বিভাগ",
+          "number": "ঘ",
+          "title": "ঘ বিভাগ : বস্ত্র পরিচ্ছদ ও বয়ন তন্তু",
+          "page": "১১১",
+          "children": [
+            {
+              "id": "gen-c7-home-ch12",
+              "kind": "অধ্যায়",
+              "number": "দ্বাদশ",
+              "title": "দ্বাদশ অধ্যায় : বয়ন তন্তুর গুণাগুণ",
+              "page": "১১২",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch12-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – প্রাকৃতিক তন্তুর গুণাগুণ",
+                  "page": "১১২"
+                },
+                {
+                  "id": "gen-c7-home-ch12-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – কৃত্রিম তন্তুর গুণাগুণ",
+                  "page": "১১৪"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch13",
+              "kind": "অধ্যায়",
+              "number": "ত্রয়োদশ",
+              "title": "ত্রয়োদশ অধ্যায় : পোশাকের পরিচ্ছন্নতা",
+              "page": "১১৮",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch13-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – দাগ তোলা",
+                  "page": "১১৮"
+                },
+                {
+                  "id": "gen-c7-home-ch13-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – অন্যান্য দাগ তোলা",
+                  "page": "১২০"
+                },
+                {
+                  "id": "gen-c7-home-ch13-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – ধৌতকরণের পূর্ব প্রস্তুতি ও রেশমি বস্ত্র ধৌতকরণ",
+                  "page": "১২১"
+                },
+                {
+                  "id": "gen-c7-home-ch13-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – পশমি বস্ত্র ধৌতকরণ",
+                  "page": "১২৩"
+                },
+                {
+                  "id": "gen-c7-home-ch13-p5",
+                  "kind": "পাঠ",
+                  "number": "৫",
+                  "title": "পাঠ ৫ – মাড় দেওয়া",
+                  "page": "১২৫"
+                },
+                {
+                  "id": "gen-c7-home-ch13-p6",
+                  "kind": "পাঠ",
+                  "number": "৬",
+                  "title": "পাঠ ৬ – ইস্ত্রি করা",
+                  "page": "১২৭"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch14",
+              "kind": "অধ্যায়",
+              "number": "চতুর্দশ",
+              "title": "চতুর্দশ অধ্যায় : বস্ত্র অলংকরণ",
+              "page": "১৩১",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch14-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – গঠনমূলক ও সজ্জামূলক নকশা",
+                  "page": "১৩১"
+                },
+                {
+                  "id": "gen-c7-home-ch14-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – ডাইং ও প্রিন্টিং",
+                  "page": "১৩২"
+                },
+                {
+                  "id": "gen-c7-home-ch14-p3",
+                  "kind": "পাঠ",
+                  "number": "৩",
+                  "title": "পাঠ ৩ – পেইন্টিং, এমব্রয়ডারি, ক্রস ফোঁড়",
+                  "page": "১৩৫"
+                },
+                {
+                  "id": "gen-c7-home-ch14-p4",
+                  "kind": "পাঠ",
+                  "number": "৪",
+                  "title": "পাঠ ৪ – ব্ল্যাংকেট ফোঁড়, হেরিং বোন, পালক, স্যাটিন, পিকিনিং ও ফ্রেঞ্চ নট",
+                  "page": "১৩৬"
+                }
+              ]
+            },
+            {
+              "id": "gen-c7-home-ch15",
+              "kind": "অধ্যায়",
+              "number": "পঞ্চদশ",
+              "title": "পঞ্চদশ অধ্যায় : পোশাকের পারিপাট্য ও ব্যক্তিত্ব",
+              "page": "১৪০",
+              "children": [
+                {
+                  "id": "gen-c7-home-ch15-p1",
+                  "kind": "পাঠ",
+                  "number": "১",
+                  "title": "পাঠ ১ – ব্যক্তিত্ব",
+                  "page": "১৪০"
+                },
+                {
+                  "id": "gen-c7-home-ch15-p2",
+                  "kind": "পাঠ",
+                  "number": "২",
+                  "title": "পাঠ ২ – ব্যক্তিত্বের সাথে পোশাকের সম্পর্ক",
+                  "page": "১৪২"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

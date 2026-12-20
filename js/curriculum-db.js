@@ -41,15 +41,125 @@ export const streamFor = (curriculum, classNo) => {
   return c;
 };
 
+export const STREAM_GROUPS = Object.freeze([
+  { id: 'general', nameBn: 'সাধারণ', nameEn: 'General', curricula: ['general', 'english_version', 'madrasa'] },
+  { id: 'science', nameBn: 'বিজ্ঞান', nameEn: 'Science', curricula: ['general', 'english_version', 'madrasa'] },
+  { id: 'humanities', nameBn: 'মানবিক', nameEn: 'Humanities', curricula: ['general', 'english_version'] },
+  { id: 'business', nameBn: 'ব্যবসায় শিক্ষা', nameEn: 'Business Studies', curricula: ['general', 'english_version'] },
+  { id: 'muzabbid', nameBn: 'মুজাব্বিদ / হিফজ', nameEn: 'Muzabbid / Hifz', curricula: ['madrasa'] }
+]);
+
+export function normalizeGroup(raw) {
+  const s = normalizeText(raw);
+  if (!s || s === 'general' || s === 'সাধারণ' || s === 'all') return 'general';
+  if (s === 'science' || s.includes('বিজ্ঞান')) return 'science';
+  if (s === 'humanities' || s === 'arts' || s.includes('মানবিক')) return 'humanities';
+  if (s === 'business' || s === 'commerce' || s.includes('ব্যবসায়') || s.includes('কমার্')) return 'business';
+  if (s === 'muzabbid' || s.includes('মুজাব্বিদ') || s.includes('হিফজ') || s.includes('hifz')) return 'muzabbid';
+  return 'general';
+}
+
+export function getGroupOptionsForClass(curriculum = 'madrasa', classNo = 1) {
+  const cur = normalizeCurriculum(curriculum);
+  const cls = parseClassNo(classNo);
+  if (cls < 9) return [];
+  return STREAM_GROUPS.filter(g => g.curricula.includes(cur));
+}
+
+export function detectPaperNo(raw) {
+  const clean = normalizeText(raw);
+  if (!clean) return null;
+  if (/(?:^|\s|\()(?:১ম|প্রথম|1st)(?:\s|\)|$|পত্র|paper)|সাহিত্য কণিকা|সাহিত্য-কণিকা|সপ্তবর্ণা|বাংলা সাহিত্য|চারুপাঠ|আনন্দপাঠ|ইত্তিসালিয়্যাহ|ইত্তেসালিয়্যাহ|english for today|লুগাতুল আরাবিয়্যাহ/.test(clean)) return 1;
+  if (/(?:^|\s|\()(?:২য়|২য়|দ্বিতীয়|দ্বিতীয়|2nd)(?:\s|\)|$|পত্র|paper)|grammar|ব্যাকরণ|নির্মিতি|কাওয়াইদ|কাওয়ায়েদ|নাহু|সরফ|composition/.test(clean)) return 2;
+  return null;
+}
+
+export function filterBooksByGroup(books = [], group = '') {
+  const grp = normalizeGroup(group);
+  return (books || []).filter(b => {
+    const allowed = Array.isArray(b.groups) && b.groups.length ? b.groups.map(x => normalizeGroup(x)) : null;
+    if (!allowed) return true;
+    return allowed.includes(grp);
+  });
+}
+
+export function getDefaultSubjectsForStudent({ curriculum = 'madrasa', classNo = 1, group = '' } = {}) {
+  const cur = normalizeCurriculum(curriculum);
+  const cls = parseClassNo(classNo);
+  const grp = normalizeGroup(group);
+
+  if (cur === 'madrasa') {
+    if (cls <= 2) return ['বাংলা', 'ইংরেজি', 'গণিত', 'কুরআন মাজীদ ও তাজভীদ', 'আকাইদ ও ফিকহ', 'আরবি'];
+    if (cls <= 5) return ['বাংলা', 'ইংরেজি', 'গণিত', 'বিজ্ঞান', 'বাংলাদেশ ও বিশ্বপরিচয়', 'কুরআন মাজীদ ও তাজভীদ', 'আকাইদ ও ফিকহ', 'আরবি'];
+    if (cls <= 8) {
+      return [
+        'কুরআন মাজীদ ও তাজভীদ', 'আকাইদ ও ফিকহ', 'আরবি ১ম পত্র', 'আরবি ২য় পত্র',
+        'বাংলা ১ম পত্র', 'বাংলা ২য় পত্র', 'ইংরেজি ১ম পত্র', 'ইংরেজি ২য় পত্র',
+        'গণিত', 'বিজ্ঞান', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'বাংলাদেশ ও বিশ্বপরিচয়'
+      ];
+    }
+    const base910 = [
+      'কুরআন মাজীদ ও তাজভীদ', 'হাদিস শরীফ', 'আকাইদ ও ফিকহ',
+      'আরবি ১ম পত্র', 'আরবি ২য় পত্র',
+      'বাংলা ১ম পত্র', 'বাংলা ২য় পত্র',
+      'ইংরেজি ১ম পত্র', 'ইংরেজি ২য় পত্র',
+      'গণিত', 'তথ্য ও যোগাযোগ প্রযুক্তি'
+    ];
+    if (grp === 'science') return [...base910, 'পদার্থবিজ্ঞান', 'রসায়ন', 'জীববিজ্ঞান', 'উচ্চতর গণিত'];
+    if (grp === 'muzabbid') return [...base910, 'তাজভীদ নসর ও নজম', 'ইসলামের ইতিহাস'];
+    return [...base910, 'ইসলামের ইতিহাস', 'পৌরনীতি ও নাগরিকতা'];
+  }
+
+  if (cur === 'english_version') {
+    if (cls <= 2) return ['Bangla', 'English', 'Mathematics'];
+    if (cls <= 5) return ['Bangla', 'English', 'Mathematics', 'Science', 'Bangladesh & Global Studies', 'Religion & Moral Education'];
+    if (cls <= 8) {
+      return [
+        'Bangla 1st Paper', 'Bangla 2nd Paper', 'English 1st Paper', 'English 2nd Paper',
+        'Mathematics', 'Science', 'ICT', 'Bangladesh & Global Studies', 'Religion & Moral Education'
+      ];
+    }
+    const baseEv = [
+      'Bangla 1st Paper', 'Bangla 2nd Paper', 'English 1st Paper', 'English 2nd Paper',
+      'Mathematics', 'ICT', 'Religion & Moral Education'
+    ];
+    if (grp === 'science') return [...baseEv, 'Physics', 'Chemistry', 'Biology', 'Higher Mathematics', 'Bangladesh & Global Studies'];
+    if (grp === 'business') return [...baseEv, 'Accounting', 'Business Entrepreneurship', 'Finance & Banking', 'Science'];
+    if (grp === 'humanities') return [...baseEv, 'History', 'Geography', 'Economics', 'Civics & Citizenship', 'Science'];
+    return [...baseEv, 'Science', 'Bangladesh & Global Studies'];
+  }
+
+  // General (Bangla Medium)
+  if (cls <= 2) return ['বাংলা', 'ইংরেজি', 'গণিত'];
+  if (cls <= 5) return ['বাংলা', 'ইংরেজি', 'গণিত', 'বিজ্ঞান', 'বাংলাদেশ ও বিশ্বপরিচয়', 'ধর্ম ও নৈতিক শিক্ষা'];
+  if (cls <= 8) {
+    return [
+      'বাংলা ১ম পত্র', 'বাংলা ২য় পত্র', 'ইংরেজি ১ম পত্র', 'ইংরেজি ২য় পত্র',
+      'গণিত', 'বিজ্ঞান', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'বাংলাদেশ ও বিশ্বপরিচয়', 'ধর্ম ও নৈতিক শিক্ষা'
+    ];
+  }
+  const baseGen = [
+    'বাংলা ১ম পত্র', 'বাংলা ২য় পত্র', 'ইংরেজি ১ম পত্র', 'ইংরেজি ২য় পত্র',
+    'গণিত', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'ধর্ম ও নৈতিক শিক্ষা'
+  ];
+  if (grp === 'science') return [...baseGen, 'পদার্থবিজ্ঞান', 'রসায়ন', 'জীববিজ্ঞান', 'উচ্চতর গণিত', 'বাংলাদেশ ও বিশ্বপরিচয়'];
+  if (grp === 'business') return [...baseGen, 'হিসাববিজ্ঞান', 'ব্যবসায় উদ্যোগ', 'ফিন্যান্স ও ব্যাংকিং', 'বিজ্ঞান'];
+  if (grp === 'humanities') return [...baseGen, 'ইতিহাস', 'ভূগোল', 'অর্থনীতি', 'পৌরনীতি ও নাগরিকতা', 'বিজ্ঞান'];
+  return [...baseGen, 'বিজ্ঞান', 'বাংলাদেশ ও বিশ্বপরিচয়'];
+}
+
 /* ---------- Canonical Schema Definitions (SQLite-Ready) ---------- */
 export const CURRICULA_ROWS = Object.freeze([
-  { id: 'madrasa', nameBn: 'মাদ্রাসা (ইবতেদায়ী ও দাখিল)', nameEn: 'Madrasa (Ibtedayee & Dakhil)', minClass: 1, maxClass: 10 },
+  { id: 'madrasa', nameBn: 'মাদরাসা (ইবতেদায়ী ও দাখিল)', nameEn: 'Madrasa (Ibtedayee & Dakhil)', minClass: 1, maxClass: 10 },
   { id: 'general', nameBn: 'সাধারণ (বাংলা মাধ্যম)', nameEn: 'General (Bangla Medium)', minClass: 1, maxClass: 10 },
   { id: 'english_version', nameBn: 'ইংলিশ ভার্সন', nameEn: 'English Version', minClass: 1, maxClass: 10 }
 ]);
 
 export const DEFAULT_EDITIONS = Object.freeze([
   { id: 'ibtedayee-2026', curriculum: 'madrasa', stream: 'ibtedayee', academicYear: 2026, dataVersion: '2026-10-r1', status: 'active', classes: [1, 2, 3, 4, 5], source: 'bundled' },
+  { id: 'dakhil-2026', curriculum: 'madrasa', stream: 'dakhil', academicYear: 2026, dataVersion: '2026-12-r1', status: 'active', classes: [6, 7, 8, 9, 10], source: 'bundled' },
+  { id: 'general-2026', curriculum: 'general', stream: 'general', academicYear: 2026, dataVersion: '2026-12-r1', status: 'active', classes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], source: 'bundled' },
+  { id: 'english_version-2026', curriculum: 'english_version', stream: 'english_version', academicYear: 2026, dataVersion: '2026-12-r1', status: 'active', classes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], source: 'bundled' },
   { id: 'ibtedayee-2027', curriculum: 'madrasa', stream: 'ibtedayee', academicYear: 2027, dataVersion: 'pending-2027', status: 'planned', classes: [1, 2, 3, 4, 5], source: 'nctb-2027' },
   { id: 'dakhil-2027', curriculum: 'madrasa', stream: 'dakhil', academicYear: 2027, dataVersion: 'pending-2027', status: 'planned', classes: [6, 7, 8, 9, 10], source: 'nctb-2027' },
   { id: 'general-2027', curriculum: 'general', stream: 'general', academicYear: 2027, dataVersion: 'pending-2027', status: 'planned', classes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], source: 'nctb-2027' },
@@ -57,41 +167,78 @@ export const DEFAULT_EDITIONS = Object.freeze([
 ]);
 
 const BUILTIN_SUBJECT_ALIASES = [
-  ['bangla', ['বাংলা', 'বাংলা ১ম পত্র', 'বাংলা ২য় পত্র', 'বাংলা ২য় পত্র', 'আমার বাংলা বই', 'bangla', 'bangla 1st paper', 'bangla 2nd paper', 'সাহিত্য']],
-  ['english', ['ইংরেজি', 'ইংরেজি ১ম পত্র', 'ইংরেজি ২য় পত্র', 'ইংরেজি ২য় পত্র', 'ইংলিশ', 'english', 'english for today', 'english 1st', 'english 2nd']],
-  ['math', ['গণিত', 'সাধারণ গণিত', 'অংক', 'অঙ্ক', 'math', 'mathematics']],
+  ['bangla', ['বাংলা', 'বাংলা ১ম পত্র', 'বাংলা ২য় পত্র', 'বাংলা ২য় পত্র', 'আমার বাংলা বই', 'চারুপাঠ', 'সপ্তবর্ণা', 'সাহিত্য-কণিকা', 'সাহিত্য কণিকা', 'বাংলা ব্যাকরণ ও নির্মিতি', 'bangla', 'bangla 1st paper', 'bangla 2nd paper', 'charupath', 'সাহিত্য']],
+  ['bangla-rapid', ['আনন্দপাঠ', 'দ্রুত পঠন', 'anondopath', 'bangla rapid reading', 'rapid reading']],
+  ['english', ['ইংরেজি', 'ইংরেজি ১ম পত্র', 'ইংরেজি ২য় পত্র', 'ইংরেজি ২য় পত্র', 'ইংলিশ', 'english', 'english for today', 'english grammar', 'english grammar and composition', 'english 1st', 'english 1st paper', 'english 2nd', 'english 2nd paper']],
+  ['math', ['গণিত', 'সাধারণ গণিত', 'প্রাথমিক গণিত', 'অংক', 'অঙ্ক', 'math', 'mathematics', 'elementary mathematics']],
   ['higher-math', ['উচ্চতর গণিত', 'higher math', 'higher mathematics']],
-  ['science', ['বিজ্ঞান', 'সাধারণ বিজ্ঞান', 'science', 'general science']],
+  ['science', ['বিজ্ঞান', 'সাধারণ বিজ্ঞান', 'প্রাথমিক বিজ্ঞান', 'science', 'general science', 'elementary science']],
   ['physics', ['পদার্থবিজ্ঞান', 'পদার্থ বিজ্ঞান', 'physics']],
   ['chemistry', ['রসায়ন', 'রসায়ন', 'chemistry']],
   ['biology', ['জীববিজ্ঞান', 'জীব বিজ্ঞান', 'biology']],
-  ['ict', ['তথ্য ও যোগাযোগ প্রযুক্তি', 'আইসিটি', 'কম্পিউটার', 'ict', 'computer']],
-  ['bgs', ['বাংলাদেশ ও বিশ্বপরিচয়', 'বাংলাদেশ ও বিশ্বপরিচয়', 'বিশ্বপরিচয়', 'bgs', 'bangladesh and global studies']],
-  ['history', ['ইতিহাস', 'history']],
-  ['geography', ['ভূগোল', 'geography']],
+  ['ict', ['তথ্য ও যোগাযোগ প্রযুক্তি', 'আইসিটি', 'কম্পিউটার', 'information & communication technology', 'information and communication technology', 'ict', 'computer']],
+  ['bgs', ['বাংলাদেশ ও বিশ্বপরিচয়', 'বাংলাদেশ ও বিশ্বপরিচয়', 'বিশ্বপরিচয়', 'bgs', 'bangladesh & global studies', 'bangladesh and global studies']],
+  ['history', ['ইতিহাস', 'বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা', 'history of bangladesh & world civilization', 'history of bangladesh and world civilization', 'history']],
+  ['islamic-history', ['ইসলামের ইতিহাস', 'islamic history']],
+  ['geography', ['ভূগোল', 'ভূগোল ও পরিবেশ', 'geography']],
+  ['economics', ['অর্থনীতি', 'economics']],
+  ['civics', ['পৌরনীতি', 'পৌরনীতি ও নাগরিকতা', 'civics', 'civics & citizenship']],
   ['accounting', ['হিসাববিজ্ঞান', 'accounting']],
-  ['quran-tajweed', ['কুরআন', 'কুরআন মাজীদ', 'কুরআন মাজিদ', 'তাজভীদ', 'তাজবিদ', 'quran']],
-  ['aqidah-fiqh', ['আকাইদ', 'আকাঈদ', 'ফিকহ', 'আকাইদ ও ফিকহ', 'ইসলাম ও নৈতিক শিক্ষা', 'aqidah', 'fiqh', 'islam']],
-  ['hadith', ['হাদিস', 'হাদীস', 'hadith']],
-  ['arabic', ['আরবি', 'আরবি ১ম পত্র', 'আরবি ২য় পত্র', 'আরবি ২য় পত্র', 'আরাবিয়্যাহ', 'লুগাতুল আরাবিয়্যাহ', 'arabic']]
+  ['business-ent', ['ব্যবসায় উদ্যোগ', 'ব্যবসায় উদ্যোগ', 'business entrepreneurship']],
+  ['finance', ['ফিন্যান্স ও ব্যাংকিং', 'ফিন্যান্স', 'finance', 'finance & banking']],
+  ['tajweed', ['তাজভীদ নসর ও নজম', 'নসর ও নজম', 'tajweed']],
+  ['quran-tajweed', ['কুরআন', 'কুরআন মাজীদ', 'কুরআন মাজিদ', 'কুরআন মাজীদ ও তাজভীদ', 'তাজভীদ', 'তাজবিদ', 'quran']],
+  ['hindu-religion', ['হিন্দুধর্ম শিক্ষা', 'হিন্দুধর্ম ও নৈতিক শিক্ষা', 'হিন্দুধর্ম', 'hinduism', 'hindu religion', 'hindu religion studies']],
+  ['agriculture', ['কৃষিশিক্ষা', 'কৃষি শিক্ষা', 'agriculture', 'agriculture studies']],
+  ['home-science', ['গার্হস্থ্যবিজ্ঞান', 'গার্হস্থ্য বিজ্ঞান', 'গার্হস্থ্য অর্থনীতি', 'home science']],
+  ['aqidah-fiqh', ['আকাইদ', 'আকাঈদ', 'ফিকহ', 'আকাইদ ও ফিকহ', 'ইসলাম শিক্ষা', 'ইসলাম ও নৈতিক শিক্ষা', 'ধর্ম ও নৈতিক শিক্ষা', 'বৌদ্ধধর্ম ও নৈতিক শিক্ষা', 'খ্রিস্টধর্ম ও নৈতিক শিক্ষা', 'religion & moral education', 'aqidah', 'fiqh', 'islam', 'islamic studies']],
+  ['hadith', ['হাদিস', 'হাদীস', 'হাদিস শরীফ', 'hadith']],
+  ['arabic', ['আরবি', 'আরবি ১ম পত্র', 'আরবি ২য় পত্র', 'আরবি ২য় পত্র', 'আরাবিয়্যাহ', 'লুগাতুল আরাবিয়্যাহ', 'আললুগাতুল আরাবিয়্যাতুল ইত্তিসালিয়্যাহ', 'কাওয়াইদুল লুগাতিল আরাবিয়্যাহ', 'ইত্তিসালিয়্যাহ', 'কাওয়াইদ', 'আদদুররসূল আরাবিয়্যাহ', 'arabic', 'arabic 1st paper', 'arabic 2nd paper']]
 ];
 
 const BUILTIN_PATTERN_PACKS = [
+  {
+    packKey: 'bangla-1st',
+    subjectKey: 'bangla',
+    titleBn: 'বাংলা ১ম পত্র / মূল পাঠ ধাঁচ',
+    items: [
+      { id: 'pat-bn1-read', title: 'বর্ণ / শব্দার্থ ও শুদ্ধ উচ্চারণ', category: 'মৌলিক', minClass: 1, maxClass: 5 },
+      { id: 'pat-bn1-dict', title: 'শ্রুতলিপি ও অনুচ্ছেদ পাঠ', category: 'লিখন', minClass: 1, maxClass: 5 },
+      { id: 'pat-bn1-mcq', title: 'বহুনির্বাচনি (MCQ) — গদ্য ও পদ্য', category: 'MCQ', minClass: 3, maxClass: 10 },
+      { id: 'pat-bn1-cq', title: 'সৃজনশীল প্রশ্নোত্তর (CQ ক–ঘ)', category: 'সৃজনশীল', minClass: 6, maxClass: 10 },
+      { id: 'pat-bn1-poem', title: 'কবিতার মূলভাব ও ব্যাখ্যা', category: 'সৃজনশীল', minClass: 3, maxClass: 10 }
+    ]
+  },
   {
     packKey: 'bangla-2nd',
     subjectKey: 'bangla',
     titleBn: 'বাংলা ২য় পত্র (ব্যাকরণ ও নির্মিতি)',
     items: [
-      { id: 'pat-bn2-dhoni', title: 'ধ্বনি ও বর্ণ প্রকরণ', category: 'ব্যাকরণ' },
-      { id: 'pat-bn2-shondhi', title: 'সন্ধি বিচ্ছেদ', category: 'ব্যাকরণ' },
-      { id: 'pat-bn2-shomash', title: 'সমাস ও প্রকৃতি-প্রত্যয়', category: 'ব্যাকরণ' },
-      { id: 'pat-bn2-pod', title: 'পদ ও বচন-লিঙ্গ পরিবর্তন', category: 'ব্যাকরণ' },
-      { id: 'pat-bn2-karok', title: 'কারক ও বিভক্তি', category: 'ব্যাকরণ' },
-      { id: 'pat-bn2-bagdhara', title: 'বাগধারা, সমার্থক ও বিপরীত শব্দ', category: 'ব্যাকরণ' },
-      { id: 'pat-bn2-biram', title: 'এক কথায় প্রকাশ ও বিরাম চিহ্ন', category: 'ব্যাকরণ' },
-      { id: 'pat-bn2-bhab', title: 'সারাংশ / সারমর্ম ও ভাবসম্প্রসারণ', category: 'নির্মিতি' },
-      { id: 'pat-bn2-potro', title: 'পত্র ও আবেদনপত্র (দরখাস্ত)', category: 'নির্মিতি' },
-      { id: 'pat-bn2-rocona', title: 'অনুচ্ছেদ ও প্রবন্ধ রচনা', category: 'নির্মিতি' }
+      { id: 'pat-bn2-basic', title: 'বর্ণ, শব্দ গঠন ও বিপরীত/সমার্থক শব্দ', category: 'ব্যাকরণ', minClass: 1, maxClass: 5 },
+      { id: 'pat-bn2-dhoni', title: 'ধ্বনি ও বর্ণ প্রকরণ', category: 'ব্যাকরণ', minClass: 6, maxClass: 10 },
+      { id: 'pat-bn2-shondhi', title: 'সন্ধি বিচ্ছেদ', category: 'ব্যাকরণ', minClass: 5, maxClass: 10 },
+      { id: 'pat-bn2-shomash', title: 'সমাস ও প্রকৃতি-প্রত্যয়', category: 'ব্যাকরণ', minClass: 8, maxClass: 10 },
+      { id: 'pat-bn2-pod', title: 'পদ ও বচন-লিঙ্গ পরিবর্তন', category: 'ব্যাকরণ', minClass: 4, maxClass: 10 },
+      { id: 'pat-bn2-karok', title: 'কারক ও বিভক্তি', category: 'ব্যাকরণ', minClass: 6, maxClass: 10 },
+      { id: 'pat-bn2-bagdhara', title: 'বাগধারা, সমার্থক ও বিপরীত শব্দ', category: 'ব্যাকরণ', minClass: 6, maxClass: 10 },
+      { id: 'pat-bn2-biram', title: 'এক কথায় প্রকাশ ও বিরাম চিহ্ন', category: 'ব্যাকরণ', minClass: 4, maxClass: 10 },
+      { id: 'pat-bn2-bhab', title: 'সারাংশ / সারমর্ম ও ভাবসম্প্রসারণ', category: 'নির্মিতি', minClass: 6, maxClass: 10 },
+      { id: 'pat-bn2-potro', title: 'পত্র ও আবেদনপত্র (দরখাস্ত)', category: 'নির্মিতি', minClass: 3, maxClass: 10 },
+      { id: 'pat-bn2-rocona', title: 'অনুচ্ছেদ ও প্রবন্ধ রচনা', category: 'নির্মিতি', minClass: 3, maxClass: 10 }
+    ]
+  },
+  {
+    packKey: 'english-1st',
+    subjectKey: 'english',
+    titleBn: 'English 1st Paper (Reading & Vocabulary)',
+    items: [
+      { id: 'pat-en1-phonics', title: 'Alphabet, Phonics & Basic Spelling', category: 'Foundation', minClass: 1, maxClass: 3 },
+      { id: 'pat-en1-word', title: 'Word Meaning, Sentences & Rhymes', category: 'Basic', minClass: 1, maxClass: 5 },
+      { id: 'pat-en1-seen', title: 'Seen Passage — MCQ, Matching & Q/A', category: 'Reading', minClass: 3, maxClass: 10 },
+      { id: 'pat-en1-wh', title: 'WH-Questions & Rearranging Sentences', category: 'Writing', minClass: 4, maxClass: 6 },
+      { id: 'pat-en1-unseen', title: 'Unseen Passage & Information Transfer / Summary', category: 'Reading', minClass: 6, maxClass: 10 },
+      { id: 'pat-en1-cloze', title: 'Cloze Test (With & Without Clues) & Flow Chart', category: 'Reading', minClass: 8, maxClass: 10 },
+      { id: 'pat-en1-story', title: 'Completing Story & Graph/Chart Analysis', category: 'Writing', minClass: 6, maxClass: 10 }
     ]
   },
   {
@@ -99,43 +246,70 @@ const BUILTIN_PATTERN_PACKS = [
     subjectKey: 'english',
     titleBn: 'ইংরেজি ২য় পত্র (Grammar & Writing)',
     items: [
-      { id: 'pat-en2-parts', title: 'Parts of Speech & Articles', category: 'Grammar' },
-      { id: 'pat-en2-prep', title: 'Prepositions & Gap Filling (Clues)', category: 'Grammar' },
-      { id: 'pat-en2-verbs', title: 'Right Form of Verbs & Tense', category: 'Grammar' },
-      { id: 'pat-en2-voice', title: 'Changing Sentences & Voice', category: 'Grammar' },
-      { id: 'pat-en2-narration', title: 'Narration (Direct ↔ Indirect)', category: 'Grammar' },
-      { id: 'pat-en2-completing', title: 'Completing Sentences & Connectors', category: 'Grammar' },
-      { id: 'pat-en2-suffix', title: 'Suffix–Prefix & Tag Questions', category: 'Grammar' },
-      { id: 'pat-en2-punct', title: 'Punctuation & Capitalization', category: 'Grammar' },
-      { id: 'pat-en2-para', title: 'Paragraph Writing', category: 'Composition' },
-      { id: 'pat-en2-app', title: 'Application, Letter & Email', category: 'Composition' },
-      { id: 'pat-en2-comp', title: 'Dialogue & Short Composition', category: 'Composition' }
+      { id: 'pat-en2-parts', title: 'Parts of Speech & Articles', category: 'Grammar', minClass: 3, maxClass: 10 },
+      { id: 'pat-en2-prep', title: 'Prepositions & Gap Filling (Clues)', category: 'Grammar', minClass: 5, maxClass: 10 },
+      { id: 'pat-en2-verbs', title: 'Right Form of Verbs & Tense', category: 'Grammar', minClass: 4, maxClass: 10 },
+      { id: 'pat-en2-voice', title: 'Changing Sentences & Voice', category: 'Grammar', minClass: 6, maxClass: 10 },
+      { id: 'pat-en2-narration', title: 'Narration (Direct ↔ Indirect)', category: 'Grammar', minClass: 7, maxClass: 10 },
+      { id: 'pat-en2-completing', title: 'Completing Sentences & Connectors', category: 'Grammar', minClass: 8, maxClass: 10 },
+      { id: 'pat-en2-suffix', title: 'Suffix–Prefix & Tag Questions', category: 'Grammar', minClass: 7, maxClass: 10 },
+      { id: 'pat-en2-punct', title: 'Punctuation & Capitalization', category: 'Grammar', minClass: 3, maxClass: 10 },
+      { id: 'pat-en2-para', title: 'Paragraph Writing', category: 'Composition', minClass: 3, maxClass: 10 },
+      { id: 'pat-en2-app', title: 'Application, Formal Letter & Email / CV', category: 'Composition', minClass: 4, maxClass: 10 },
+      { id: 'pat-en2-comp', title: 'Dialogue, Report & Short Composition', category: 'Composition', minClass: 5, maxClass: 10 }
+    ]
+  },
+  {
+    packKey: 'arabic-1st',
+    subjectKey: 'arabic',
+    titleBn: 'আরবি ১ম পত্র (পাঠ, শব্দার্থ ও অনুবাদ)',
+    items: [
+      { id: 'pat-ar1-reading', title: 'মূল আরবি পাঠ (নস) ও সঠিক ই‘রাবসহ তিলাওয়াত', category: 'পাঠ', minClass: 1, maxClass: 10 },
+      { id: 'pat-ar1-vocab', title: 'মুফরাদাত (শব্দার্থ), একবচন–বহুবচন ও প্রতিশব্দ', category: 'শব্দভাণ্ডার', minClass: 1, maxClass: 10 },
+      { id: 'pat-ar1-trans', title: 'আরবি থেকে বাংলা ও বাংলা থেকে আরবি অনুবাদ', category: 'অনুবাদ', minClass: 3, maxClass: 10 },
+      { id: 'pat-ar1-qa', title: 'সংক্ষিপ্ত আরবি প্রশ্নোত্তর ও শূন্যস্থান পূরণ', category: 'মূল্যায়ন', minClass: 4, maxClass: 10 },
+      { id: 'pat-ar1-summary', title: 'আলোচ্য বিষয়ের সারাংশ ও অনুচ্ছেদ অনুশীলন', category: 'সৃজনশীল', minClass: 6, maxClass: 10 }
     ]
   },
   {
     packKey: 'arabic-2nd',
     subjectKey: 'arabic',
-    titleBn: 'আরবি ২য় পত্র / কাওয়াইদ (নাহু–সরফ)',
+    titleBn: 'আরবি / কাওয়াইদ (নাহু–সরফ)',
     items: [
-      { id: 'pat-ar2-kalima', title: 'কালিমাহ ও ইসম–ফে‘ল–হর্ফ পরিচয়', category: 'কাওয়াইদ' },
-      { id: 'pat-ar2-adad', title: 'মুফরাদ, মুসান্না ও জামে‘ (বচন)', category: 'সরফ' },
-      { id: 'pat-ar2-jins', title: 'মুযাক্কার ও মুয়ান্নাস (লিঙ্গ)', category: 'সরফ' },
-      { id: 'pat-ar2-marifa', title: 'মারেফাহ ও নাকিরাহ', category: 'নাহু' },
-      { id: 'pat-ar2-tarkib', title: 'সিফাত, ইযাফত ও তারকীব অনুশীলন', category: 'নাহু' },
-      { id: 'pat-ar2-sigah', title: 'মাযী, মুযারে‘ ও আমর (সীগাহ রূপান্তর)', category: 'সরফ' },
-      { id: 'pat-ar2-irab', title: 'হরকত, ই‘রাব ও আরবি বাক্য গঠন', category: 'নাহু' },
-      { id: 'pat-ar2-insha', title: 'আরবি অনুচ্ছেদ ও পত্র লিখন', category: 'ইনশা' }
+      { id: 'pat-ar1-vocab', title: 'মুফরাদাত (শব্দার্থ) ও সহজ আরবি বাক্য', category: 'মৌলিক', minClass: 1, maxClass: 10 },
+      { id: 'pat-ar2-kalima', title: 'কালিমাহ ও ইসম–ফে‘ল–হর্ফ পরিচয়', category: 'কাওয়াইদ', minClass: 4, maxClass: 10 },
+      { id: 'pat-ar2-adad', title: 'মুফরাদ, মুসান্না ও জামে‘ (বচন)', category: 'সরফ', minClass: 4, maxClass: 10 },
+      { id: 'pat-ar2-jins', title: 'মুযাক্কার ও মুয়ান্নাস (লিঙ্গ)', category: 'সরফ', minClass: 4, maxClass: 10 },
+      { id: 'pat-ar2-marifa', title: 'মারেফাহ ও নাকিরাহ', category: 'নাহু', minClass: 5, maxClass: 10 },
+      { id: 'pat-ar2-tarkib', title: 'সিফাত, ইযাফত ও তারকীব অনুশীলন', category: 'নাহু', minClass: 6, maxClass: 10 },
+      { id: 'pat-ar2-sigah', title: 'মাযী, মুযারে‘ ও আমর (সীগাহ রূপান্তর)', category: 'সরফ', minClass: 6, maxClass: 10 },
+      { id: 'pat-ar2-irab', title: 'হরকত, ই‘রাব ও আরবি বাক্য গঠন', category: 'নাহু', minClass: 6, maxClass: 10 },
+      { id: 'pat-ar2-insha', title: 'আরবি অনুচ্ছেদ, খুত্বাহ ও পত্র লিখন', category: 'ইনশা', minClass: 6, maxClass: 10 }
     ]
   },
   {
     packKey: 'math',
     subjectKey: 'math',
-    titleBn: 'গণিত প্রশ্ন ধাঁচ (CQ / MCQ / সূত্র)',
+    titleBn: 'গণিত প্রশ্ন ধাঁচ (Arithmetic / Algebra / CQ / MCQ)',
     items: [
-      { id: 'pat-math-mcq', title: 'বহুনির্বাচনি (MCQ) ও দ্রুত হিসাব', category: 'MCQ' },
-      { id: 'pat-math-formula', title: 'সংক্ষিপ্ত প্রশ্ন ও সূত্র যাচাই', category: 'সংক্ষিপ্ত' },
-      { id: 'pat-math-cq', title: 'সৃজনশীল সমস্যা সমাধান (CQ)', category: 'সৃজনশীল' },
-      { id: 'pat-math-geom', title: 'জ্যামিতি ও চিত্র অঙ্কন', category: 'ব্যবহারিক' }
+      { id: 'pat-math-num', title: 'সংখ্যা গণনা, যোগ-বিয়োগ ও নামতা অনুশীলন', category: 'মৌলিক', minClass: 1, maxClass: 4 },
+      { id: 'pat-math-word', title: 'কথার অঙ্ক ও প্রাথমিক ভগ্নাংশ / পরিমাপ', category: 'পাটিগণিত', minClass: 2, maxClass: 5 },
+      { id: 'pat-math-mcq', title: 'বহুনির্বাচনি (MCQ) ও দ্রুত হিসাব', category: 'MCQ', minClass: 5, maxClass: 10 },
+      { id: 'pat-math-formula', title: 'সংক্ষিপ্ত প্রশ্ন ও সূত্র যাচাই', category: 'সংক্ষিপ্ত', minClass: 5, maxClass: 10 },
+      { id: 'pat-math-cq', title: 'সৃজনশীল সমস্যা সমাধান (CQ — পাটি/বীজগণিত)', category: 'সৃজনশীল', minClass: 6, maxClass: 10 },
+      { id: 'pat-math-geom', title: 'জ্যামিতি (উপপাদ্য, সম্পাদ্য ও চিত্র অঙ্কন)', category: 'জ্যামিতি', minClass: 6, maxClass: 10 },
+      { id: 'pat-math-trig', title: 'ত্রিকোণমিতি, পরিমিতি ও পরিসংখ্যান (CQ)', category: 'উচ্চতর ধাপ', minClass: 9, maxClass: 10 }
+    ]
+  },
+  {
+    packKey: 'commerce-acct',
+    subjectKey: 'accounting',
+    titleBn: 'ব্যবসায় শিক্ষা ও হিসাববিজ্ঞান ধাঁচ',
+    items: [
+      { id: 'pat-com-mcq', title: 'হিসাব/ফিন্যান্স বহুনির্বাচনি (MCQ)', category: 'MCQ', minClass: 9, maxClass: 10 },
+      { id: 'pat-com-journal', title: 'জাবেদা, খতিয়ান ও নগদান বই অনুশীলন', category: 'হিসাব', minClass: 9, maxClass: 10 },
+      { id: 'pat-com-stmt', title: 'রেওয়ামিল ও আর্থিক বিবরণী (CQ)', category: 'সৃজনশীল', minClass: 9, maxClass: 10 },
+      { id: 'pat-com-fin', title: 'অর্থের সময়মূল্য ও মূলধন ব্যয় গণনা', category: 'ফিন্যান্স', minClass: 9, maxClass: 10 }
     ]
   },
   {
@@ -143,21 +317,22 @@ const BUILTIN_PATTERN_PACKS = [
     subjectKey: 'quran-tajweed',
     titleBn: 'কুরআন ও তাজভীদ মূল্যায়ন ধাঁচ',
     items: [
-      { id: 'pat-qr-makhraj', title: 'মাখরাজ ও হরফ শুদ্ধ উচ্চারণ', category: 'তিলাওয়াত' },
-      { id: 'pat-qr-tajweed', title: 'তাজভীদ নিয়ম (গুন্নাহ, মাদ্দ, কলকালাহ)', category: 'তাজভীদ' },
-      { id: 'pat-qr-hifz', title: 'মুখস্থ (হিফজ) ও অর্থ অনুধাবন', category: 'মুখস্থ' },
-      { id: 'pat-qr-write', title: 'লিখিত ও মৌখিক পরীক্ষা অনুশীলন', category: 'মূল্যায়ন' }
+      { id: 'pat-qr-makhraj', title: 'মাখরাজ ও হরফ শুদ্ধ উচ্চারণ', category: 'তিলাওয়াত', minClass: 1, maxClass: 10 },
+      { id: 'pat-qr-tajweed', title: 'তাজভীদ নিয়ম (গুন্নাহ, মাদ্দ, কলকালাহ)', category: 'তাজভীদ', minClass: 2, maxClass: 10 },
+      { id: 'pat-qr-hifz', title: 'মুখস্থ (হিফজ) ও অর্থ-শানে নুযূল অনুধাবন', category: 'মুখস্থ', minClass: 1, maxClass: 10 },
+      { id: 'pat-qr-write', title: 'লিখিত, সৃজনশীল ও মৌখিক পরীক্ষা অনুশীলন', category: 'মূল্যায়ন', minClass: 4, maxClass: 10 }
     ]
   },
   {
     packKey: 'science-cq',
     subjectKey: 'science',
-    titleBn: 'সাধারণ ও বিজ্ঞান প্রশ্ন ধাঁচ (CQ / MCQ)',
+    titleBn: 'বিজ্ঞান ও মানবিক/ধর্ম প্রশ্ন ধাঁচ (CQ / MCQ)',
     items: [
-      { id: 'pat-sci-mcq', title: 'বহুনির্বাচনি (MCQ)', category: 'MCQ' },
-      { id: 'pat-sci-short', title: 'জ্ঞানমূলক (ক) ও অনুধাবন (খ)', category: 'সংক্ষিপ্ত' },
-      { id: 'pat-sci-cq', title: 'প্রয়োগ ও উচ্চতর দক্ষতা (CQ গ–ঘ)', category: 'সৃজনশীল' },
-      { id: 'pat-sci-diag', title: 'চিত্র অঙ্কন / ব্যবহারিক প্রশ্ন', category: 'ব্যবহারিক' }
+      { id: 'pat-sci-basic', title: 'মৌলিক প্রশ্নোত্তর, শূন্যস্থান, মিলকরণ ও মুখস্থ', category: 'মৌলিক', minClass: 1, maxClass: 5 },
+      { id: 'pat-sci-mcq', title: 'বহুনির্বাচনি (MCQ)', category: 'MCQ', minClass: 5, maxClass: 10 },
+      { id: 'pat-sci-short', title: 'জ্ঞানমূলক (ক) ও অনুধাবন (খ)', category: 'সংক্ষিপ্ত', minClass: 6, maxClass: 10 },
+      { id: 'pat-sci-cq', title: 'প্রয়োগ ও উচ্চতর দক্ষতা (CQ গ–ঘ)', category: 'সৃজনশীল', minClass: 6, maxClass: 10 },
+      { id: 'pat-sci-diag', title: 'চিত্র অঙ্কন / ব্যবহারিক ও গাণিতিক সমস্যা', category: 'ব্যবহারিক', minClass: 6, maxClass: 10 }
     ]
   },
   {
@@ -165,10 +340,10 @@ const BUILTIN_PATTERN_PACKS = [
     subjectKey: 'other',
     titleBn: 'সাধারণ পাঠ ও প্রশ্ন অনুশীলন ধাঁচ',
     items: [
-      { id: 'pat-gen-word', title: 'শব্দার্থ, বাক্যগঠন ও ব্যাকরণ চর্চা', category: 'মৌলিক' },
-      { id: 'pat-gen-short', title: 'সংক্ষিপ্ত প্রশ্নোত্তর ও শূন্যস্থান', category: 'সংক্ষিপ্ত' },
-      { id: 'pat-gen-cq', title: 'সৃজনশীল / রচনামূলক প্রশ্ন (CQ)', category: 'সৃজনশীল' },
-      { id: 'pat-gen-spell', title: 'বানান ও হাতের লেখা (Dictation)', category: 'লেখা' }
+      { id: 'pat-gen-word', title: 'শব্দার্থ, বাক্যগঠন ও ব্যাকরণ চর্চা', category: 'মৌলিক', minClass: 1, maxClass: 10 },
+      { id: 'pat-gen-short', title: 'সংক্ষিপ্ত প্রশ্নোত্তর ও শূন্যস্থান', category: 'সংক্ষিপ্ত', minClass: 1, maxClass: 10 },
+      { id: 'pat-gen-cq', title: 'সৃজনশীল / রচনামূলক প্রশ্ন (CQ)', category: 'সৃজনশীল', minClass: 6, maxClass: 10 },
+      { id: 'pat-gen-spell', title: 'বানান ও হাতের লেখা (Dictation)', category: 'লেখা', minClass: 1, maxClass: 8 }
     ]
   }
 ];
@@ -177,6 +352,7 @@ const emptyUserState = () => ({
   schemaVersion: 1,
   updatedAt: '',
   editionsMeta: {},
+  activatedPacks: {},
   customAliases: {},
   customLibrary: [],
   patternLibrary: [],
@@ -271,15 +447,16 @@ function flattenBookNodes(book, editionMeta) {
   return flat;
 }
 
-export function createCurriculumDB({ baseUrl, fetchFn, ephemeral = false } = {}) {
-  const dataRoot = baseUrl || new URL('../data/curriculum/', import.meta.url).href;
-  const doFetch = fetchFn || (typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null);
+export function createCurriculumDB({ baseUrl, dataRoot: customRoot, fetchFn, fetcher, ephemeral = false } = {}) {
+  const dataRoot = baseUrl || customRoot || new URL('../data/curriculum/', import.meta.url).href;
+  const doFetch = fetchFn || fetcher || (typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null);
 
   let idb = null;
   let initialized = false;
   let userState = ephemeral ? emptyUserState() : loadMirror();
   let indexDoc = null;
   const loadedClasses = new Map(); // editionId:classNo -> { books, nodes }
+  const memoryClassDocs = new Map(); // cacheKey -> raw class JSON (OTA / in-session cache)
   const booksTable = new Map();    // bookId -> bookRow
   const nodesTable = new Map();    // nodeId -> nodeRow
 
@@ -293,6 +470,7 @@ export function createCurriculumDB({ baseUrl, fetchFn, ephemeral = false } = {})
         ...emptyUserState(),
         ...parsed,
         editionsMeta: parsed?.editionsMeta && typeof parsed.editionsMeta === 'object' && !Array.isArray(parsed.editionsMeta) ? parsed.editionsMeta : {},
+        activatedPacks: parsed?.activatedPacks && typeof parsed.activatedPacks === 'object' && !Array.isArray(parsed.activatedPacks) ? parsed.activatedPacks : {},
         customAliases: parsed?.customAliases && typeof parsed.customAliases === 'object' && !Array.isArray(parsed.customAliases) ? parsed.customAliases : {},
         customLibrary: Array.isArray(parsed?.customLibrary) ? parsed.customLibrary : [],
         patternLibrary: Array.isArray(parsed?.patternLibrary) ? parsed.patternLibrary : [],
@@ -411,9 +589,16 @@ export function createCurriculumDB({ baseUrl, fetchFn, ephemeral = false } = {})
   }
 
   function getEditions() {
-    const customEditions = Object.values(userState.editionsMeta || {});
     const map = new Map(DEFAULT_EDITIONS.map(e => [e.id, { ...e }]));
-    customEditions.forEach(e => map.set(e.id, { ...map.get(e.id), ...e }));
+    if (Array.isArray(indexDoc?.editions)) {
+      indexDoc.editions.forEach(e => {
+        if (e?.id) map.set(e.id, { ...(map.get(e.id) || {}), ...e, classes: Array.isArray(e.classes) ? e.classes.map(c => c.classNo || c) : (map.get(e.id)?.classes || []) });
+      });
+    }
+    const customEditions = Object.values(userState.editionsMeta || {});
+    customEditions.forEach(e => {
+      if (e?.id) map.set(e.id, { ...(map.get(e.id) || {}), ...e });
+    });
     return [...map.values()];
   }
 
@@ -424,74 +609,273 @@ export function createCurriculumDB({ baseUrl, fetchFn, ephemeral = false } = {})
     return userState.editionsMeta[edition.id];
   }
 
-  function findEdition({ curriculum = 'madrasa', classNo = 1, academicYear = null } = {}) {
+  function findEdition({ curriculum = 'madrasa', classNo = 1, academicYear = null, includeBundledOnly = false } = {}) {
     const cur = normalizeCurriculum(curriculum);
-    const stream = streamFor(cur, classNo);
-    const editions = getEditions().filter(e => e.curriculum === cur && e.stream === stream);
+    const cls = parseClassNo(classNo);
+    const stream = streamFor(cur, cls);
+    const editions = getEditions().filter(e => {
+      if (e.curriculum !== cur || e.stream !== stream) return false;
+      if (includeBundledOnly && e.source === 'ota-remote') return false;
+      if (e.source === 'ota-remote' && Array.isArray(e.otaClasses) && !e.otaClasses.includes(cls)) return false;
+      return true;
+    });
     if (academicYear) {
       const exact = editions.find(e => e.academicYear === Number(academicYear));
       if (exact) return exact;
     }
-    return editions.find(e => e.status === 'active') || editions[0] || DEFAULT_EDITIONS[0];
+    const actives = editions.filter(e => e.status === 'active').sort((a, b) => (b.academicYear || 0) - (a.academicYear || 0));
+    return actives[0] || editions[0] || DEFAULT_EDITIONS[0];
   }
 
-  async function loadClassEdition({ curriculum = 'madrasa', classNo = 1, academicYear = null } = {}) {
+  async function loadClassEdition({ curriculum = 'madrasa', classNo = 1, academicYear = null, group = '' } = {}) {
     await init();
     const cls = parseClassNo(classNo);
-    const edition = findEdition({ curriculum, classNo: cls, academicYear });
-    const cacheKey = `${edition.id}:c${cls}`;
-    if (loadedClasses.has(cacheKey)) return loadedClasses.get(cacheKey);
+    let edition = findEdition({ curriculum, classNo: cls, academicYear });
+    let cacheKey = `${edition.id}:c${cls}`;
+    let entry = loadedClasses.get(cacheKey);
 
-    let doc = null;
-    const idx = await loadIndex();
-    let relPath = null;
-    if (Array.isArray(idx?.editions)) {
-      const edEntry = idx.editions.find(e => e.id === edition.id);
-      relPath = edEntry?.classes?.find(c => c.classNo === cls)?.file || null;
-    } else if (idx?.curriculum === edition.stream && Array.isArray(idx.classes)) {
-      relPath = idx.classes.find(c => c.classNo === cls)?.file || null;
+    if (!entry) {
+      let doc = null;
+      if (memoryClassDocs.has(cacheKey)) {
+        doc = memoryClassDocs.get(cacheKey);
+      } else if (edition.source === 'ota-remote') {
+        const otaCached = await readCachedClassDoc(cacheKey);
+        if (otaCached && Array.isArray(otaCached.books)) {
+          doc = otaCached;
+        } else if (edition.remoteBaseUrl && edition.classFiles?.[cls]) {
+          const remoteBase = edition.remoteBaseUrl.endsWith('/') ? edition.remoteBaseUrl : `${edition.remoteBaseUrl}/`;
+          const remoteDoc = await fetchJsonSafe(new URL(edition.classFiles[cls], remoteBase).href);
+          if (remoteDoc && Array.isArray(remoteDoc.books)) {
+            doc = remoteDoc;
+            memoryClassDocs.set(cacheKey, remoteDoc);
+            await cacheClassDoc(cacheKey, remoteDoc);
+          }
+        }
+        if (!doc) {
+          // OTA edition record synced via backup without cached file: gracefully fall back to local bundled pack
+          edition = findEdition({ curriculum, classNo: cls, includeBundledOnly: true });
+          cacheKey = `${edition.id}:c${cls}`;
+          entry = loadedClasses.get(cacheKey);
+        }
+      }
+
+      if (!entry && !doc) {
+        const idx = await loadIndex();
+        let relPath = null;
+        if (Array.isArray(idx?.editions)) {
+          const edEntry = idx.editions.find(e => e.id === edition.id)
+            || idx.editions.find(e => e.curriculum === edition.curriculum && e.stream === edition.stream && e.status === 'active');
+          relPath = edEntry?.classes?.find(c => c.classNo === cls)?.file || null;
+        } else if (idx?.curriculum === edition.stream && Array.isArray(idx.classes)) {
+          relPath = idx.classes.find(c => c.classNo === cls)?.file || null;
+        }
+
+        if (relPath) {
+          doc = await fetchJsonSafe(new URL(relPath, dataRoot).href);
+          if (doc) await cacheClassDoc(cacheKey, doc);
+        }
+        if (!doc) doc = await readCachedClassDoc(cacheKey);
+      }
+
+      if (!entry) {
+        if (!doc || !Array.isArray(doc.books)) {
+          // Do not cache transient offline/fetch misses in loadedClasses so retries succeed immediately
+          return { edition, classNo: cls, books: [], nodes: [], available: false };
+        }
+
+        const books = [];
+        const nodes = [];
+        for (const b of doc.books) {
+          const flat = flattenBookNodes({ ...b, classNo: cls }, edition);
+          const bookRow = {
+            id: b.id,
+            editionId: edition.id,
+            curriculum: edition.curriculum,
+            stream: edition.stream,
+            academicYear: edition.academicYear,
+            classNo: cls,
+            subjectKey: b.subjectKey,
+            bookTitle: b.bookTitle,
+            paper: b.paper || detectPaperNo(b.bookTitle) || null,
+            groups: Array.isArray(b.groups) && b.groups.length ? b.groups : null,
+            structure: b.structure || '',
+            maxDepth: b.maxDepth || 1,
+            nodeCount: flat.length,
+            leafCount: flat.filter(n => n.isLeaf).length,
+            bookNotes: b.bookNotes || [],
+            placeholder: Boolean(b.placeholder)
+          };
+          books.push(bookRow);
+          booksTable.set(bookRow.id, bookRow);
+          flat.forEach(n => {
+            nodes.push(n);
+            nodesTable.set(n.id, n);
+          });
+        }
+        entry = { edition, classNo: cls, books, nodes, available: true };
+        loadedClasses.set(cacheKey, entry);
+      }
     }
 
-    if (relPath) {
-      doc = await fetchJsonSafe(new URL(relPath, dataRoot).href);
-      if (doc) await cacheClassDoc(cacheKey, doc);
-    }
-    if (!doc) doc = await readCachedClassDoc(cacheKey);
-    if (!doc || !Array.isArray(doc.books)) {
-      const emptyResult = { edition, classNo: cls, books: [], nodes: [], available: false };
-      loadedClasses.set(cacheKey, emptyResult);
-      return emptyResult;
-    }
-
-    const books = [];
-    const nodes = [];
-    for (const b of doc.books) {
-      const flat = flattenBookNodes({ ...b, classNo: cls }, edition);
-      const bookRow = {
-        id: b.id,
-        editionId: edition.id,
-        curriculum: edition.curriculum,
-        stream: edition.stream,
-        academicYear: edition.academicYear,
-        classNo: cls,
-        subjectKey: b.subjectKey,
-        bookTitle: b.bookTitle,
-        structure: b.structure || '',
-        maxDepth: b.maxDepth || 1,
-        nodeCount: flat.length,
-        leafCount: flat.filter(n => n.isLeaf).length,
-        bookNotes: b.bookNotes || []
+    if (group) {
+      const grpBooks = filterBooksByGroup(entry.books, group);
+      const grpBookIds = new Set(grpBooks.map(b => b.id));
+      return {
+        ...entry,
+        books: grpBooks,
+        nodes: entry.nodes.filter(n => grpBookIds.has(n.bookId))
       };
-      books.push(bookRow);
-      booksTable.set(bookRow.id, bookRow);
-      flat.forEach(n => {
-        nodes.push(n);
-        nodesTable.set(n.id, n);
-      });
     }
-    const result = { edition, classNo: cls, books, nodes, available: true };
-    loadedClasses.set(cacheKey, result);
-    return result;
+    return entry;
+  }
+
+  function makePackKey({ curriculum = 'madrasa', classNo = 1, group = '' } = {}) {
+    const cur = normalizeCurriculum(curriculum);
+    const cls = parseClassNo(classNo);
+    const grp = cls >= 9 ? normalizeGroup(group) : 'general';
+    return `${cur}:c${cls}:${grp}`;
+  }
+
+  function getClassPackStatus({ curriculum = 'madrasa', classNo = 1, group = '' } = {}) {
+    const cur = normalizeCurriculum(curriculum);
+    const cls = parseClassNo(classNo);
+    const key = makePackKey({ curriculum: cur, classNo: cls, group });
+    const edition = findEdition({ curriculum: cur, classNo: cls });
+    const activeMeta = userState.activatedPacks?.[key] || null;
+    return {
+      packKey: key,
+      activated: Boolean(activeMeta),
+      activeMeta,
+      edition
+    };
+  }
+
+  async function activateClassPack({ curriculum = 'madrasa', classNo = 1, group = '' } = {}) {
+    await init();
+    const cur = normalizeCurriculum(curriculum);
+    const cls = parseClassNo(classNo);
+    const key = makePackKey({ curriculum: cur, classNo: cls, group });
+    const loaded = await loadClassEdition({ curriculum: cur, classNo: cls, group });
+    if (!loaded.available || !loaded.books?.length) {
+      return { ok: false, reason: 'unavailable', status: getClassPackStatus({ curriculum: cur, classNo: cls, group }), loaded };
+    }
+    if (!userState.activatedPacks || typeof userState.activatedPacks !== 'object') userState.activatedPacks = {};
+    userState.activatedPacks[key] = {
+      packKey: key,
+      curriculum: cur,
+      classNo: cls,
+      group: cls >= 9 ? normalizeGroup(group) : 'general',
+      editionId: loaded.edition?.id || '',
+      dataVersion: loaded.edition?.dataVersion || '2026-12-r1',
+      academicYear: loaded.edition?.academicYear || 2026,
+      bookCount: loaded.books?.length || 0,
+      activatedAt: new Date().toISOString()
+    };
+    persistUserState();
+    return { ok: true, status: getClassPackStatus({ curriculum: cur, classNo: cls, group }), loaded };
+  }
+
+  async function checkAndApplyRemoteCurriculumUpdates({
+    remoteBaseUrl = 'https://robiul20202090.github.io/student-progress-tracker/data/curriculum/',
+    curriculum = 'madrasa',
+    classNo = 1,
+    group = '',
+    apply = true
+  } = {}) {
+    await init();
+    if (!doFetch) return { ok: false, checked: false, reason: 'no-fetch' };
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return { ok: false, checked: false, reason: 'offline' };
+    }
+    const cur = normalizeCurriculum(curriculum);
+    const cls = parseClassNo(classNo);
+    const stream = streamFor(cur, cls);
+    const localEdition = findEdition({ curriculum: cur, classNo: cls });
+    const idxUrl = `${remoteBaseUrl.replace(/\/+$/, '')}/index.json?t=${Date.now()}`;
+    const remoteIdx = await fetchJsonSafe(idxUrl);
+    if (!remoteIdx) return { ok: false, checked: false, reason: 'fetch-failed' };
+
+    const candidates = Array.isArray(remoteIdx.editions)
+      ? remoteIdx.editions.filter(e => e.curriculum === cur && e.stream === stream && e.status === 'active')
+      : (remoteIdx.curriculum === stream ? [remoteIdx] : []);
+    candidates.sort((a, b) => (Number(b.academicYear || 0) - Number(a.academicYear || 0)));
+    const remoteEdition = candidates[0] || null;
+    const remoteClsEntry = remoteEdition?.classes?.find(c => c.classNo === cls) || null;
+    const remoteVer = remoteEdition?.dataVersion || '';
+    const remoteYear = Number(remoteEdition?.academicYear || 2026);
+    const localVer = localEdition?.dataVersion || '';
+    const localYear = Number(localEdition?.academicYear || 2026);
+
+    const hasUpdate = Boolean(
+      remoteEdition && remoteClsEntry?.file &&
+      (remoteYear > localYear || (remoteVer && remoteVer !== localVer))
+    );
+
+    if (!hasUpdate || !apply) {
+      return {
+        ok: true,
+        checked: true,
+        updateAvailable: hasUpdate,
+        applied: false,
+        localVersion: localVer,
+        remoteVersion: remoteVer || localVer,
+        localYear,
+        remoteYear
+      };
+    }
+
+    const classUrl = new URL(remoteClsEntry.file, remoteBaseUrl.endsWith('/') ? remoteBaseUrl : `${remoteBaseUrl}/`).href + `?t=${Date.now()}`;
+    const doc = await fetchJsonSafe(classUrl);
+    if (!doc || !Array.isArray(doc.books)) {
+      return { ok: false, checked: true, updateAvailable: true, applied: false, reason: 'invalid-class-doc' };
+    }
+
+    const editionId = remoteEdition.id || `${stream}-${remoteYear}`;
+    const prevMeta = userState.editionsMeta?.[editionId];
+    const nextEdition = {
+      id: editionId,
+      curriculum: cur,
+      stream,
+      academicYear: remoteYear,
+      dataVersion: remoteVer || `${remoteYear}-ota`,
+      status: 'active',
+      classes: Array.isArray(remoteEdition.classes) ? remoteEdition.classes.map(c => c.classNo || c) : [cls],
+      otaClasses: [...new Set([...(Array.isArray(prevMeta?.otaClasses) ? prevMeta.otaClasses : []), cls])],
+      classFiles: { ...(prevMeta?.classFiles || {}), [cls]: remoteClsEntry.file },
+      remoteBaseUrl: remoteBaseUrl.endsWith('/') ? remoteBaseUrl : `${remoteBaseUrl}/`,
+      source: 'ota-remote'
+    };
+    const cacheKey = `${nextEdition.id}:c${cls}`;
+    memoryClassDocs.set(cacheKey, doc);
+    await cacheClassDoc(cacheKey, doc);
+    registerEdition(nextEdition);
+    loadedClasses.delete(cacheKey);
+    const loaded = await loadClassEdition({ curriculum: cur, classNo: cls, academicYear: remoteYear, group });
+    const key = makePackKey({ curriculum: cur, classNo: cls, group });
+    userState.activatedPacks[key] = {
+      ...(userState.activatedPacks?.[key] || {}),
+      packKey: key,
+      curriculum: cur,
+      classNo: cls,
+      group: cls >= 9 ? normalizeGroup(group) : 'general',
+      editionId: nextEdition.id,
+      dataVersion: nextEdition.dataVersion,
+      academicYear: remoteYear,
+      bookCount: loaded.books?.length || 0,
+      activatedAt: new Date().toISOString()
+    };
+    persistUserState();
+    return {
+      ok: true,
+      checked: true,
+      updateAvailable: true,
+      applied: true,
+      localVersion: localVer,
+      remoteVersion: nextEdition.dataVersion,
+      localYear,
+      remoteYear,
+      bookCount: loaded.books?.length || 0
+    };
   }
 
   async function ensureAllBundledLoaded() {
@@ -507,10 +891,27 @@ export function createCurriculumDB({ baseUrl, fetchFn, ephemeral = false } = {})
     for (const [key, aliases] of BUILTIN_SUBJECT_ALIASES) {
       if (aliases.some(alias => normalizeText(alias) === clean)) return key;
     }
+    let bestKey = null;
+    let bestLen = 0;
     for (const [key, aliases] of BUILTIN_SUBJECT_ALIASES) {
-      if (aliases.some(alias => clean.includes(normalizeText(alias)))) return key;
+      for (const alias of aliases) {
+        const norm = normalizeText(alias);
+        if (!norm) continue;
+        const isAsciiWord = /^[a-z0-9\s&-]+$/.test(norm);
+        let matched = false;
+        if (isAsciiWord) {
+          const esc = norm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          matched = new RegExp(`(?:^|[^a-z0-9])${esc}(?:$|[^a-z0-9])`).test(clean);
+        } else {
+          matched = clean.includes(norm);
+        }
+        if (matched && norm.length > bestLen) {
+          bestKey = key;
+          bestLen = norm.length;
+        }
+      }
     }
-    return null;
+    return bestKey;
   }
 
   function setSubjectAlias(rawName, subjectKey) {
@@ -724,16 +1125,17 @@ export function createCurriculumDB({ baseUrl, fetchFn, ephemeral = false } = {})
     return hits;
   }
 
-  function detectPatternPackKey(subjectName = '', explicitSubjectKey = '') {
-    const clean = normalizeText(subjectName);
+  function detectPatternPackKey(subjectName = '', explicitSubjectKey = '', explicitPaper = null) {
     const key = explicitSubjectKey || resolveSubjectKey(subjectName) || '';
-    const isSecondPaper = /(?:২য়|২য়|2nd|grammar|ব্যাকরণ|নির্মিতি|কাওয়াইদ|কাওয়ায়েদ|সরফ|নাহু|composition)/.test(clean);
-    if (key === 'bangla' && isSecondPaper) return 'bangla-2nd';
-    if (key === 'english' && isSecondPaper) return 'english-2nd';
-    if (key === 'arabic' && isSecondPaper) return 'arabic-2nd';
-    if (key === 'math' || key === 'higher-math' || key === 'accounting') return 'math';
-    if (key === 'quran-tajweed') return 'quran-tajweed';
-    if (['science', 'physics', 'chemistry', 'biology', 'bgs', 'history', 'geography', 'ict', 'aqidah-fiqh', 'hadith'].includes(key)) return 'science-cq';
+    const pNo = explicitPaper ?? detectPaperNo(subjectName);
+    if (key === 'bangla') return pNo === 2 ? 'bangla-2nd' : 'bangla-1st';
+    if (key === 'bangla-rapid') return 'bangla-1st';
+    if (key === 'english') return pNo === 2 ? 'english-2nd' : 'english-1st';
+    if (key === 'arabic') return pNo === 1 ? 'arabic-1st' : 'arabic-2nd';
+    if (key === 'math' || key === 'higher-math') return 'math';
+    if (key === 'accounting' || key === 'business-ent' || key === 'finance') return 'commerce-acct';
+    if (key === 'quran-tajweed' || key === 'tajweed') return 'quran-tajweed';
+    if (['science', 'physics', 'chemistry', 'biology', 'bgs', 'history', 'islamic-history', 'geography', 'economics', 'civics', 'ict', 'aqidah-fiqh', 'hindu-religion', 'agriculture', 'home-science', 'hadith'].includes(key)) return 'science-cq';
     return 'general-1st';
   }
 
@@ -746,13 +1148,15 @@ export function createCurriculumDB({ baseUrl, fetchFn, ephemeral = false } = {})
     const builtinPack = BUILTIN_PATTERN_PACKS.find(p => p.packKey === resolvedPack)
       || BUILTIN_PATTERN_PACKS.find(p => p.packKey === 'general-1st');
 
-    const builtinRows = (builtinPack?.items || []).map(it => ({
-      id: it.id,
-      packKey: builtinPack.packKey,
-      packTitle: builtinPack.titleBn,
-      curriculum: cur,
-      classNo: cls,
-      subjectKey: resolvedKey,
+    const builtinRows = (builtinPack?.items || [])
+      .filter(it => (it.minClass ?? 1) <= cls && cls <= (it.maxClass ?? 10))
+      .map(it => ({
+        id: it.id,
+        packKey: builtinPack.packKey,
+        packTitle: builtinPack.titleBn,
+        curriculum: cur,
+        classNo: cls,
+        subjectKey: resolvedKey,
       category: it.category || 'প্রশ্ন ধাঁচ',
       title: it.title,
       normalizedTitle: normalizeText(it.title),
@@ -977,9 +1381,13 @@ export function createCurriculumDB({ baseUrl, fetchFn, ephemeral = false } = {})
     getEditions,
     registerEdition,
     findEdition,
+    getClassPackStatus,
+    activateClassPack,
+    checkAndApplyRemoteCurriculumUpdates,
     resolveSubjectKey,
     setSubjectAlias,
     detectPatternPackKey,
+    detectPaperNo,
     getQuestionPatterns,
     listAllPatternPacks,
     upsertPatternItem,
@@ -1000,6 +1408,7 @@ export function createCurriculumDB({ baseUrl, fetchFn, ephemeral = false } = {})
         ...emptyUserState(),
         ...incoming,
         editionsMeta: incoming.editionsMeta && typeof incoming.editionsMeta === 'object' && !Array.isArray(incoming.editionsMeta) ? incoming.editionsMeta : {},
+        activatedPacks: incoming.activatedPacks && typeof incoming.activatedPacks === 'object' && !Array.isArray(incoming.activatedPacks) ? incoming.activatedPacks : {},
         customAliases: incoming.customAliases && typeof incoming.customAliases === 'object' && !Array.isArray(incoming.customAliases) ? incoming.customAliases : {},
         customLibrary: Array.isArray(incoming.customLibrary) ? incoming.customLibrary : [],
         patternLibrary: Array.isArray(incoming.patternLibrary) ? incoming.patternLibrary : [],

@@ -1,7 +1,9 @@
 {
-  "schema": 1,
+  "schema": 2,
   "dataVersion": "2026-10-r1",
-  "curriculum": "ibtedayee",
+  "curriculum": "madrasa",
+  "stream": "ibtedayee",
+  "academicYear": 2026,
   "classNo": 5,
   "sourceFile": "class-5.md",
   "books": [
@@ -93,7 +95,7 @@
           "id": "ibtedayee-c5-bangla-l12",
           "kind": "পাঠ",
           "number": "১২",
-          "title": "শিশুর সাধনা",
+          "title": "শিষ্যের সাধনা",
           "page": "৬৩"
         },
         {
@@ -170,7 +172,7 @@
           "id": "ibtedayee-c5-bangla-l23",
           "kind": "পাঠ",
           "number": "২৩",
-          "title": "পোস্টার লিখি, প্রচারকার্ড লিখি",
+          "title": "পোস্টার লিখি, প্ল্যাকার্ড লিখি",
           "page": "১৩০"
         }
       ]
@@ -449,7 +451,7 @@
           "id": "ibtedayee-c5-science-ch6",
           "kind": "অধ্যায়",
           "number": "অধ্যায় ৬",
-          "title": "শক্তির ব্যবহার",
+          "title": "শক্তির রূপান্তর",
           "page": "৪৮–৬০"
         },
         {
@@ -463,7 +465,7 @@
           "id": "ibtedayee-c5-science-ch8",
           "kind": "অধ্যায়",
           "number": "অধ্যায় ৮",
-          "title": "ভূমিকম্প",
+          "title": "ভূমিরূপ",
           "page": "৭২–৮৪"
         },
         {

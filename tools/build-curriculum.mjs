@@ -9,6 +9,12 @@ import { fileURLToPath } from 'node:url';
 
 export const DATA_VERSION = '2026-10-r1';
 export const CURRICULUM = 'ibtedayee';
+export const STREAM_PARENT_CURRICULUM = {
+  ibtedayee: 'madrasa',
+  dakhil: 'madrasa',
+  general: 'general',
+  english_version: 'english_version'
+};
 export const FLAGS = ['uncertain', 'truncated', 'page-order', 'duplicate-number', 'empty-title', 'unclassified-kind', 'mixed-digits', 'needs-photo-check'];
 
 /* ------------------------------------------------------------------ small helpers */
@@ -33,8 +39,32 @@ const KIND_FROM_HEADER = foldKeys({ 'পাঠ': 'পাঠ', 'পাঠ নং'
 const SKIP_HEADINGS = foldSet(['সূচিপত্র', 'Contents', 'Book List', 'পাঠ্যবইগুলোর কনটেন্ট / সূচিপত্র ডেটা']);
 const TERMINATORS = foldSet(['সমাপনী সারাংশ', 'Closing summary', 'ডেটা-ফিল্ড সারাংশ']);
 const EXTRAS_TITLES = foldSet(['নমুনা প্রশ্ন', 'শিক্ষক নির্দেশিকা']);
-const SUBJECTS = [['বাংলাদেশ ও বিশ্বপরিচয়', 'bgs'], ['আমার বাংলা', 'bangla'], ['English', 'english'], ['গণিত', 'math'], ['বিজ্ঞান', 'science'], ['কুরআন', 'quran-tajweed'], ['আকাইদ', 'aqidah-fiqh'], ['আরাবিয়্যাহ', 'arabic']];
-const subjectKeyOf = title => (SUBJECTS.find(([k]) => F(title).includes(F(k))) || [])[1] || null;
+const SUBJECTS = [
+  ['বাংলাদেশ ও বিশ্বপরিচয়', 'bgs'], ['Bangladesh & Global Studies', 'bgs'],
+  ['বাংলা ১ম', 'bangla'], ['বাংলা সাহিত্য', 'bangla'], ['আমার বাংলা', 'bangla'], ['সাহিত্য কণিকা', 'bangla'],
+  ['বাংলা ২য়', 'bangla'], ['বাংলা ব্যাকরণ', 'bangla'], ['Bangla 1st', 'bangla'], ['Bangla 2nd', 'bangla'], ['Bangla', 'bangla'],
+  ['English For Today', 'english'], ['English for Today', 'english'], ['English 1st', 'english'], ['English Grammar', 'english'], ['English 2nd', 'english'], ['English', 'english'],
+  ['উচ্চতর গণিত', 'higher-math'], ['Higher Math', 'higher-math'],
+  ['গণিত', 'math'], ['Mathematics', 'math'],
+  ['পদার্থবিজ্ঞান', 'physics'], ['Physics', 'physics'],
+  ['রসায়ন', 'chemistry'], ['Chemistry', 'chemistry'],
+  ['জীববিজ্ঞান', 'biology'], ['Biology', 'biology'],
+  ['বিজ্ঞান', 'science'], ['Science', 'science'],
+  ['তথ্য ও যোগাযোগ প্রযুক্তি', 'ict'], ['ICT', 'ict'],
+  ['ইসলামের ইতিহাস', 'islamic-history'], ['Islamic History', 'islamic-history'],
+  ['ইতিহাস', 'history'], ['History', 'history'],
+  ['ভূগোল', 'geography'], ['Geography', 'geography'],
+  ['অর্থনীতি', 'economics'], ['Economics', 'economics'],
+  ['পৌরনীতি', 'civics'], ['Civics', 'civics'],
+  ['হিসাববিজ্ঞান', 'accounting'], ['Accounting', 'accounting'],
+  ['ব্যবসায় উদ্যোগ', 'business-ent'], ['Business Entrepreneurship', 'business-ent'],
+  ['ফিন্যান্স', 'finance'], ['Finance', 'finance'],
+  ['কুরআন', 'quran-tajweed'], ['তাজভীদ', 'quran-tajweed'], ['Quran', 'quran-tajweed'],
+  ['হাদিস', 'hadith'], ['Hadith', 'hadith'],
+  ['আকাইদ', 'aqidah-fiqh'], ['ফিকহ', 'aqidah-fiqh'], ['ইসলাম ও নৈতিক', 'aqidah-fiqh'], ['ধর্ম ও নৈতিক', 'aqidah-fiqh'], ['Religion & Moral', 'aqidah-fiqh'],
+  ['আরাবিয়্যাহ', 'arabic'], ['আরবি', 'arabic'], ['Arabic', 'arabic']
+];
+const subjectKeyOf = title => (SUBJECTS.find(([k]) => F(title).toLowerCase().includes(F(k).toLowerCase())) || [])[1] || null;
 
 class BuildError extends Error {}
 const fail = msg => { throw new BuildError(msg); };
@@ -256,8 +286,8 @@ function assignIds(siblings, prefix) {
   }
   siblings.forEach(n => { n.id = `${prefix}-${n._seg}`; assignIds(n.children, n.id); });
 }
-const leavesOf = nodes => nodes.flatMap(n => (n.children.length ? leavesOf(n.children) : [n]));
-const depthOf = nodes => (nodes.length ? 1 + Math.max(...nodes.map(n => depthOf(n.children))) : 0);
+const leavesOf = nodes => (nodes || []).flatMap(n => (Array.isArray(n.children) && n.children.length ? leavesOf(n.children) : [n]));
+const depthOf = nodes => (Array.isArray(nodes) && nodes.length ? 1 + Math.max(...nodes.map(n => depthOf(n.children))) : 0);
 const firstNumber = page => { const m = page && page.match(/[০-৯0-9٠-٩۰-۹]+/); return m ? parseInt(toLatinDigits(m[0]), 10) : null; };
 
 const UNIT_WORDS = ['অধ্যায়', 'পরিচ্ছেদ', 'পাঠ', 'Unit', 'Lesson', 'الدرس', 'الباب', 'الفصل الدراسي', 'বিষয়ক্ষেত্র', 'বিভাগ', 'বিষয়শ্রেণি', 'সেমিস্টার', 'Semester'];
@@ -334,7 +364,245 @@ function publicNode(n) {
 const pathTitles = (nodes, id, trail = []) => { for (const n of nodes) { if (n.id === id) return [...trail, n.title]; const r = pathTitles(n.children, id, [...trail, n.title]); if (r) return r; } return null; };
 
 /* ------------------------------------------------------------------ main build */
-export function build({ srcDir, outDir, knownPath, strictStructure = false, classes = [1, 2, 3, 4, 5], sourceFiles = null, quiet = false }) {
+export function buildBaselineSkeletons(outDir) {
+  const baselineVersion = '2026-12-r1';
+  const defs = [];
+  const mkBook = (prefix, cls, subjectKey, bookTitle, groups = null, paper = null, customSlug = null) => ({
+    id: `${prefix}-c${cls}-${customSlug || (paper ? `${subjectKey}-${paper}` : subjectKey)}`,
+    subjectKey,
+    bookTitle,
+    ...(paper ? { paper } : {}),
+    ...(groups ? { groups } : {}),
+    structure: 'অধ্যায় → অনুশীলনী / পাঠ',
+    maxDepth: 2,
+    placeholder: true,
+    nodes: [
+      {
+        id: `${prefix}-c${cls}-${customSlug || (paper ? `${subjectKey}-${paper}` : subjectKey)}-ch1`,
+        kind: 'অধ্যায়',
+        number: '১',
+        title: `${bookTitle} — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)`,
+        page: null,
+        children: []
+      }
+    ]
+  });
+
+  const detailedRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), 'sources', 'detailed');
+  const addSpec = (stream, curriculum, classesList, builderFn) => {
+    const classEntries = [];
+    for (const cls of classesList) {
+      const detailedFile = path.join(detailedRoot, stream, `class-${cls}.json`);
+      const detailed = fs.existsSync(detailedFile)
+        ? JSON.parse(fs.readFileSync(detailedFile, 'utf8'))
+        : null;
+      const books = (detailed && Array.isArray(detailed.books) && detailed.books.length)
+        ? detailed.books
+        : builderFn(cls);
+      const isPlaceholder = detailed ? Boolean(detailed.placeholder) : true;
+      const rel = `${stream}/class-${cls}.json`;
+      const doc = {
+        schema: 1,
+        dataVersion: (detailed && detailed.dataVersion) || baselineVersion,
+        curriculum: (detailed && detailed.curriculum) || curriculum,
+        stream: (detailed && detailed.stream) || stream,
+        academicYear: (detailed && detailed.academicYear) || 2026,
+        classNo: (detailed && detailed.classNo) || cls,
+        placeholder: isPlaceholder,
+        ...(detailed && detailed.source ? { source: detailed.source } : {}),
+        ...(detailed && detailed.notes ? { notes: detailed.notes } : {}),
+        books
+      };
+      if (outDir) {
+        const p = path.join(outDir, rel);
+        fs.mkdirSync(path.dirname(p), { recursive: true });
+        fs.writeFileSync(p, JSON.stringify(doc, null, 2) + '\n');
+      }
+      classEntries.push({
+        classNo: cls,
+        file: rel,
+        dataVersion: doc.dataVersion,
+        placeholder: isPlaceholder,
+        books: books.map(b => ({
+          id: b.id,
+          subjectKey: b.subjectKey,
+          bookTitle: b.bookTitle,
+          ...(b.paper ? { paper: b.paper } : {}),
+          ...(b.groups ? { groups: b.groups } : {}),
+          ...(b.optional ? { optional: true } : {}),
+          maxDepth: b.maxDepth,
+          leaves: leavesOf(b.nodes || []).length,
+          placeholder: b.placeholder ?? isPlaceholder
+        }))
+      });
+    }
+    defs.push({
+      id: `${stream}-2026`,
+      curriculum,
+      stream,
+      academicYear: 2026,
+      dataVersion: baselineVersion,
+      status: 'active',
+      source: 'bundled',
+      classes: classEntries
+    });
+  };
+
+  addSpec('general', 'general', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cls => {
+    if (cls <= 2) {
+      return [
+        mkBook('general', cls, 'bangla', 'আমার বাংলা বই'),
+        mkBook('general', cls, 'english', 'English for Today'),
+        mkBook('general', cls, 'math', 'প্রাথমিক গণিত'),
+        mkBook('general', cls, 'aqidah-fiqh', 'ধর্ম ও নৈতিক শিক্ষা')
+      ];
+    }
+    if (cls <= 5) {
+      return [
+        mkBook('general', cls, 'bangla', 'আমার বাংলা বই'),
+        mkBook('general', cls, 'english', 'English for Today'),
+        mkBook('general', cls, 'math', 'প্রাথমিক গণিত'),
+        mkBook('general', cls, 'science', 'প্রাথমিক বিজ্ঞান'),
+        mkBook('general', cls, 'bgs', 'বাংলাদেশ ও বিশ্বপরিচয়'),
+        mkBook('general', cls, 'aqidah-fiqh', 'ধর্ম ও নৈতিক শিক্ষা')
+      ];
+    }
+    if (cls <= 8) {
+      return [
+        mkBook('general', cls, 'bangla', 'সাহিত্য কণিকা / বাংলা ১ম পত্র', null, 1),
+        mkBook('general', cls, 'bangla', 'বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)', null, 2),
+        mkBook('general', cls, 'english', 'English for Today (1st Paper)', null, 1),
+        mkBook('general', cls, 'english', 'English Grammar & Composition (2nd Paper)', null, 2),
+        mkBook('general', cls, 'math', 'গণিত'),
+        mkBook('general', cls, 'science', 'বিজ্ঞান'),
+        mkBook('general', cls, 'ict', 'তথ্য ও যোগাযোগ প্রযুক্তি'),
+        mkBook('general', cls, 'bgs', 'বাংলাদেশ ও বিশ্বপরিচয়'),
+        mkBook('general', cls, 'aqidah-fiqh', 'ধর্ম ও নৈতিক শিক্ষা')
+      ];
+    }
+    return [
+      mkBook('general', cls, 'bangla', 'বাংলা সাহিত্য (১ম পত্র)', null, 1),
+      mkBook('general', cls, 'bangla', 'বাংলা ভাষার ব্যাকরণ ও নির্মিতি (২য় পত্র)', null, 2),
+      mkBook('general', cls, 'english', 'English for Today (1st Paper)', null, 1),
+      mkBook('general', cls, 'english', 'English Grammar & Composition (2nd Paper)', null, 2),
+      mkBook('general', cls, 'math', 'সাধারণ গণিত'),
+      mkBook('general', cls, 'ict', 'তথ্য ও যোগাযোগ প্রযুক্তি'),
+      mkBook('general', cls, 'aqidah-fiqh', 'ধর্ম ও নৈতিক শিক্ষা'),
+      mkBook('general', cls, 'physics', 'পদার্থবিজ্ঞান', ['science']),
+      mkBook('general', cls, 'chemistry', 'রসায়ন', ['science']),
+      mkBook('general', cls, 'biology', 'জীববিজ্ঞান', ['science']),
+      mkBook('general', cls, 'higher-math', 'উচ্চতর গণিত', ['science']),
+      mkBook('general', cls, 'bgs', 'বাংলাদেশ ও বিশ্বপরিচয়', ['general', 'science']),
+      mkBook('general', cls, 'history', 'বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা', ['humanities']),
+      mkBook('general', cls, 'geography', 'ভূগোল ও পরিবেশ', ['humanities']),
+      mkBook('general', cls, 'economics', 'অর্থনীতি', ['humanities']),
+      mkBook('general', cls, 'civics', 'পৌরনীতি ও নাগরিকতা', ['humanities']),
+      mkBook('general', cls, 'accounting', 'হিসাববিজ্ঞান', ['business']),
+      mkBook('general', cls, 'business-ent', 'ব্যবসায় উদ্যোগ', ['business']),
+      mkBook('general', cls, 'finance', 'ফিন্যান্স ও ব্যাংকিং', ['business']),
+      mkBook('general', cls, 'science', 'সাধারণ বিজ্ঞান', ['general', 'humanities', 'business'])
+    ];
+  });
+
+  addSpec('english_version', 'english_version', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cls => {
+    if (cls <= 2) {
+      return [
+        mkBook('ev', cls, 'bangla', 'আমার বাংলা বই'),
+        mkBook('ev', cls, 'english', 'English for Today'),
+        mkBook('ev', cls, 'math', 'Elementary Mathematics'),
+        mkBook('ev', cls, 'aqidah-fiqh', 'Religion & Moral Education')
+      ];
+    }
+    if (cls <= 5) {
+      return [
+        mkBook('ev', cls, 'bangla', 'আমার বাংলা বই'),
+        mkBook('ev', cls, 'english', 'English for Today'),
+        mkBook('ev', cls, 'math', 'Elementary Mathematics'),
+        mkBook('ev', cls, 'science', 'Elementary Science'),
+        mkBook('ev', cls, 'bgs', 'Bangladesh & Global Studies'),
+        mkBook('ev', cls, 'aqidah-fiqh', 'Religion & Moral Education')
+      ];
+    }
+    if (cls <= 8) {
+      return [
+        mkBook('ev', cls, 'bangla', 'Bangla 1st Paper', null, 1),
+        mkBook('ev', cls, 'bangla', 'Bangla 2nd Paper (Grammar)', null, 2),
+        mkBook('ev', cls, 'english', 'English for Today (1st Paper)', null, 1),
+        mkBook('ev', cls, 'english', 'English Grammar & Composition (2nd Paper)', null, 2),
+        mkBook('ev', cls, 'math', 'Mathematics'),
+        mkBook('ev', cls, 'science', 'Science'),
+        mkBook('ev', cls, 'ict', 'Information & Communication Technology'),
+        mkBook('ev', cls, 'bgs', 'Bangladesh & Global Studies'),
+        mkBook('ev', cls, 'aqidah-fiqh', 'Religion & Moral Education')
+      ];
+    }
+    return [
+      mkBook('ev', cls, 'bangla', 'Bangla Literature (1st Paper)', null, 1),
+      mkBook('ev', cls, 'bangla', 'Bangla Grammar & Composition (2nd Paper)', null, 2),
+      mkBook('ev', cls, 'english', 'English for Today (1st Paper)', null, 1),
+      mkBook('ev', cls, 'english', 'English Grammar & Composition (2nd Paper)', null, 2),
+      mkBook('ev', cls, 'math', 'General Mathematics'),
+      mkBook('ev', cls, 'ict', 'Information & Communication Technology'),
+      mkBook('ev', cls, 'aqidah-fiqh', 'Religion & Moral Education'),
+      mkBook('ev', cls, 'physics', 'Physics', ['science']),
+      mkBook('ev', cls, 'chemistry', 'Chemistry', ['science']),
+      mkBook('ev', cls, 'biology', 'Biology', ['science']),
+      mkBook('ev', cls, 'higher-math', 'Higher Mathematics', ['science']),
+      mkBook('ev', cls, 'bgs', 'Bangladesh & Global Studies', ['general', 'science']),
+      mkBook('ev', cls, 'history', 'History of Bangladesh & World Civilization', ['humanities']),
+      mkBook('ev', cls, 'geography', 'Geography & Environment', ['humanities']),
+      mkBook('ev', cls, 'economics', 'Economics', ['humanities']),
+      mkBook('ev', cls, 'civics', 'Civics & Citizenship', ['humanities']),
+      mkBook('ev', cls, 'accounting', 'Accounting', ['business']),
+      mkBook('ev', cls, 'business-ent', 'Business Entrepreneurship', ['business']),
+      mkBook('ev', cls, 'finance', 'Finance & Banking', ['business']),
+      mkBook('ev', cls, 'science', 'General Science', ['general', 'humanities', 'business'])
+    ];
+  });
+
+  addSpec('dakhil', 'madrasa', [6, 7, 8, 9, 10], cls => {
+    if (cls <= 8) {
+      return [
+        mkBook('dakhil', cls, 'quran-tajweed', 'কুরআন মাজীদ ও তাজভীদ'),
+        mkBook('dakhil', cls, 'aqidah-fiqh', 'আকাইদ ও ফিকহ'),
+        mkBook('dakhil', cls, 'arabic', 'আল-লুগাতুল আরাবিয়্যাহ (১ম পত্র)', null, 1),
+        mkBook('dakhil', cls, 'arabic', 'কাওয়াইদুল লুগাতিল আরাবিয়্যাহ (২য় পত্র)', null, 2),
+        mkBook('dakhil', cls, 'bangla', 'বাংলা ১ম পত্র', null, 1),
+        mkBook('dakhil', cls, 'bangla', 'বাংলা ২য় পত্র (ব্যাকরণ)', null, 2),
+        mkBook('dakhil', cls, 'english', 'English for Today (1st Paper)', null, 1),
+        mkBook('dakhil', cls, 'english', 'English Grammar & Composition (2nd Paper)', null, 2),
+        mkBook('dakhil', cls, 'math', 'গণিত'),
+        mkBook('dakhil', cls, 'science', 'বিজ্ঞান'),
+        mkBook('dakhil', cls, 'ict', 'তথ্য ও যোগাযোগ প্রযুক্তি'),
+        mkBook('dakhil', cls, 'bgs', 'বাংলাদেশ ও বিশ্বপরিচয়')
+      ];
+    }
+    return [
+      mkBook('dakhil', cls, 'quran-tajweed', 'কুরআন মাজীদ ও তাজভীদ'),
+      mkBook('dakhil', cls, 'hadith', 'হাদিস শরীফ'),
+      mkBook('dakhil', cls, 'aqidah-fiqh', 'আকাইদ ও ফিকহ'),
+      mkBook('dakhil', cls, 'arabic', 'আরবি ১ম পত্র', null, 1),
+      mkBook('dakhil', cls, 'arabic', 'আরবি ২য় পত্র (নাহু–সরফ)', null, 2),
+      mkBook('dakhil', cls, 'bangla', 'বাংলা সাহিত্য (১ম পত্র)', null, 1),
+      mkBook('dakhil', cls, 'bangla', 'বাংলা ভাষার ব্যাকরণ (২য় পত্র)', null, 2),
+      mkBook('dakhil', cls, 'english', 'English for Today (1st Paper)', null, 1),
+      mkBook('dakhil', cls, 'english', 'English Grammar & Composition (2nd Paper)', null, 2),
+      mkBook('dakhil', cls, 'math', 'গণিত'),
+      mkBook('dakhil', cls, 'ict', 'তথ্য ও যোগাযোগ প্রযুক্তি'),
+      mkBook('dakhil', cls, 'physics', 'পদার্থবিজ্ঞান', ['science']),
+      mkBook('dakhil', cls, 'chemistry', 'রসায়ন', ['science']),
+      mkBook('dakhil', cls, 'biology', 'জীববিজ্ঞান', ['science']),
+      mkBook('dakhil', cls, 'higher-math', 'উচ্চতর গণিত', ['science']),
+      mkBook('dakhil', cls, 'islamic-history', 'ইসলামের ইতিহাস', ['general', 'muzabbid']),
+      mkBook('dakhil', cls, 'civics', 'পৌরনীতি ও নাগরিকতা', ['general']),
+      mkBook('dakhil', cls, 'tajweed', 'তাজভীদ নসর ও নজম', ['muzabbid'])
+    ];
+  });
+
+  return defs;
+}
+
+export function build({ srcDir, outDir, knownPath, strictStructure = false, classes = [1, 2, 3, 4, 5], stream = CURRICULUM, dataVersion = DATA_VERSION, academicYear = 2026, seedBaselines = true, sourceFiles = null, quiet = false }) {
   const known = knownPath && fs.existsSync(knownPath) ? JSON.parse(fs.readFileSync(knownPath, 'utf8')).issues : [];
   const report = { notes: [], normalise: {}, books: [] }; const allBooks = [];
   for (const classNo of classes) {
@@ -347,7 +615,7 @@ export function build({ srcDir, outDir, knownPath, strictStructure = false, clas
       if (!b.subjectKey) fail(`class ${classNo}: cannot map book "${b.title}" to a subject key`);
       const roots = [...b.roots, ...b.extras];
       if (b.rowNodes !== b.rowsParsed) fail(`class ${classNo} ${b.subjectKey}: ${b.rowsParsed} table rows parsed but ${b.rowNodes} nodes made — a row was lost`);
-      assignIds(roots, `${CURRICULUM}-c${classNo}-${b.subjectKey}`);
+      assignIds(roots, `${stream}-c${classNo}-${b.subjectKey}`);
       const maxDepth = depthOf(roots);
       let structure = b.structure;
       if (!structure) {
@@ -355,7 +623,7 @@ export function build({ srcDir, outDir, knownPath, strictStructure = false, clas
         structure = 'derived (the source has no structure line): ' + [...kinds.filter(Boolean), 'row', 'Page'].join(' → ');
         report.notes.push({ class: classNo, book: b.subjectKey, note: 'structure string derived because the source has no structure line' });
       }
-      const book = { id: `${CURRICULUM}-c${classNo}-${b.subjectKey}`, subjectKey: b.subjectKey, bookTitle: b.title, structure, maxDepth, nodes: roots, classNo, _b: b };
+      const book = { id: `${stream}-c${classNo}-${b.subjectKey}`, subjectKey: b.subjectKey, bookTitle: b.title, structure, maxDepth, nodes: roots, classNo, _b: b };
       checks(book, classNo);
       const sl = b.structure ? structureLevels(b.structure) : null;
       if (sl !== null && sl !== maxDepth) {
@@ -383,20 +651,52 @@ export function build({ srcDir, outDir, knownPath, strictStructure = false, clas
     walk(b.nodes, []);
   }
   const counts = allBooks.map(b => ({ class: b.classNo, book: b.subjectKey, bookTitle: b.bookTitle, tableRows: b._b.rowsParsed, nodes: b._b.rowNodes + b._b.headings.length - b._b.merged, leaves: leavesOf(b.nodes).length, maxDepth: b.maxDepth, headingGroups: b._b.headings.length, mergedHeadingRows: b._b.merged, extras: b._b.extras.length, bookNotes: b._b.notes, structure: b.structure, structureLevelsFromLine: b._b.structure ? structureLevels(b._b.structure) : null }));
-  const queue = { dataVersion: DATA_VERSION, items, knownIssues: knownApplied, notes: report.notes };
+  const queue = { dataVersion, items, knownIssues: knownApplied, notes: report.notes };
 
   const files = {};
-  const index = { schema: 1, dataVersion: DATA_VERSION, curriculum: CURRICULUM, classes: [] };
+  const primaryClasses = [];
   for (const classNo of classes) {
     const bs = allBooks.filter(b => b.classNo === classNo);
-    const doc = { schema: 1, dataVersion: DATA_VERSION, curriculum: CURRICULUM, classNo, sourceFile: `class-${classNo}.md`, books: bs.map(b => ({ id: b.id, subjectKey: b.subjectKey, bookTitle: b.bookTitle, structure: b.structure, maxDepth: b.maxDepth, ...(b._b.notes.length ? { bookNotes: b._b.notes } : {}), nodes: b.nodes.map(publicNode) })) };
-    files[`ibtedayee/class-${classNo}.json`] = JSON.stringify(doc, null, 2) + '\n';
-    index.classes.push({ classNo, file: `ibtedayee/class-${classNo}.json`, books: bs.map(b => ({ id: b.id, subjectKey: b.subjectKey, bookTitle: b.bookTitle, maxDepth: b.maxDepth, leaves: leavesOf(b.nodes).length })) });
+    const doc = { schema: 2, dataVersion, curriculum: STREAM_PARENT_CURRICULUM[stream] || stream, stream, academicYear, classNo, sourceFile: `class-${classNo}.md`, books: bs.map(b => ({ id: b.id, subjectKey: b.subjectKey, bookTitle: b.bookTitle, structure: b.structure, maxDepth: b.maxDepth, ...(b._b.notes.length ? { bookNotes: b._b.notes } : {}), nodes: b.nodes.map(publicNode) })) };
+    files[`${stream}/class-${classNo}.json`] = JSON.stringify(doc, null, 2) + '\n';
+    primaryClasses.push({ classNo, file: `${stream}/class-${classNo}.json`, books: bs.map(b => ({ id: b.id, subjectKey: b.subjectKey, bookTitle: b.bookTitle, maxDepth: b.maxDepth, leaves: leavesOf(b.nodes).length })) });
   }
+
+  const baselineEditions = seedBaselines ? buildBaselineSkeletons(outDir) : [];
+  const primaryEdition = {
+    id: `${stream}-${academicYear}`,
+    curriculum: STREAM_PARENT_CURRICULUM[stream] || stream,
+    stream,
+    academicYear,
+    dataVersion,
+    status: 'active',
+    source: 'bundled',
+    classes: primaryClasses
+  };
+  let mergedEditions = [primaryEdition, ...baselineEditions.filter(e => e.id !== primaryEdition.id)];
+  if (outDir && !seedBaselines && fs.existsSync(path.join(outDir, 'index.json'))) {
+    try {
+      const prevIdx = JSON.parse(fs.readFileSync(path.join(outDir, 'index.json'), 'utf8'));
+      const seenEdIds = new Set(mergedEditions.map(e => e.id));
+      for (const prevEd of prevIdx.editions || []) {
+        if (prevEd?.id && !seenEdIds.has(prevEd.id)) {
+          mergedEditions.push(prevEd);
+          seenEdIds.add(prevEd.id);
+        }
+      }
+    } catch { /* ignore unreadable prior index */ }
+  }
+  const index = {
+    schema: 2,
+    dataVersion,
+    curriculum: stream,
+    classes: primaryClasses,
+    editions: mergedEditions
+  };
   files['index.json'] = JSON.stringify(index, null, 2) + '\n';
   files['review-queue.json'] = JSON.stringify(queue, null, 2) + '\n';
-  files['build-report.json'] = JSON.stringify({ dataVersion: DATA_VERSION, normalise: report.normalise, counts }, null, 2) + '\n';
-  const md = ['# Review queue — Ebtedayee curriculum data', '', `dataVersion ${DATA_VERSION}. Nothing here has been changed in the data; these are items for a human to check against the printed book.`, '', `Flagged nodes: ${items.length}. Known issues listed by hand: ${knownApplied.length}.`, ''];
+  files['build-report.json'] = JSON.stringify({ dataVersion, normalise: report.normalise, counts }, null, 2) + '\n';
+  const md = ['# Review queue — Curriculum data', '', `dataVersion ${dataVersion}. Nothing here has been changed in the data; these are items for a human to check against the printed book.`, '', `Flagged nodes: ${items.length}. Known issues listed by hand: ${knownApplied.length}.`, ''];
   md.push('## Known issues (hand-listed)', '');
   for (const k of knownApplied) md.push(`- **${k.id}** (class ${k.class}, ${k.book}, ${k.matched} node${k.matched === 1 ? '' : 's'}): ${k.note}`);
   md.push('', '## Flagged nodes', '');
@@ -409,7 +709,7 @@ export function build({ srcDir, outDir, knownPath, strictStructure = false, clas
   if (outDir) {
     for (const [name, content] of Object.entries(files)) { const p = path.join(outDir, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, content); }
   }
-  if (!quiet) console.log(`built ${allBooks.length} books, ${leavesOf(allBooks.flatMap(b => b.nodes)).length} leaves, ${items.length} flagged nodes`);
+  if (!quiet) console.log(`built ${allBooks.length} detailed books + ${baselineEditions.length} multi-curriculum stream editions`);
   return { files, books: allBooks, counts, queue, report };
 }
 
@@ -417,7 +717,19 @@ export function build({ srcDir, outDir, knownPath, strictStructure = false, clas
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const arg = (name, dflt) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : dflt; };
+  const classesRaw = arg('--classes', '');
+  const classes = classesRaw ? classesRaw.split(',').map(x => Number(x.trim())).filter(n => Number.isInteger(n) && n >= 1 && n <= 10) : [1, 2, 3, 4, 5];
   try {
-    build({ srcDir: arg('--src', path.join(here, 'sources')), outDir: arg('--out', path.join(here, '..', 'data', 'curriculum')), knownPath: arg('--known', path.join(here, 'known-issues.json')), strictStructure: process.argv.includes('--strict-structure') });
+    build({
+      srcDir: arg('--src', path.join(here, 'sources')),
+      outDir: arg('--out', path.join(here, '..', 'data', 'curriculum')),
+      knownPath: arg('--known', path.join(here, 'known-issues.json')),
+      stream: arg('--stream', CURRICULUM),
+      academicYear: Number(arg('--year', 2026)),
+      dataVersion: arg('--version', DATA_VERSION),
+      classes,
+      seedBaselines: !process.argv.includes('--no-seed'),
+      strictStructure: process.argv.includes('--strict-structure')
+    });
   } catch (e) { if (e instanceof BuildError) { console.error('BUILD STOPPED: ' + e.message); process.exit(1); } throw e; }
 }

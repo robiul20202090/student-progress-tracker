@@ -1,0 +1,417 @@
+{
+  "schema": 1,
+  "dataVersion": "2026-12-r1",
+  "curriculum": "english_version",
+  "stream": "english_version",
+  "academicYear": 2026,
+  "classNo": 9,
+  "placeholder": true,
+  "books": [
+    {
+      "id": "ev-c9-bangla-1",
+      "subjectKey": "bangla",
+      "bookTitle": "Bangla Literature (1st Paper)",
+      "paper": 1,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-bangla-1-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Bangla Literature (1st Paper) — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-bangla-2",
+      "subjectKey": "bangla",
+      "bookTitle": "Bangla Grammar & Composition (2nd Paper)",
+      "paper": 2,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-bangla-2-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Bangla Grammar & Composition (2nd Paper) — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-english-1",
+      "subjectKey": "english",
+      "bookTitle": "English for Today (1st Paper)",
+      "paper": 1,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-english-1-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "English for Today (1st Paper) — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-english-2",
+      "subjectKey": "english",
+      "bookTitle": "English Grammar & Composition (2nd Paper)",
+      "paper": 2,
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-english-2-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "English Grammar & Composition (2nd Paper) — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-math",
+      "subjectKey": "math",
+      "bookTitle": "General Mathematics",
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-math-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "General Mathematics — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-ict",
+      "subjectKey": "ict",
+      "bookTitle": "Information & Communication Technology",
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-ict-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Information & Communication Technology — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-aqidah-fiqh",
+      "subjectKey": "aqidah-fiqh",
+      "bookTitle": "Religion & Moral Education",
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-aqidah-fiqh-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Religion & Moral Education — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-physics",
+      "subjectKey": "physics",
+      "bookTitle": "Physics",
+      "groups": [
+        "science"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-physics-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Physics — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-chemistry",
+      "subjectKey": "chemistry",
+      "bookTitle": "Chemistry",
+      "groups": [
+        "science"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-chemistry-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Chemistry — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-biology",
+      "subjectKey": "biology",
+      "bookTitle": "Biology",
+      "groups": [
+        "science"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-biology-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Biology — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-higher-math",
+      "subjectKey": "higher-math",
+      "bookTitle": "Higher Mathematics",
+      "groups": [
+        "science"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-higher-math-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Higher Mathematics — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-bgs",
+      "subjectKey": "bgs",
+      "bookTitle": "Bangladesh & Global Studies",
+      "groups": [
+        "general",
+        "science"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-bgs-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Bangladesh & Global Studies — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-history",
+      "subjectKey": "history",
+      "bookTitle": "History of Bangladesh & World Civilization",
+      "groups": [
+        "humanities"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-history-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "History of Bangladesh & World Civilization — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-geography",
+      "subjectKey": "geography",
+      "bookTitle": "Geography & Environment",
+      "groups": [
+        "humanities"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-geography-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Geography & Environment — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-economics",
+      "subjectKey": "economics",
+      "bookTitle": "Economics",
+      "groups": [
+        "humanities"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-economics-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Economics — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-civics",
+      "subjectKey": "civics",
+      "bookTitle": "Civics & Citizenship",
+      "groups": [
+        "humanities"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-civics-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Civics & Citizenship — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-accounting",
+      "subjectKey": "accounting",
+      "bookTitle": "Accounting",
+      "groups": [
+        "business"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-accounting-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Accounting — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-business-ent",
+      "subjectKey": "business-ent",
+      "bookTitle": "Business Entrepreneurship",
+      "groups": [
+        "business"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-business-ent-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Business Entrepreneurship — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-finance",
+      "subjectKey": "finance",
+      "bookTitle": "Finance & Banking",
+      "groups": [
+        "business"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-finance-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "Finance & Banking — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ev-c9-science",
+      "subjectKey": "science",
+      "bookTitle": "General Science",
+      "groups": [
+        "general",
+        "humanities",
+        "business"
+      ],
+      "structure": "অধ্যায় → অনুশীলনী / পাঠ",
+      "maxDepth": 2,
+      "placeholder": true,
+      "nodes": [
+        {
+          "id": "ev-c9-science-ch1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "General Science — অধ্যায়/পাঠ সূচিপত্র (২০২৭ বই আপডেটের জন্য প্রস্তুত)",
+          "page": null,
+          "children": []
+        }
+      ]
+    }
+  ]
+}

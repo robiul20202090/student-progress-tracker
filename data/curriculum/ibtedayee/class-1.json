@@ -1,7 +1,9 @@
 {
-  "schema": 1,
+  "schema": 2,
   "dataVersion": "2026-10-r1",
-  "curriculum": "ibtedayee",
+  "curriculum": "madrasa",
+  "stream": "ibtedayee",
+  "academicYear": 2026,
   "classNo": 1,
   "sourceFile": "class-1.md",
   "books": [

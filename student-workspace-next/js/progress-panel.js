@@ -15,7 +15,7 @@ import {
   tone,
   topicProgress
 } from './logic.js?v=stage2-3';
-import { countData } from './model.js?v=stage2-3';
+import { countData } from './model.js?v=stage2-4';
 
 export function createProgressPanel({ store, identity, container }) {
   let openSubjectId = store.data?.checklist?.[0]?.id || null;

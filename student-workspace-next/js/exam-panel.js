@@ -9,13 +9,14 @@
 import { EXAM_SUBJECTS } from './constants.js?v=stage1-1';
 import { bi, labelBuiltIn, num, t } from './i18n.js?v=stage2-3';
 import { examIsComplete, examLabelKey, examSubjectPercent, examTotals, tone } from './logic.js?v=stage2-3';
-import { makeId } from './model.js?v=stage2-3';
-import { suggestStudentSubjects } from './checklist-sync.js?v=stage2-3';
+import { makeId } from './model.js?v=stage2-4';
+import { suggestStudentSubjects } from './checklist-sync.js?v=stage2-4';
 import { normalizeCurriculum, normalizeText, parseClassNo } from '../../js/curriculum-db.js';
 
 export function createExamPanel({ store, identity, container }) {
   const studentCurriculum = normalizeCurriculum(identity.curriculum || 'madrasa');
   const studentClassNo = parseClassNo(identity.grade || 1);
+  const studentGroup = identity.group || '';
 
   let selectedExamId = store.data?.exams?.[0]?.id || null;
   let subjectPickValue = EXAM_SUBJECTS[0];
@@ -64,7 +65,8 @@ export function createExamPanel({ store, identity, container }) {
       data: store.data,
       routines: store.routines,
       curriculum: studentCurriculum,
-      classNo: studentClassNo
+      classNo: studentClassNo,
+      group: studentGroup
     });
     const existingNorm = new Set((exam.subjects || []).map(s => normalizeText(s.name)));
     const added = [];

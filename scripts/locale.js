@@ -99,7 +99,14 @@
     ['📱 সরাসরি Android অ্যাপ (.apk) ডাউনলোড করুন','📱 Download Android App (.apk) directly'],['📱 Android APK ডাউনলোড','📱 Download Android APK'],
     ['সেটিংস ও লেআউট','Settings & Layout'],['টুলবার A/B/C, ফুটার ও ডিসপ্লে','Toolbar A/B/C, footer & display'],
     ['আপডেট খুঁজুন','Check for updates'],['সর্বশেষ সংস্করণ যাচাই করুন','Verify latest release version'],
-    ['সমস্যা জানান','Report issue'],['বাগ রিপোর্ট বা পরামর্শ দিন','Send bug report or feedback'],['🐞 সমস্যা জানান','🐞 Report issue']
+    ['সমস্যা জানান','Report issue'],['বাগ রিপোর্ট বা পরামর্শ দিন','Send bug report or feedback'],['🐞 সমস্যা জানান','🐞 Report issue'],
+    ['মাদরাসা (ইবতেদায়ী ও দাখিল)','Madrasa (Ibtedayee & Dakhil)'],['বিভাগ / গ্রুপ','Stream / Group'],['সাধারণ','General'],['বিজ্ঞান','Science'],['মানবিক','Humanities'],['ব্যবসায় শিক্ষা','Business Studies'],['ব্যবসায় শিক্ষা','Business Studies'],['মুজাব্বিদ / হিফজ','Muzabbid / Hifz'],
+    ['✨ শ্রেণি ও গ্রুপের বিষয়','✨ Load Class & Stream Subjects'],['অফলাইন সিলেবাস প্যাক','Offline Syllabus Pack'],['📥 এখনই প্যাক চালু করুন','📥 Activate Pack Now'],['পরে করব','Later'],['⏳ চালু হচ্ছে…','⏳ Activating…'],
+    ['পূর্ণ গাইড ও উদাহরণ','Full Guide & Examples'],['কোন বাটনের কী কাজ, উদাহরণ ও লাইভ ট্যুর','Feature manual, real examples & live tours'],['গাইড ও উদাহরণ','Guide & Examples'],['ব্যাচ গাইড','Batch Guide'],['❓ গাইড','❓ Guide'],
+    ['ব্যাচ ট্যুর দেখতে আগে একটি ব্যাচ তৈরি করে খুলুন।','Create and open a batch first to view the Batch Workspace tour.'],
+    ['এই শ্রেণি ও গ্রুপের সব বিষয় ইতিমধ্যেই যুক্ত আছে।','All subjects for this class & stream are already selected.'],
+    ['এই শিক্ষার্থীর শ্রেণি ও বিভাগের পাঠ্যবই এবং প্রশ্নের ধরন এখনই অফলাইনে চালু করতে চান? চালু করলে চেকলিস্ট ও দৈনিক পাঠে দ্রুত বই/অধ্যায় ব্যবহার করা যাবে (পরে কর্মক্ষেত্র থেকেও চালু করা যাবে)।','Activate offline textbooks and question patterns for this student’s class and stream now? Once enabled, Checklist and Weekly Reports can pull chapters immediately (you can also activate later inside the workspace).'],
+    ['প্যাক চালু করতে সমস্যা হয়েছে। পরে কর্মক্ষেত্র থেকে চেষ্টা করুন।','Could not activate pack right now. Please try from the student workspace later.']
   ]);
 
   const dataLabels = new Map([
@@ -144,6 +151,8 @@
     if ((m = core.match(/^রুম সক্রিয় \(কোড: ([^)]+)\)$/))) return `Room active (Code: ${m[1]})`;
     if ((m = core.match(/^শেষ ব্যাকআপ: (.+)$/))) return `Last backup: ${m[1]}`;
     if ((m = core.match(/^(.+) · মুছে ফেলা হয়েছে (.+)$/))) return `${({শিক্ষার্থী:'Student',ব্যাচ:'Batch'}[m[1]] || m[1])} · Deleted ${m[2]}`;
+    if ((m = core.match(/^(\d+)টি শ্রেণিভিত্তিক বিষয় যুক্ত হয়েছে।$/))) return `Added ${m[1]} class & stream subjects.`;
+    if ((m = core.match(/^শ্রেণি (\d+)-এর (\d+)টি বই ও ধরন অফলাইনে চালু হয়েছে!$/))) return `Activated ${m[2]} books & pattern packs offline for Class ${m[1]}!`;
     if ((m = core.match(/^(নতুন শিক্ষার্থী যোগ করা হয়েছে|শিক্ষার্থীর তথ্য পরিবর্তন হয়েছে|শিক্ষার্থীকে ট্র্যাশে সরানো হয়েছে|ব্যাচকে ট্র্যাশে সরানো হয়েছে|ট্র্যাশ থেকে পুনরুদ্ধার করা হয়েছে|সম্পূর্ণ ডেটার ব্যাকআপ নেওয়া হয়েছে|অভিভাবকের জন্য একটি আপডেট প্রস্তুত হয়েছে|তথ্য হালনাগাদ হয়েছে)\s*·\s*(.+)$/))) {
       return `${dataLabels.get(m[1]) || m[1]} · ${m[2]}`;
     }

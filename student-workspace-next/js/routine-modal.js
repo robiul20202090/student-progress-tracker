@@ -5,8 +5,8 @@
  */
 import { DAYS } from './constants.js?v=stage1-1';
 import { bi, getLang, labelBuiltIn } from './i18n.js?v=stage2-3';
-import { makeId } from './model.js?v=stage2-3';
-import { suggestStudentSubjects } from './checklist-sync.js?v=stage2-3';
+import { makeId } from './model.js?v=stage2-4';
+import { suggestStudentSubjects } from './checklist-sync.js?v=stage2-4';
 
 function formatTimePeriod(timeStr) {
   const s = String(timeStr || '').trim().toUpperCase();
@@ -24,7 +24,7 @@ function formatTimePeriod(timeStr) {
   return `${bn} ${h12}:${min} বাজে`;
 }
 
-export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', studentClassNo = 1, onAfterSave }) {
+export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', studentClassNo = 1, studentGroup = '', onAfterSave }) {
   document.querySelector('[data-spt-routine-modal]')?.remove();
 
   const draftRoutines = JSON.parse(JSON.stringify(store.routines || []));
@@ -44,7 +44,8 @@ export async function openRoutineEditor({ store, studentCurriculum = 'madrasa', 
     data: store.data,
     routines: draftRoutines,
     curriculum: studentCurriculum,
-    classNo: studentClassNo
+    classNo: studentClassNo,
+    group: studentGroup
   });
 
   const backdrop = document.createElement('div');

@@ -68,6 +68,7 @@ export function normalizeChecklist(raw, { idgen = makeId, notes = [] } = {}) {
     return v;
   };
   const withLegacy = (obj, orig) => (orig && obj.id !== orig ? { ...obj, legacyId: orig } : obj);
+  const normDiff = v => (v === 'easy' || v === 'medium' || v === 'hard') ? v : null;
   const box = b => {
     const o = { id: uid(b?.id, 'box'), done: !!b?.done };
     if (typeof b?.label === 'string') o.label = b.label;
@@ -76,6 +77,7 @@ export function normalizeChecklist(raw, { idgen = makeId, notes = [] } = {}) {
   const node = n => withLegacy({
     ...n,
     id: uid(n?.id, 'subtopic'), name: typeof n?.name === 'string' ? n.name : 'নামহীন উপধাপ', done: !!n?.done,
+    difficulty: normDiff(n?.difficulty),
     nodeId: typeof n?.nodeId === 'string' ? n.nodeId : null,
     patternId: typeof n?.patternId === 'string' ? n.patternId : null,
     viaWeeklyEntryId: typeof n?.viaWeeklyEntryId === 'string' ? n.viaWeeklyEntryId : null,
@@ -93,6 +95,7 @@ export function normalizeChecklist(raw, { idgen = makeId, notes = [] } = {}) {
       return withLegacy({
         ...t,
         id: uid(t?.id, 'topic'), name: typeof t?.name === 'string' ? t.name : 'নামহীন ধাপ', done: !!t?.done,
+        difficulty: normDiff(t?.difficulty),
         track: t?.track === 'pattern' ? 'pattern' : 'book',
         nodeId: typeof t?.nodeId === 'string' ? t.nodeId : null,
         patternId: typeof t?.patternId === 'string' ? t.patternId : null,

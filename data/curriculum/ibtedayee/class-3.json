@@ -1,7 +1,9 @@
 {
-  "schema": 1,
+  "schema": 2,
   "dataVersion": "2026-10-r1",
-  "curriculum": "ibtedayee",
+  "curriculum": "madrasa",
+  "stream": "ibtedayee",
+  "academicYear": 2026,
   "classNo": 3,
   "sourceFile": "class-3.md",
   "books": [
@@ -30,21 +32,21 @@
           "id": "ibtedayee-c3-bangla-l3",
           "kind": "পাঠ",
           "number": "৩",
-          "title": "মমতার বাঁধন",
+          "title": "ময়লার বাকসো",
           "page": "৬"
         },
         {
           "id": "ibtedayee-c3-bangla-l4",
           "kind": "পাঠ",
           "number": "৪",
-          "title": "আবার পড়ি কারাবাসি",
+          "title": "আবার পড়ি কারচিহ্ন",
           "page": "১২"
         },
         {
           "id": "ibtedayee-c3-bangla-l5",
           "kind": "পাঠ",
           "number": "৫",
-          "title": "আবার পড়ি ফুলবাগিচা",
+          "title": "আবার পড়ি ফলাচিহ্ন",
           "page": "১৫"
         },
         {
@@ -58,7 +60,7 @@
           "id": "ibtedayee-c3-bangla-l7",
           "kind": "পাঠ",
           "number": "৭",
-          "title": "ঘাসফড়িং আর পিঁপড়ার গল্প",
+          "title": "ঘাসফড়িং আর পিঁপড়ার গল্প",
           "page": "২০"
         },
         {
@@ -72,14 +74,14 @@
           "id": "ibtedayee-c3-bangla-l9",
           "kind": "পাঠ",
           "number": "৯",
-          "title": "বাটের সাজা",
+          "title": "ব্যাঙের সাজা",
           "page": "২৬"
         },
         {
           "id": "ibtedayee-c3-bangla-l10",
           "kind": "পাঠ",
           "number": "১০",
-          "title": "বাক্য পড়ি ও লিখি",
+          "title": "বাক্য পড়ি ও লিখি",
           "page": "৩১"
         },
         {
@@ -114,14 +116,14 @@
           "id": "ibtedayee-c3-bangla-l15",
           "kind": "পাঠ",
           "number": "১৫",
-          "title": "হরিণজিতের গল্প",
+          "title": "হার-জিতের গল্প",
           "page": "৪৯"
         },
         {
           "id": "ibtedayee-c3-bangla-l16",
           "kind": "পাঠ",
           "number": "১৬",
-          "title": "হাতি",
+          "title": "হাসি",
           "page": "৫৫"
         },
         {
@@ -142,7 +144,7 @@
           "id": "ibtedayee-c3-bangla-l19",
           "kind": "পাঠ",
           "number": "১৯",
-          "title": "অধিকার শিশু",
+          "title": "আজিকার শিশু",
           "page": "৬৫"
         },
         {
@@ -156,7 +158,7 @@
           "id": "ibtedayee-c3-bangla-l21",
           "kind": "পাঠ",
           "number": "২১",
-          "title": "হজরত আবু বকর (রা.)",
+          "title": "হজরত আবু বকর (রা)",
           "page": "৭২"
         },
         {
@@ -170,14 +172,14 @@
           "id": "ibtedayee-c3-bangla-l23",
           "kind": "পাঠ",
           "number": "২৩",
-          "title": "মানব জয়ের গল্প",
+          "title": "মানব জয়ের গল্প",
           "page": "৮০"
         },
         {
           "id": "ibtedayee-c3-bangla-l24",
           "kind": "পাঠ",
           "number": "২৪",
-          "title": "তাড়াহুড়া",
+          "title": "তালগাছ",
           "page": "৮৩"
         },
         {
@@ -198,7 +200,7 @@
           "id": "ibtedayee-c3-bangla-l27",
           "kind": "পাঠ",
           "number": "২৭",
-          "title": "মুক্তিযুদ্ধে রাজাকার",
+          "title": "মুক্তিযুদ্ধে রাজারবাগ",
           "page": "৯২"
         },
         {
@@ -212,12 +214,12 @@
           "id": "ibtedayee-c3-bangla-l29",
           "kind": "পাঠ",
           "number": "২৯",
-          "title": "প্রতিযোগিতায় নাম লিখি",
+          "title": "প্রতিযোগিতায় নাম লিখি",
           "page": "৯৭"
         },
         {
           "id": "ibtedayee-c3-bangla-p30",
-          "title": "শব্দ শিখি",
+          "title": "শব্দ ভাণ্ডার",
           "page": "৯৯"
         }
       ]

@@ -1,0 +1,906 @@
+{
+  "schema": 1,
+  "dataVersion": "2026-12-r3",
+  "curriculum": "general",
+  "stream": "general",
+  "academicYear": 2026,
+  "classNo": 2,
+  "placeholder": false,
+  "source": "nctb-2026-pdf",
+  "books": [
+    {
+      "id": "general-c2-bangla",
+      "subjectKey": "bangla",
+      "bookTitle": "আমার বাংলা বই",
+      "structure": "পাঠ",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "gen-c2-bn-1",
+          "kind": "পাঠ",
+          "number": "১",
+          "title": "পাঠ ১: আমার পরিচয়",
+          "page": "১"
+        },
+        {
+          "id": "gen-c2-bn-2",
+          "kind": "পাঠ",
+          "number": "২",
+          "title": "পাঠ ২: স্কুলে কেমন লাগে",
+          "page": "৩"
+        },
+        {
+          "id": "gen-c2-bn-3",
+          "kind": "পাঠ",
+          "number": "৩",
+          "title": "পাঠ ৩: আমার বাড়ি আমার কাজ",
+          "page": "৬"
+        },
+        {
+          "id": "gen-c2-bn-4",
+          "kind": "পাঠ",
+          "number": "৪",
+          "title": "পাঠ ৪: ডালিমকুমার ও কঙ্কাবতী",
+          "page": "৭"
+        },
+        {
+          "id": "gen-c2-bn-5",
+          "kind": "পাঠ",
+          "number": "৫",
+          "title": "পাঠ ৫: আবার পড়ি বর্ণমালা",
+          "page": "১২"
+        },
+        {
+          "id": "gen-c2-bn-6",
+          "kind": "পাঠ",
+          "number": "৬",
+          "title": "পাঠ ৬: আয় দেখে যা নাচ",
+          "page": "১৫"
+        },
+        {
+          "id": "gen-c2-bn-7",
+          "kind": "পাঠ",
+          "number": "৭",
+          "title": "পাঠ ৭: কারচিহ্ন দিয়ে শব্দ বানাই",
+          "page": "১৬"
+        },
+        {
+          "id": "gen-c2-bn-8",
+          "kind": "পাঠ",
+          "number": "৮",
+          "title": "পাঠ ৮: সিংহ আর ইঁদুরের গল্প",
+          "page": "১৮"
+        },
+        {
+          "id": "gen-c2-bn-9",
+          "kind": "পাঠ",
+          "number": "৯",
+          "title": "পাঠ ৯: দেখে বুঝে কাজ করি",
+          "page": "২০"
+        },
+        {
+          "id": "gen-c2-bn-10",
+          "kind": "পাঠ",
+          "number": "১০",
+          "title": "পাঠ ১০: যুক্তবর্ণ শিখি",
+          "page": "২১"
+        },
+        {
+          "id": "gen-c2-bn-11",
+          "kind": "পাঠ",
+          "number": "১১",
+          "title": "পাঠ ১১: একুশের গান",
+          "page": "২২"
+        },
+        {
+          "id": "gen-c2-bn-12",
+          "kind": "পাঠ",
+          "number": "১২",
+          "title": "পাঠ ১২: ফলাচিহ্ন শিখি",
+          "page": "২৩"
+        },
+        {
+          "id": "gen-c2-bn-13",
+          "kind": "পাঠ",
+          "number": "১৩",
+          "title": "পাঠ ১৩: রেফ চিনি",
+          "page": "২৭"
+        },
+        {
+          "id": "gen-c2-bn-14",
+          "kind": "পাঠ",
+          "number": "১৪",
+          "title": "পাঠ ১৪: নানা রকম লেখা",
+          "page": "২৮"
+        },
+        {
+          "id": "gen-c2-bn-15",
+          "kind": "পাঠ",
+          "number": "১৫",
+          "title": "পাঠ ১৫: কাজের আনন্দ",
+          "page": "৩০"
+        },
+        {
+          "id": "gen-c2-bn-16",
+          "kind": "পাঠ",
+          "number": "১৬",
+          "title": "পাঠ ১৬: বাক্য লিখি",
+          "page": "৩৩"
+        },
+        {
+          "id": "gen-c2-bn-17",
+          "kind": "পাঠ",
+          "number": "১৭",
+          "title": "পাঠ ১৭: রাজুর আঁকা ছবি",
+          "page": "৩৪"
+        },
+        {
+          "id": "gen-c2-bn-18",
+          "kind": "পাঠ",
+          "number": "১৮",
+          "title": "পাঠ ১৮: গ্রাম ও শহর",
+          "page": "৩৫"
+        },
+        {
+          "id": "gen-c2-bn-19",
+          "kind": "পাঠ",
+          "number": "১৯",
+          "title": "পাঠ ১৯: প্রজাপতি",
+          "page": "৩৮"
+        },
+        {
+          "id": "gen-c2-bn-20",
+          "kind": "পাঠ",
+          "number": "২০",
+          "title": "পাঠ ২০: বিড়াল ছানা",
+          "page": "৪০"
+        },
+        {
+          "id": "gen-c2-bn-21",
+          "kind": "পাঠ",
+          "number": "২১",
+          "title": "পাঠ ২১: ছয় ঋতু",
+          "page": "৪৩"
+        },
+        {
+          "id": "gen-c2-bn-22",
+          "kind": "পাঠ",
+          "number": "২২",
+          "title": "পাঠ ২২: নববর্ষ",
+          "page": "৪৮"
+        },
+        {
+          "id": "gen-c2-bn-23",
+          "kind": "পাঠ",
+          "number": "২৩",
+          "title": "পাঠ ২৩: আমাদের ছোটো নদী",
+          "page": "৫০"
+        },
+        {
+          "id": "gen-c2-bn-24",
+          "kind": "পাঠ",
+          "number": "২৪",
+          "title": "পাঠ ২৪: নিজের মতো লিখি",
+          "page": "৫২"
+        },
+        {
+          "id": "gen-c2-bn-25",
+          "kind": "পাঠ",
+          "number": "২৫",
+          "title": "পাঠ ২৫: সবাই মিলে কাজ করি",
+          "page": "৫৪"
+        },
+        {
+          "id": "gen-c2-bn-26",
+          "kind": "পাঠ",
+          "number": "২৬",
+          "title": "পাঠ ২৬: মুক্তিসেনা",
+          "page": "৫৬"
+        },
+        {
+          "id": "gen-c2-bn-27",
+          "kind": "পাঠ",
+          "number": "২৭",
+          "title": "পাঠ ২৭: দুখু মিয়ার জীবন",
+          "page": "৫৮"
+        },
+        {
+          "id": "gen-c2-bn-28",
+          "kind": "পাঠ",
+          "number": "২৮",
+          "title": "পাঠ ২৮: স্কুলের মাঠে",
+          "page": "৬০"
+        },
+        {
+          "id": "gen-c2-bn-29",
+          "kind": "পাঠ",
+          "number": "২৯",
+          "title": "পাঠ ২৯: বাক্য নিয়ে খেলা",
+          "page": "৬২"
+        }
+      ]
+    },
+    {
+      "id": "general-c2-english",
+      "subjectKey": "english",
+      "bookTitle": "English For Today",
+      "structure": "Unit -> Lesson",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c2-en-u1",
+          "kind": "Unit",
+          "number": "1",
+          "title": "Unit 1: Greetings, Introductions, and Farewells",
+          "page": "1",
+          "children": [
+            {
+              "id": "gen-c2-en-u1-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Greetings",
+              "page": "1"
+            },
+            {
+              "id": "gen-c2-en-u1-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Introductions",
+              "page": "3"
+            },
+            {
+              "id": "gen-c2-en-u1-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Farewells",
+              "page": "4"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-en-u2",
+          "kind": "Unit",
+          "number": "2",
+          "title": "Unit 2: The Alphabet, Words and Numbers",
+          "page": "6",
+          "children": [
+            {
+              "id": "gen-c2-en-u2-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Words with aA - eE",
+              "page": "6"
+            },
+            {
+              "id": "gen-c2-en-u2-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Numbers 1 - 5",
+              "page": "9"
+            },
+            {
+              "id": "gen-c2-en-u2-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Words for fF - jJ",
+              "page": "11"
+            },
+            {
+              "id": "gen-c2-en-u2-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Numbers 6 - 10",
+              "page": "14"
+            },
+            {
+              "id": "gen-c2-en-u2-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Rhyme: Little seed",
+              "page": "16"
+            },
+            {
+              "id": "gen-c2-en-u2-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: Words for kK - oO",
+              "page": "17"
+            },
+            {
+              "id": "gen-c2-en-u2-l7",
+              "kind": "Lesson",
+              "number": "7",
+              "title": "Lesson 7: Numbers 11 - 15",
+              "page": "20"
+            },
+            {
+              "id": "gen-c2-en-u2-l8",
+              "kind": "Lesson",
+              "number": "8",
+              "title": "Lesson 8: Words for pP - tT",
+              "page": "21"
+            },
+            {
+              "id": "gen-c2-en-u2-l9",
+              "kind": "Lesson",
+              "number": "9",
+              "title": "Lesson 9: Numbers 16 - 20",
+              "page": "24"
+            },
+            {
+              "id": "gen-c2-en-u2-l10",
+              "kind": "Lesson",
+              "number": "10",
+              "title": "Lesson 10: Words for uU - zZ",
+              "page": "25"
+            },
+            {
+              "id": "gen-c2-en-u2-l11",
+              "kind": "Lesson",
+              "number": "11",
+              "title": "Lesson 11: Numbers 21 - 25",
+              "page": "28"
+            },
+            {
+              "id": "gen-c2-en-u2-l12",
+              "kind": "Lesson",
+              "number": "12",
+              "title": "Lesson 12: Eating vegetables",
+              "page": "29"
+            },
+            {
+              "id": "gen-c2-en-u2-l13",
+              "kind": "Lesson",
+              "number": "13",
+              "title": "Lesson 13: Numbers 26 - 30",
+              "page": "30"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-en-u3",
+          "kind": "Unit",
+          "number": "3",
+          "title": "Unit 3: Commands, Instructions, and Requests",
+          "page": "32",
+          "children": [
+            {
+              "id": "gen-c2-en-u3-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Classroom commands",
+              "page": "32"
+            },
+            {
+              "id": "gen-c2-en-u3-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Instructions",
+              "page": "33"
+            },
+            {
+              "id": "gen-c2-en-u3-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Making requests",
+              "page": "35"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-en-u4",
+          "kind": "Unit",
+          "number": "4",
+          "title": "Unit 4: Asking and Answering Questions",
+          "page": "36",
+          "children": [
+            {
+              "id": "gen-c2-en-u4-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Good and bad habits 1",
+              "page": "36"
+            },
+            {
+              "id": "gen-c2-en-u4-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: What do you like? 1",
+              "page": "38"
+            },
+            {
+              "id": "gen-c2-en-u4-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: What do you like? 2",
+              "page": "39"
+            },
+            {
+              "id": "gen-c2-en-u4-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Good and bad habits 2",
+              "page": "40"
+            },
+            {
+              "id": "gen-c2-en-u4-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Living place",
+              "page": "41"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-en-u5",
+          "kind": "Unit",
+          "number": "5",
+          "title": "Unit 5: Days of the Week",
+          "page": "42",
+          "children": [
+            {
+              "id": "gen-c2-en-u5-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Days",
+              "page": "42"
+            },
+            {
+              "id": "gen-c2-en-u5-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Seven days in a week",
+              "page": "44"
+            },
+            {
+              "id": "gen-c2-en-u5-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: What day is today?",
+              "page": "46"
+            },
+            {
+              "id": "gen-c2-en-u5-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Rima and the seed",
+              "page": "48"
+            },
+            {
+              "id": "gen-c2-en-u5-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: How does a plant grow?",
+              "page": "49"
+            },
+            {
+              "id": "gen-c2-en-u5-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: Two little birds",
+              "page": "52"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-en-u6",
+          "kind": "Unit",
+          "number": "6",
+          "title": "Unit 6: Let's Play with Sounds",
+          "page": "55",
+          "children": [
+            {
+              "id": "gen-c2-en-u6-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Say the initial (beginning) sounds 1",
+              "page": "55"
+            },
+            {
+              "id": "gen-c2-en-u6-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Say the initial (beginning) sounds 2",
+              "page": "57"
+            },
+            {
+              "id": "gen-c2-en-u6-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Say the final (end) sounds 1",
+              "page": "59"
+            },
+            {
+              "id": "gen-c2-en-u6-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Say the final (end) sounds 2",
+              "page": "61"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-en-u7",
+          "kind": "Unit",
+          "number": "7",
+          "title": "Unit 7: Colours, Shapes, and Signs",
+          "page": "63",
+          "children": [
+            {
+              "id": "gen-c2-en-u7-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Colours",
+              "page": "63"
+            },
+            {
+              "id": "gen-c2-en-u7-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Rainbow",
+              "page": "65"
+            },
+            {
+              "id": "gen-c2-en-u7-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Shapes and sizes",
+              "page": "67"
+            },
+            {
+              "id": "gen-c2-en-u7-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: More about shapes",
+              "page": "69"
+            },
+            {
+              "id": "gen-c2-en-u7-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Sizes",
+              "page": "70"
+            },
+            {
+              "id": "gen-c2-en-u7-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: Road signs",
+              "page": "72"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-en-u8",
+          "kind": "Unit",
+          "number": "8",
+          "title": "Unit 8: My Family, Friends and I",
+          "page": "75",
+          "children": [
+            {
+              "id": "gen-c2-en-u8-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: My family",
+              "page": "75"
+            },
+            {
+              "id": "gen-c2-en-u8-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: My mother",
+              "page": "77"
+            },
+            {
+              "id": "gen-c2-en-u8-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: My father",
+              "page": "79"
+            },
+            {
+              "id": "gen-c2-en-u8-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: My brother",
+              "page": "81"
+            },
+            {
+              "id": "gen-c2-en-u8-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: A rhyme - Family",
+              "page": "83"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-en-u9",
+          "kind": "Unit",
+          "number": "9",
+          "title": "Unit 9: Animals and Birds",
+          "page": "85",
+          "children": [
+            {
+              "id": "gen-c2-en-u9-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Their living places",
+              "page": "85"
+            },
+            {
+              "id": "gen-c2-en-u9-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Their food",
+              "page": "87"
+            },
+            {
+              "id": "gen-c2-en-u9-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Story: The animals and birds",
+              "page": "89"
+            },
+            {
+              "id": "gen-c2-en-u9-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: A rhyme",
+              "page": "91"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-en-u10",
+          "kind": "Unit",
+          "number": "10",
+          "title": "Unit 10: Story Time",
+          "page": "93",
+          "children": [
+            {
+              "id": "gen-c2-en-u10-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: The crow and the jar",
+              "page": "93"
+            },
+            {
+              "id": "gen-c2-en-u10-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: The boys and the frog",
+              "page": "96"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c2-math",
+      "subjectKey": "math",
+      "bookTitle": "প্রাথমিক গণিত",
+      "structure": "অধ্যায় -> বিষয়বস্তু",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c2-math-c1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "অধ্যায় ১: সংখ্যা ও স্থানীয় মান",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c2-math-c1-s1",
+              "kind": "পাঠ",
+              "number": "১.১",
+              "title": "সংখ্যা পড়ি ও কথায় লিখি (২১ থেকে ১০০)",
+              "page": "১"
+            },
+            {
+              "id": "gen-c2-math-c1-s2",
+              "kind": "পাঠ",
+              "number": "১.২",
+              "title": "গণনা",
+              "page": "৮"
+            },
+            {
+              "id": "gen-c2-math-c1-s3",
+              "kind": "পাঠ",
+              "number": "১.৩",
+              "title": "সংখ্যার তুলনা",
+              "page": "১৪"
+            },
+            {
+              "id": "gen-c2-math-c1-s4",
+              "kind": "পাঠ",
+              "number": "১.৪",
+              "title": "স্থানীয় মান",
+              "page": "১৭"
+            },
+            {
+              "id": "gen-c2-math-c1-s5",
+              "kind": "পাঠ",
+              "number": "১.৫",
+              "title": "সংখ্যার তুলনা (স্থানীয় মানের সাহায্যে)",
+              "page": "২২"
+            },
+            {
+              "id": "gen-c2-math-c1-s6",
+              "kind": "পাঠ",
+              "number": "১.৬",
+              "title": "জোড়-বিজোড় সংখ্যা ও সংখ্যা প্যাটার্ন",
+              "page": "২৫"
+            },
+            {
+              "id": "gen-c2-math-c1-s7",
+              "kind": "পাঠ",
+              "number": "১.৭",
+              "title": "ক্রমবাচক সংখ্যা",
+              "page": "৩৪"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-math-c2",
+          "kind": "অধ্যায়",
+          "number": "২",
+          "title": "অধ্যায় ২: যোগ ও বিয়োগ",
+          "page": "৪০",
+          "children": [
+            {
+              "id": "gen-c2-math-c2-s1",
+              "kind": "পাঠ",
+              "number": "২.১",
+              "title": "যোগ (১)",
+              "page": "৪০"
+            },
+            {
+              "id": "gen-c2-math-c2-s2",
+              "kind": "পাঠ",
+              "number": "২.২",
+              "title": "বিয়োগ (১)",
+              "page": "৪৯"
+            },
+            {
+              "id": "gen-c2-math-c2-s3",
+              "kind": "পাঠ",
+              "number": "২.৩",
+              "title": "পারিবারিক সম্পর্ক (যোগ ও বিয়োগ)",
+              "page": "৫৩"
+            },
+            {
+              "id": "gen-c2-math-c2-s4",
+              "kind": "পাঠ",
+              "number": "২.৪",
+              "title": "যোগ (২)",
+              "page": "৫৫"
+            },
+            {
+              "id": "gen-c2-math-c2-s5",
+              "kind": "পাঠ",
+              "number": "২.৫",
+              "title": "বিয়োগ (২)",
+              "page": "৬৪"
+            },
+            {
+              "id": "gen-c2-math-c2-s6",
+              "kind": "পাঠ",
+              "number": "২.৬",
+              "title": "যোগ ও বিয়োগ সংক্রান্ত সমস্যা",
+              "page": "৬৯"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-math-c3",
+          "kind": "অধ্যায়",
+          "number": "৩",
+          "title": "অধ্যায় ৩: গুণ",
+          "page": "৭৩",
+          "children": [
+            {
+              "id": "gen-c2-math-c3-s1",
+              "kind": "পাঠ",
+              "number": "৩.১",
+              "title": "গুণের ধারণা",
+              "page": "৭৩"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-math-c4",
+          "kind": "অধ্যায়",
+          "number": "৪",
+          "title": "অধ্যায় ৪: জ্যামিতিক আকৃতি ও প্যাটার্ন",
+          "page": "১০২",
+          "children": [
+            {
+              "id": "gen-c2-math-c4-s1",
+              "kind": "পাঠ",
+              "number": "৪.১",
+              "title": "জ্যামিতিক আকৃতি",
+              "page": "১০২"
+            },
+            {
+              "id": "gen-c2-math-c4-s2",
+              "kind": "পাঠ",
+              "number": "৪.২",
+              "title": "প্যাটার্ন",
+              "page": "১০৫"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-math-c5",
+          "kind": "অধ্যায়",
+          "number": "৫",
+          "title": "অধ্যায় ৫: পরিমাপ",
+          "page": "১০৭",
+          "children": [
+            {
+              "id": "gen-c2-math-c5-s1",
+              "kind": "পাঠ",
+              "number": "৫.১",
+              "title": "দৈর্ঘ্য পরিমাপ",
+              "page": "১০৭"
+            },
+            {
+              "id": "gen-c2-math-c5-s2",
+              "kind": "পাঠ",
+              "number": "৫.২",
+              "title": "ওজন পরিমাপ",
+              "page": "১১১"
+            },
+            {
+              "id": "gen-c2-math-c5-s3",
+              "kind": "পাঠ",
+              "number": "৫.৩",
+              "title": "তরলের আয়তন পরিমাপ",
+              "page": "১১৪"
+            },
+            {
+              "id": "gen-c2-math-c5-s4",
+              "kind": "পাঠ",
+              "number": "৫.৪",
+              "title": "সময় পরিমাপ",
+              "page": "১১৭"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-math-c6",
+          "kind": "অধ্যায়",
+          "number": "৬",
+          "title": "অধ্যায় ৬: মুদ্রা",
+          "page": "১২১",
+          "children": [
+            {
+              "id": "gen-c2-math-c6-s1",
+              "kind": "পাঠ",
+              "number": "৬.১",
+              "title": "বাংলাদেশি মুদ্রা",
+              "page": "১২১"
+            }
+          ]
+        },
+        {
+          "id": "gen-c2-math-c7",
+          "kind": "অধ্যায়",
+          "number": "৭",
+          "title": "অধ্যায় ৭: উপাত্ত",
+          "page": "১২৫",
+          "children": [
+            {
+              "id": "gen-c2-math-c7-s1",
+              "kind": "পাঠ",
+              "number": "৭.১",
+              "title": "উপাত্ত সংগ্রহ এবং সাজানো",
+              "page": "১২৫"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

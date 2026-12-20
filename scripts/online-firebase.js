@@ -782,7 +782,9 @@ function setStatus(kind, text = '', errorCode = '') {
   refreshGuardianRoomButtons();
 }
 function syncError(error) {
-  const code = String(error?.code || '').replace(/^firestore\//, '');
+  const raw = String(error?.code || '');
+  if (raw === 'payload-too-large' || /exceeds safe Firestore/i.test(String(error?.message || ''))) return 'payload-too-large';
+  const code = raw.replace(/^firestore\//, '');
   if (!navigator.onLine || code === 'unavailable') return 'unavailable';
   return code === 'permission-denied' ? 'permission-denied' : code;
 }
@@ -875,7 +877,14 @@ async function push() {
     markLocalDirty();
     const code = syncError(error);
     setStatus('err', t(teacherLocale(), 'failed'), code);
-    toast(code === 'permission-denied' ? (teacherLocale() === 'en' ? 'Cloud permission was denied. Local data is still safe on this device.' : 'ক্লাউড অনুমতি পাওয়া যায়নি। স্থানীয় তথ্য এই ডিভাইসে নিরাপদে আছে।') : (teacherLocale() === 'en' ? 'Cloud sync failed. Local data is still available.' : 'ক্লাউড সিঙ্ক হয়নি। স্থানীয় তথ্য ব্যবহার করা যাবে।'), 'error');
+    toast(
+      code === 'payload-too-large'
+        ? (teacherLocale() === 'en' ? 'Cloud backup exceeded ~1 MB limit. Export a JSON backup & clean Trash.' : 'ক্লাউড ব্যাকআপ ১ MB সীমা ছাড়িয়ে গেছে। JSON ব্যাকআপ নিয়ে ট্র্যাশ পরিষ্কার করুন।')
+        : code === 'permission-denied'
+          ? (teacherLocale() === 'en' ? 'Cloud permission was denied. Local data is still safe on this device.' : 'ক্লাউড অনুমতি পাওয়া যায়নি। স্থানীয় তথ্য এই ডিভাইসে নিরাপদে আছে।')
+          : (teacherLocale() === 'en' ? 'Cloud sync failed. Local data is still available.' : 'ক্লাউড সিঙ্ক হয়নি। স্থানীয় তথ্য ব্যবহার করা যাবে।'),
+      'error'
+    );
   }
 }
 function queue() {
@@ -933,15 +942,22 @@ async function syncOnLogin() {
           const localChanged = !baseFingerprint || localFingerprint !== baseFingerprint;
           const en = teacherLocale() === 'en';
           const choice = await promptCloudConflictDecision({ local, remote, localChanged, en });
+          const warnStorageIfFull = res => {
+            if (res && !res.ok) {
+              toast(en
+                ? `Storage limit warning: failed to save ${res.failedKeys.length} item(s). Export JSON backup & clear Trash.`
+                : `স্টোরেজ পূর্ণ! ${res.failedKeys.length}টি তথ্য সংরক্ষণ করা যায়নি — JSON ব্যাকআপ নিয়ে ট্র্যাশ পরিষ্কার করুন।`, 'error');
+            }
+          };
           if (choice === 'merge') {
             downloadLocalBackup();
             const merged = mergeCloudAndLocalPayloads(local, remote);
-            applyCloudPayloadToStorage(merged);
+            warnStorageIfFull(applyCloudPayloadToStorage(merged));
             await push();
             toast(en ? 'Merged device & cloud data safely.' : 'এই ডিভাইস ও ক্লাউডের তথ্য নিরাপদে মার্জ হয়েছে।');
           } else if (choice === 'cloud') {
             downloadLocalBackup();
-            applyCloudPayloadToStorage(remote);
+            warnStorageIfFull(applyCloudPayloadToStorage(remote));
             toast(en ? 'Cloud backup restored to this device.' : 'ক্লাউড ব্যাকআপ এই ডিভাইসে পুনরুদ্ধার হয়েছে।');
           } else if (choice === 'local') {
             downloadCloudBackup(remote);
@@ -953,8 +969,14 @@ async function syncOnLogin() {
           }
         }
       } else if (remote && hasTeacherData(remote) && (!local || !hasTeacherData(local))) {
-        applyCloudPayloadToStorage(remote);
-        toast(teacherLocale() === 'en' ? 'Cloud backup restored to this browser.' : 'ক্লাউড ব্যাকআপ এই ব্রাউজারে পুনরুদ্ধার হয়েছে।');
+        const res = applyCloudPayloadToStorage(remote);
+        if (res && !res.ok) {
+          toast(teacherLocale() === 'en'
+            ? 'Device storage limit reached while restoring cloud backup. Free browser storage and retry.'
+            : 'ডিভাইসের স্টোরেজ সীমা পূর্ণ হওয়ায় ক্লাউড তথ্য পুরোটা সেভ হয়নি।', 'error');
+        } else {
+          toast(teacherLocale() === 'en' ? 'Cloud backup restored to this browser.' : 'ক্লাউড ব্যাকআপ এই ব্রাউজারে পুনরুদ্ধার হয়েছে।');
+        }
       } else if ((!remote || !hasTeacherData(remote)) && local && hasTeacherData(local)) {
         await push();
       } else {

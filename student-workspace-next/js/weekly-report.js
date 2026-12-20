@@ -10,10 +10,10 @@
 import { DAYS, STATUS_TAGS } from './constants.js?v=stage1-1';
 import { bi, isEn, labelBuiltIn, num } from './i18n.js?v=stage2-3';
 import { ratingRail, ratingTone, scoreOf } from './logic.js?v=stage2-3';
-import { entriesFromRoutine, makeId, newWeekKeys } from './model.js?v=stage2-3';
-import { openCurriculumPicker } from './curriculum-picker.js?v=stage2-3';
-import { openRoutineEditor } from './routine-modal.js?v=stage2-3';
-import { isEntryCompletedInChecklist, syncWeeklyEntryToChecklist } from './checklist-sync.js?v=stage2-3';
+import { entriesFromRoutine, makeId, newWeekKeys } from './model.js?v=stage2-4';
+import { openCurriculumPicker } from './curriculum-picker.js?v=stage2-4';
+import { openRoutineEditor } from './routine-modal.js?v=stage2-4';
+import { isEntryCompletedInChecklist, syncWeeklyEntryToChecklist } from './checklist-sync.js?v=stage2-4';
 import { CurriculumDB, normalizeCurriculum, parseClassNo } from '../../js/curriculum-db.js';
 import { getFooterVariant, getToolbarVariant, openAppSettingsModal } from '../../js/app-settings.js';
 import {
@@ -140,6 +140,7 @@ export function createWeeklyReport({ store, identity, container }) {
   let optionCExpanded = false;
   const studentCurriculum = normalizeCurriculum(identity.curriculum || 'madrasa');
   const studentClassNo = parseClassNo(identity.grade || 1);
+  const studentGroup = identity.group || '';
 
   const onPrefsChanged = () => {
     if (!container.isConnected) {
@@ -370,6 +371,7 @@ export function createWeeklyReport({ store, identity, container }) {
     openCurriculumPicker({
       studentClass: studentClassNo,
       studentCurriculum,
+      studentGroup,
       subjectName: live.subject,
       input: topicInput,
       onSelect: (topicName, subtopics, meta = {}) => {
@@ -808,7 +810,7 @@ export function createWeeklyReport({ store, identity, container }) {
       const editRtBtn = makeIconBtn('sliders', bi('রুটিন সম্পাদনা', 'Edit Routine'), 'wk-pop-btn');
       editRtBtn.addEventListener('click', () => {
         closePopovers();
-        openRoutineEditor({ store, studentCurriculum, studentClassNo, onAfterSave: () => render() });
+        openRoutineEditor({ store, studentCurriculum, studentClassNo, studentGroup, onAfterSave: () => render() });
       });
 
       const applyRtBtn = makeIconBtn('sync', bi('সপ্তাহে প্রয়োগ করুন', 'Apply Routine to Week'), 'wk-pop-btn');
@@ -911,7 +913,7 @@ export function createWeeklyReport({ store, identity, container }) {
         drawer.className = 'wk-expand-drawer';
 
         const editBtn = makeIconBtn('sliders', bi('রুটিন সম্পাদনা', 'Edit Routine'));
-        editBtn.addEventListener('click', () => openRoutineEditor({ store, studentCurriculum, studentClassNo, onAfterSave: () => render() }));
+        editBtn.addEventListener('click', () => openRoutineEditor({ store, studentCurriculum, studentClassNo, studentGroup, onAfterSave: () => render() }));
         const applyBtn = makeIconBtn('sync', bi('সপ্তাহে প্রয়োগ', 'Apply'));
         applyBtn.addEventListener('click', applyRoutineToWeek);
         const blankBtn = makeIconBtn('print', bi('ফাঁকা প্রিন্ট', 'Blank Print'));

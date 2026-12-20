@@ -1,7 +1,9 @@
 {
-  "schema": 1,
+  "schema": 2,
   "dataVersion": "2026-10-r1",
-  "curriculum": "ibtedayee",
+  "curriculum": "madrasa",
+  "stream": "ibtedayee",
+  "academicYear": 2026,
   "classNo": 2,
   "sourceFile": "class-2.md",
   "books": [
@@ -37,14 +39,14 @@
           "id": "ibtedayee-c2-bangla-l4",
           "kind": "পাঠ",
           "number": "৪",
-          "title": "ডালিমকুমার ও কেকরাবতী",
+          "title": "ডালিমকুমার ও কঙ্কাবতী",
           "page": "৭"
         },
         {
           "id": "ibtedayee-c2-bangla-l5",
           "kind": "পাঠ",
           "number": "৫",
-          "title": "আবার পড়ি স্কুলবেলা",
+          "title": "আবার পড়ি বর্ণমালা",
           "page": "১২"
         },
         {
@@ -58,14 +60,14 @@
           "id": "ibtedayee-c2-bangla-l7",
           "kind": "পাঠ",
           "number": "৭",
-          "title": "কারাছুড়ে দেশে ‘ছড়ার’ বানাই",
+          "title": "কারচিহ্ন দিয়ে শব্দ বানাই",
           "page": "১৬"
         },
         {
           "id": "ibtedayee-c2-bangla-l8",
           "kind": "পাঠ",
           "number": "৮",
-          "title": "শিশুর আর ইন্দ্রের গল্প",
+          "title": "সিংহ আর ইঁদুরের গল্প",
           "page": "১৮"
         },
         {
@@ -79,7 +81,7 @@
           "id": "ibtedayee-c2-bangla-l10",
           "kind": "পাঠ",
           "number": "১০",
-          "title": "বৃত্তক শিখি",
+          "title": "যুক্তবর্ণ শিখি",
           "page": "২১"
         },
         {
@@ -93,14 +95,14 @@
           "id": "ibtedayee-c2-bangla-l12",
           "kind": "পাঠ",
           "number": "১২",
-          "title": "ফলাচ্ছি শিখি",
+          "title": "ফলাচিহ্ন শিখি",
           "page": "২৩"
         },
         {
           "id": "ibtedayee-c2-bangla-l13",
           "kind": "পাঠ",
           "number": "১৩",
-          "title": "বেজে চিনি",
+          "title": "রেফ চিনি",
           "page": "২৭"
         },
         {
@@ -198,7 +200,7 @@
           "id": "ibtedayee-c2-bangla-l27",
           "kind": "পাঠ",
           "number": "২৭",
-          "title": "দুস্থ মিয়ার জীবন",
+          "title": "দুখু মিয়ার জীবন",
           "page": "৫৮"
         },
         {

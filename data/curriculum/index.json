@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "dataVersion": "2026-10-r1",
   "curriculum": "ibtedayee",
   "classes": [
@@ -282,6 +282,3142 @@
           "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ ওয়াল কাওয়াইদ",
           "maxDepth": 2,
           "leaves": 36
+        }
+      ]
+    }
+  ],
+  "editions": [
+    {
+      "id": "ibtedayee-2026",
+      "curriculum": "madrasa",
+      "stream": "ibtedayee",
+      "academicYear": 2026,
+      "dataVersion": "2026-10-r1",
+      "status": "active",
+      "source": "bundled",
+      "classes": [
+        {
+          "classNo": 1,
+          "file": "ibtedayee/class-1.json",
+          "books": [
+            {
+              "id": "ibtedayee-c1-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 54
+            },
+            {
+              "id": "ibtedayee-c1-english",
+              "subjectKey": "english",
+              "bookTitle": "English for Today",
+              "maxDepth": 2,
+              "leaves": 39
+            },
+            {
+              "id": "ibtedayee-c1-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 1,
+              "leaves": 18
+            },
+            {
+              "id": "ibtedayee-c1-quran-tajweed",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+              "maxDepth": 3,
+              "leaves": 31
+            },
+            {
+              "id": "ibtedayee-c1-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 3,
+              "leaves": 24
+            },
+            {
+              "id": "ibtedayee-c1-arabic",
+              "subjectKey": "arabic",
+              "bookTitle": "আদদুররসূল আরাবিয়্যাহ",
+              "maxDepth": 2,
+              "leaves": 28
+            }
+          ]
+        },
+        {
+          "classNo": 2,
+          "file": "ibtedayee/class-2.json",
+          "books": [
+            {
+              "id": "ibtedayee-c2-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 29
+            },
+            {
+              "id": "ibtedayee-c2-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 2,
+              "leaves": 51
+            },
+            {
+              "id": "ibtedayee-c2-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 2,
+              "leaves": 22
+            },
+            {
+              "id": "ibtedayee-c2-quran-tajweed",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+              "maxDepth": 3,
+              "leaves": 20
+            },
+            {
+              "id": "ibtedayee-c2-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 2,
+              "leaves": 31
+            },
+            {
+              "id": "ibtedayee-c2-arabic",
+              "subjectKey": "arabic",
+              "bookTitle": "আদদুররুসুল আরাবিয়্যাহ",
+              "maxDepth": 2,
+              "leaves": 20
+            }
+          ]
+        },
+        {
+          "classNo": 3,
+          "file": "ibtedayee/class-3.json",
+          "books": [
+            {
+              "id": "ibtedayee-c3-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 30
+            },
+            {
+              "id": "ibtedayee-c3-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 2,
+              "leaves": 41
+            },
+            {
+              "id": "ibtedayee-c3-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 1,
+              "leaves": 13
+            },
+            {
+              "id": "ibtedayee-c3-science",
+              "subjectKey": "science",
+              "bookTitle": "বিজ্ঞান",
+              "maxDepth": 1,
+              "leaves": 12
+            },
+            {
+              "id": "ibtedayee-c3-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 1,
+              "leaves": 13
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
+              "maxDepth": 2,
+              "leaves": 37
+            },
+            {
+              "id": "ibtedayee-c3-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 3,
+              "leaves": 30
+            },
+            {
+              "id": "ibtedayee-c3-arabic",
+              "subjectKey": "arabic",
+              "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ",
+              "maxDepth": 2,
+              "leaves": 20
+            }
+          ]
+        },
+        {
+          "classNo": 4,
+          "file": "ibtedayee/class-4.json",
+          "books": [
+            {
+              "id": "ibtedayee-c4-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 23
+            },
+            {
+              "id": "ibtedayee-c4-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 1,
+              "leaves": 18
+            },
+            {
+              "id": "ibtedayee-c4-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 1,
+              "leaves": 11
+            },
+            {
+              "id": "ibtedayee-c4-science",
+              "subjectKey": "science",
+              "bookTitle": "বিজ্ঞান",
+              "maxDepth": 1,
+              "leaves": 12
+            },
+            {
+              "id": "ibtedayee-c4-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 1,
+              "leaves": 15
+            },
+            {
+              "id": "ibtedayee-c4-quran-tajweed",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
+              "maxDepth": 2,
+              "leaves": 31
+            },
+            {
+              "id": "ibtedayee-c4-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 4,
+              "leaves": 47
+            },
+            {
+              "id": "ibtedayee-c4-arabic",
+              "subjectKey": "arabic",
+              "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ",
+              "maxDepth": 2,
+              "leaves": 15
+            }
+          ]
+        },
+        {
+          "classNo": 5,
+          "file": "ibtedayee/class-5.json",
+          "books": [
+            {
+              "id": "ibtedayee-c5-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 23
+            },
+            {
+              "id": "ibtedayee-c5-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 1,
+              "leaves": 20
+            },
+            {
+              "id": "ibtedayee-c5-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 1,
+              "leaves": 10
+            },
+            {
+              "id": "ibtedayee-c5-science",
+              "subjectKey": "science",
+              "bookTitle": "বিজ্ঞান",
+              "maxDepth": 1,
+              "leaves": 14
+            },
+            {
+              "id": "ibtedayee-c5-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 1,
+              "leaves": 17
+            },
+            {
+              "id": "ibtedayee-c5-quran-tajweed",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
+              "maxDepth": 2,
+              "leaves": 27
+            },
+            {
+              "id": "ibtedayee-c5-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 3,
+              "leaves": 52
+            },
+            {
+              "id": "ibtedayee-c5-arabic",
+              "subjectKey": "arabic",
+              "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ ওয়াল কাওয়াইদ",
+              "maxDepth": 2,
+              "leaves": 36
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-2026",
+      "curriculum": "general",
+      "stream": "general",
+      "academicYear": 2026,
+      "dataVersion": "2026-12-r1",
+      "status": "active",
+      "source": "bundled",
+      "classes": [
+        {
+          "classNo": 1,
+          "file": "general/class-1.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "general-c1-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 54,
+              "placeholder": false
+            },
+            {
+              "id": "general-c1-english",
+              "subjectKey": "english",
+              "bookTitle": "English for Today",
+              "maxDepth": 2,
+              "leaves": 39,
+              "placeholder": false
+            },
+            {
+              "id": "general-c1-math",
+              "subjectKey": "math",
+              "bookTitle": "প্রাথমিক গণিত",
+              "maxDepth": 1,
+              "leaves": 18,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 2,
+          "file": "general/class-2.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "general-c2-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 29,
+              "placeholder": false
+            },
+            {
+              "id": "general-c2-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 2,
+              "leaves": 51,
+              "placeholder": false
+            },
+            {
+              "id": "general-c2-math",
+              "subjectKey": "math",
+              "bookTitle": "প্রাথমিক গণিত",
+              "maxDepth": 2,
+              "leaves": 22,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 3,
+          "file": "general/class-3.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "general-c3-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 30,
+              "placeholder": false
+            },
+            {
+              "id": "general-c3-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 2,
+              "leaves": 40,
+              "placeholder": false
+            },
+            {
+              "id": "general-c3-math",
+              "subjectKey": "math",
+              "bookTitle": "প্রাথমিক গণিত",
+              "maxDepth": 1,
+              "leaves": 13,
+              "placeholder": false
+            },
+            {
+              "id": "general-c3-science",
+              "subjectKey": "science",
+              "bookTitle": "প্রাথমিক বিজ্ঞান",
+              "maxDepth": 1,
+              "leaves": 12,
+              "placeholder": false
+            },
+            {
+              "id": "general-c3-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 1,
+              "leaves": 13,
+              "placeholder": false
+            },
+            {
+              "id": "general-c3-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "ইসলাম শিক্ষা",
+              "maxDepth": 1,
+              "leaves": 5,
+              "placeholder": false
+            },
+            {
+              "id": "general-c3-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "হিন্দুধর্ম শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 4,
+          "file": "general/class-4.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "general-c4-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "general-c4-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 1,
+              "leaves": 18,
+              "placeholder": false
+            },
+            {
+              "id": "general-c4-math",
+              "subjectKey": "math",
+              "bookTitle": "প্রাথমিক গণিত",
+              "maxDepth": 1,
+              "leaves": 11,
+              "placeholder": false
+            },
+            {
+              "id": "general-c4-science",
+              "subjectKey": "science",
+              "bookTitle": "প্রাথমিক বিজ্ঞান",
+              "maxDepth": 1,
+              "leaves": 12,
+              "placeholder": false
+            },
+            {
+              "id": "general-c4-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 1,
+              "leaves": 15,
+              "placeholder": false
+            },
+            {
+              "id": "general-c4-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "ইসলাম শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 26,
+              "placeholder": false
+            },
+            {
+              "id": "general-c4-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "হিন্দুধর্ম শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 18,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 5,
+          "file": "general/class-5.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "general-c5-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "general-c5-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 1,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "general-c5-math",
+              "subjectKey": "math",
+              "bookTitle": "প্রাথমিক গণিত",
+              "maxDepth": 1,
+              "leaves": 10,
+              "placeholder": false
+            },
+            {
+              "id": "general-c5-science",
+              "subjectKey": "science",
+              "bookTitle": "প্রাথমিক বিজ্ঞান",
+              "maxDepth": 1,
+              "leaves": 14,
+              "placeholder": false
+            },
+            {
+              "id": "general-c5-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 1,
+              "leaves": 17,
+              "placeholder": false
+            },
+            {
+              "id": "general-c5-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "ইসলাম শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 28,
+              "placeholder": false
+            },
+            {
+              "id": "general-c5-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "হিন্দুধর্ম শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 15,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 6,
+          "file": "general/class-6.json",
+          "dataVersion": "2026-12-r2",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "general-c6-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "চারুপাঠ (বাংলা ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-bangla-rapid",
+              "subjectKey": "bangla-rapid",
+              "bookTitle": "আনন্দপাঠ (দ্রুতপঠন)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 10,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 26,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English For Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 1,
+              "leaves": 33,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar and Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 28,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 3,
+              "leaves": 64,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 2,
+              "leaves": 26,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-science",
+              "subjectKey": "science",
+              "bookTitle": "বিজ্ঞান",
+              "maxDepth": 2,
+              "leaves": 44,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "ইসলাম শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 47,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "হিন্দুধর্ম শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 28,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-agriculture",
+              "subjectKey": "agriculture",
+              "bookTitle": "কৃষিশিক্ষা",
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "general-c6-home-science",
+              "subjectKey": "home-science",
+              "bookTitle": "গার্হস্থ্যবিজ্ঞান",
+              "maxDepth": 3,
+              "leaves": 16,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 7,
+          "file": "general/class-7.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "general-c7-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "সপ্তবর্ণা (বাংলা ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 18,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-bangla-rapid",
+              "subjectKey": "bangla-rapid",
+              "bookTitle": "আনন্দপাঠ (দ্রুতপঠন)",
+              "paper": 1,
+              "maxDepth": 1,
+              "leaves": 9,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English For Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 54,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar and Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 2,
+              "leaves": 107,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 24,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 2,
+              "leaves": 54,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-science",
+              "subjectKey": "science",
+              "bookTitle": "বিজ্ঞান",
+              "maxDepth": 2,
+              "leaves": 86,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "ইসলাম শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 55,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "হিন্দুধর্ম শিক্ষা",
+              "maxDepth": 3,
+              "leaves": 48,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-agriculture",
+              "subjectKey": "agriculture",
+              "bookTitle": "কৃষিশিক্ষা",
+              "maxDepth": 2,
+              "leaves": 60,
+              "placeholder": false
+            },
+            {
+              "id": "general-c7-home-science",
+              "subjectKey": "home-science",
+              "bookTitle": "গার্হস্থ্যবিজ্ঞান",
+              "maxDepth": 3,
+              "leaves": 61,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 8,
+          "file": "general/class-8.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "general-c8-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "সাহিত্য-কণিকা (বাংলা ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 24,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-bangla-rapid",
+              "subjectKey": "bangla-rapid",
+              "bookTitle": "আনন্দপাঠ (দ্রুতপঠন)",
+              "paper": 1,
+              "maxDepth": 1,
+              "leaves": 9,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 32,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English For Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 60,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar and Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 15,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 3,
+              "leaves": 99,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 27,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 2,
+              "leaves": 76,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-science",
+              "subjectKey": "science",
+              "bookTitle": "বিজ্ঞান",
+              "maxDepth": 2,
+              "leaves": 78,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "ইসলাম শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 53,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "হিন্দুধর্ম শিক্ষা",
+              "maxDepth": 3,
+              "leaves": 51,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-agriculture",
+              "subjectKey": "agriculture",
+              "bookTitle": "কৃষিশিক্ষা",
+              "maxDepth": 2,
+              "leaves": 60,
+              "placeholder": false
+            },
+            {
+              "id": "general-c8-home-science",
+              "subjectKey": "home-science",
+              "bookTitle": "গার্হস্থ্যবিজ্ঞান",
+              "maxDepth": 3,
+              "leaves": 50,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 9,
+          "file": "general/class-9.json",
+          "dataVersion": "2026-12-r1",
+          "placeholder": true,
+          "books": [
+            {
+              "id": "general-c9-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা সাহিত্য (১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ভাষার ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English for Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar & Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-math",
+              "subjectKey": "math",
+              "bookTitle": "সাধারণ গণিত",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "ধর্ম ও নৈতিক শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-physics",
+              "subjectKey": "physics",
+              "bookTitle": "পদার্থবিজ্ঞান",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-chemistry",
+              "subjectKey": "chemistry",
+              "bookTitle": "রসায়ন",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-biology",
+              "subjectKey": "biology",
+              "bookTitle": "জীববিজ্ঞান",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-higher-math",
+              "subjectKey": "higher-math",
+              "bookTitle": "উচ্চতর গণিত",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "groups": [
+                "general",
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-history",
+              "subjectKey": "history",
+              "bookTitle": "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-geography",
+              "subjectKey": "geography",
+              "bookTitle": "ভূগোল ও পরিবেশ",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-economics",
+              "subjectKey": "economics",
+              "bookTitle": "অর্থনীতি",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-civics",
+              "subjectKey": "civics",
+              "bookTitle": "পৌরনীতি ও নাগরিকতা",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-accounting",
+              "subjectKey": "accounting",
+              "bookTitle": "হিসাববিজ্ঞান",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-business-ent",
+              "subjectKey": "business-ent",
+              "bookTitle": "ব্যবসায় উদ্যোগ",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-finance",
+              "subjectKey": "finance",
+              "bookTitle": "ফিন্যান্স ও ব্যাংকিং",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c9-science",
+              "subjectKey": "science",
+              "bookTitle": "সাধারণ বিজ্ঞান",
+              "groups": [
+                "general",
+                "humanities",
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "classNo": 10,
+          "file": "general/class-10.json",
+          "dataVersion": "2026-12-r1",
+          "placeholder": true,
+          "books": [
+            {
+              "id": "general-c10-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা সাহিত্য (১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ভাষার ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English for Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar & Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-math",
+              "subjectKey": "math",
+              "bookTitle": "সাধারণ গণিত",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "ধর্ম ও নৈতিক শিক্ষা",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-physics",
+              "subjectKey": "physics",
+              "bookTitle": "পদার্থবিজ্ঞান",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-chemistry",
+              "subjectKey": "chemistry",
+              "bookTitle": "রসায়ন",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-biology",
+              "subjectKey": "biology",
+              "bookTitle": "জীববিজ্ঞান",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-higher-math",
+              "subjectKey": "higher-math",
+              "bookTitle": "উচ্চতর গণিত",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "groups": [
+                "general",
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-history",
+              "subjectKey": "history",
+              "bookTitle": "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-geography",
+              "subjectKey": "geography",
+              "bookTitle": "ভূগোল ও পরিবেশ",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-economics",
+              "subjectKey": "economics",
+              "bookTitle": "অর্থনীতি",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-civics",
+              "subjectKey": "civics",
+              "bookTitle": "পৌরনীতি ও নাগরিকতা",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-accounting",
+              "subjectKey": "accounting",
+              "bookTitle": "হিসাববিজ্ঞান",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-business-ent",
+              "subjectKey": "business-ent",
+              "bookTitle": "ব্যবসায় উদ্যোগ",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-finance",
+              "subjectKey": "finance",
+              "bookTitle": "ফিন্যান্স ও ব্যাংকিং",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "general-c10-science",
+              "subjectKey": "science",
+              "bookTitle": "সাধারণ বিজ্ঞান",
+              "groups": [
+                "general",
+                "humanities",
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "english_version-2026",
+      "curriculum": "english_version",
+      "stream": "english_version",
+      "academicYear": 2026,
+      "dataVersion": "2026-12-r1",
+      "status": "active",
+      "source": "bundled",
+      "classes": [
+        {
+          "classNo": 1,
+          "file": "english_version/class-1.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "english_version-c1-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 54,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c1-english",
+              "subjectKey": "english",
+              "bookTitle": "English for Today",
+              "maxDepth": 2,
+              "leaves": 39,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c1-math",
+              "subjectKey": "math",
+              "bookTitle": "Elementary Mathematics",
+              "maxDepth": 1,
+              "leaves": 18,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 2,
+          "file": "english_version/class-2.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "english_version-c2-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 29,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c2-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 2,
+              "leaves": 51,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c2-math",
+              "subjectKey": "math",
+              "bookTitle": "Elementary Mathematics",
+              "maxDepth": 2,
+              "leaves": 22,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 3,
+          "file": "english_version/class-3.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "english_version-c3-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 30,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c3-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 2,
+              "leaves": 40,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c3-math",
+              "subjectKey": "math",
+              "bookTitle": "Elementary Mathematics",
+              "maxDepth": 1,
+              "leaves": 13,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c3-science",
+              "subjectKey": "science",
+              "bookTitle": "Elementary Science",
+              "maxDepth": 1,
+              "leaves": 12,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c3-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "Bangladesh and Global Studies",
+              "maxDepth": 1,
+              "leaves": 13,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c3-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "Islamic Studies",
+              "maxDepth": 1,
+              "leaves": 5,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c3-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "Hindu Religion Studies",
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 4,
+          "file": "english_version/class-4.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "english_version-c4-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c4-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 1,
+              "leaves": 18,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c4-math",
+              "subjectKey": "math",
+              "bookTitle": "Elementary Mathematics",
+              "maxDepth": 1,
+              "leaves": 11,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c4-science",
+              "subjectKey": "science",
+              "bookTitle": "Elementary Science",
+              "maxDepth": 1,
+              "leaves": 12,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c4-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "Bangladesh and Global Studies",
+              "maxDepth": 1,
+              "leaves": 15,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c4-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "Islamic Studies",
+              "maxDepth": 2,
+              "leaves": 26,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c4-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "Hindu Religion Studies",
+              "maxDepth": 2,
+              "leaves": 17,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 5,
+          "file": "english_version/class-5.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "english_version-c5-bangla",
+              "subjectKey": "bangla",
+              "bookTitle": "আমার বাংলা বই",
+              "maxDepth": 1,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c5-english",
+              "subjectKey": "english",
+              "bookTitle": "English For Today",
+              "maxDepth": 1,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c5-math",
+              "subjectKey": "math",
+              "bookTitle": "Elementary Mathematics",
+              "maxDepth": 1,
+              "leaves": 10,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c5-science",
+              "subjectKey": "science",
+              "bookTitle": "Elementary Science",
+              "maxDepth": 1,
+              "leaves": 14,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c5-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "Bangladesh and Global Studies",
+              "maxDepth": 1,
+              "leaves": 17,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c5-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "Islamic Studies",
+              "maxDepth": 2,
+              "leaves": 28,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c5-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "Hindu Religion Studies",
+              "maxDepth": 2,
+              "leaves": 15,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 6,
+          "file": "english_version/class-6.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "english_version-c6-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "চারুপাঠ (বাংলা ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-bangla-rapid",
+              "subjectKey": "bangla-rapid",
+              "bookTitle": "আনন্দপাঠ (দ্রুতপঠন)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 10,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 26,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English For Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 1,
+              "leaves": 33,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar and Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 28,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-math",
+              "subjectKey": "math",
+              "bookTitle": "Mathematics",
+              "maxDepth": 3,
+              "leaves": 64,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-ict",
+              "subjectKey": "ict",
+              "bookTitle": "Information And Communication Technology",
+              "maxDepth": 2,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "Bangladesh And Global Studies",
+              "maxDepth": 2,
+              "leaves": 26,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-sci",
+              "subjectKey": "science",
+              "bookTitle": "Science",
+              "maxDepth": 2,
+              "leaves": 44,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "Islamic Studies",
+              "maxDepth": 2,
+              "leaves": 47,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "Hindu Religion Studies",
+              "maxDepth": 2,
+              "leaves": 28,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-agri",
+              "subjectKey": "agriculture",
+              "bookTitle": "Agriculture Studies",
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c6-home",
+              "subjectKey": "home-science",
+              "bookTitle": "Home Science",
+              "maxDepth": 3,
+              "leaves": 16,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 7,
+          "file": "english_version/class-7.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "english_version-c7-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "সপ্তবর্ণা (বাংলা ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 18,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-bangla-rapid",
+              "subjectKey": "bangla-rapid",
+              "bookTitle": "আনন্দপাঠ (দ্রুতপঠন)",
+              "paper": 1,
+              "maxDepth": 1,
+              "leaves": 9,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English For Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 54,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar and Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-math",
+              "subjectKey": "math",
+              "bookTitle": "Mathematics",
+              "maxDepth": 2,
+              "leaves": 107,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-ict",
+              "subjectKey": "ict",
+              "bookTitle": "Information And Communication Technology",
+              "maxDepth": 2,
+              "leaves": 24,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "Bangladesh And Global Studies",
+              "maxDepth": 2,
+              "leaves": 54,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-sci",
+              "subjectKey": "science",
+              "bookTitle": "Science",
+              "maxDepth": 2,
+              "leaves": 86,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "Islamic Studies",
+              "maxDepth": 2,
+              "leaves": 55,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "Hindu Religion Studies",
+              "maxDepth": 3,
+              "leaves": 48,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-agri",
+              "subjectKey": "agriculture",
+              "bookTitle": "Agriculture Studies",
+              "maxDepth": 2,
+              "leaves": 60,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c7-home",
+              "subjectKey": "home-science",
+              "bookTitle": "Home Science",
+              "maxDepth": 3,
+              "leaves": 61,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 8,
+          "file": "english_version/class-8.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "english_version-c8-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "সাহিত্য-কণিকা (বাংলা ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 24,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-bangla-rapid",
+              "subjectKey": "bangla-rapid",
+              "bookTitle": "আনন্দপাঠ (দ্রুতপঠন)",
+              "paper": 1,
+              "maxDepth": 1,
+              "leaves": 9,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 32,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English For Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 60,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar and Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 15,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-math",
+              "subjectKey": "math",
+              "bookTitle": "Mathematics",
+              "maxDepth": 3,
+              "leaves": 99,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-ict",
+              "subjectKey": "ict",
+              "bookTitle": "Information And Communication Technology",
+              "maxDepth": 2,
+              "leaves": 27,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "Bangladesh And Global Studies",
+              "maxDepth": 2,
+              "leaves": 76,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-sci",
+              "subjectKey": "science",
+              "bookTitle": "Science",
+              "maxDepth": 2,
+              "leaves": 78,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-islam",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "Islamic Studies",
+              "maxDepth": 2,
+              "leaves": 53,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-hindu",
+              "subjectKey": "hindu-religion",
+              "bookTitle": "Hindu Religion Studies",
+              "maxDepth": 3,
+              "leaves": 51,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-agri",
+              "subjectKey": "agriculture",
+              "bookTitle": "Agriculture Studies",
+              "maxDepth": 2,
+              "leaves": 60,
+              "placeholder": false
+            },
+            {
+              "id": "english_version-c8-home",
+              "subjectKey": "home-science",
+              "bookTitle": "Home Science",
+              "maxDepth": 3,
+              "leaves": 50,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 9,
+          "file": "english_version/class-9.json",
+          "dataVersion": "2026-12-r1",
+          "placeholder": true,
+          "books": [
+            {
+              "id": "ev-c9-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "Bangla Literature (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "Bangla Grammar & Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English for Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar & Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-math",
+              "subjectKey": "math",
+              "bookTitle": "General Mathematics",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-ict",
+              "subjectKey": "ict",
+              "bookTitle": "Information & Communication Technology",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "Religion & Moral Education",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-physics",
+              "subjectKey": "physics",
+              "bookTitle": "Physics",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-chemistry",
+              "subjectKey": "chemistry",
+              "bookTitle": "Chemistry",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-biology",
+              "subjectKey": "biology",
+              "bookTitle": "Biology",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-higher-math",
+              "subjectKey": "higher-math",
+              "bookTitle": "Higher Mathematics",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "Bangladesh & Global Studies",
+              "groups": [
+                "general",
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-history",
+              "subjectKey": "history",
+              "bookTitle": "History of Bangladesh & World Civilization",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-geography",
+              "subjectKey": "geography",
+              "bookTitle": "Geography & Environment",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-economics",
+              "subjectKey": "economics",
+              "bookTitle": "Economics",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-civics",
+              "subjectKey": "civics",
+              "bookTitle": "Civics & Citizenship",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-accounting",
+              "subjectKey": "accounting",
+              "bookTitle": "Accounting",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-business-ent",
+              "subjectKey": "business-ent",
+              "bookTitle": "Business Entrepreneurship",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-finance",
+              "subjectKey": "finance",
+              "bookTitle": "Finance & Banking",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c9-science",
+              "subjectKey": "science",
+              "bookTitle": "General Science",
+              "groups": [
+                "general",
+                "humanities",
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "classNo": 10,
+          "file": "english_version/class-10.json",
+          "dataVersion": "2026-12-r1",
+          "placeholder": true,
+          "books": [
+            {
+              "id": "ev-c10-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "Bangla Literature (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "Bangla Grammar & Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English for Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar & Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-math",
+              "subjectKey": "math",
+              "bookTitle": "General Mathematics",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-ict",
+              "subjectKey": "ict",
+              "bookTitle": "Information & Communication Technology",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "Religion & Moral Education",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-physics",
+              "subjectKey": "physics",
+              "bookTitle": "Physics",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-chemistry",
+              "subjectKey": "chemistry",
+              "bookTitle": "Chemistry",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-biology",
+              "subjectKey": "biology",
+              "bookTitle": "Biology",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-higher-math",
+              "subjectKey": "higher-math",
+              "bookTitle": "Higher Mathematics",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "Bangladesh & Global Studies",
+              "groups": [
+                "general",
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-history",
+              "subjectKey": "history",
+              "bookTitle": "History of Bangladesh & World Civilization",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-geography",
+              "subjectKey": "geography",
+              "bookTitle": "Geography & Environment",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-economics",
+              "subjectKey": "economics",
+              "bookTitle": "Economics",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-civics",
+              "subjectKey": "civics",
+              "bookTitle": "Civics & Citizenship",
+              "groups": [
+                "humanities"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-accounting",
+              "subjectKey": "accounting",
+              "bookTitle": "Accounting",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-business-ent",
+              "subjectKey": "business-ent",
+              "bookTitle": "Business Entrepreneurship",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-finance",
+              "subjectKey": "finance",
+              "bookTitle": "Finance & Banking",
+              "groups": [
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "ev-c10-science",
+              "subjectKey": "science",
+              "bookTitle": "General Science",
+              "groups": [
+                "general",
+                "humanities",
+                "business"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dakhil-2026",
+      "curriculum": "madrasa",
+      "stream": "dakhil",
+      "academicYear": 2026,
+      "dataVersion": "2026-12-r1",
+      "status": "active",
+      "source": "bundled",
+      "classes": [
+        {
+          "classNo": 6,
+          "file": "dakhil/class-6.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "dakhil-c6-quran",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+              "maxDepth": 4,
+              "leaves": 32,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-aqidah",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 3,
+              "leaves": 51,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-ar1",
+              "subjectKey": "arabic",
+              "bookTitle": "আললুগাতুল আরাবিয়্যাতুল ইত্তিসালিয়্যাহ (আরবি ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 1,
+              "leaves": 21,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-ar2",
+              "subjectKey": "arabic",
+              "bookTitle": "কাওয়াইদুল লুগাতিল আরাবিয়্যাহ (আরবি ২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 39,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "চারুপাঠ (বাংলা ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 26,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English For Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 1,
+              "leaves": 33,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar and Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 28,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 3,
+              "leaves": 64,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 2,
+              "leaves": 26,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-science",
+              "subjectKey": "science",
+              "bookTitle": "বিজ্ঞান",
+              "maxDepth": 2,
+              "leaves": 44,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-agriculture",
+              "subjectKey": "agriculture",
+              "bookTitle": "কৃষিশিক্ষা",
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c6-home-science",
+              "subjectKey": "home-science",
+              "bookTitle": "গার্হস্থ্যবিজ্ঞান",
+              "maxDepth": 3,
+              "leaves": 16,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 7,
+          "file": "dakhil/class-7.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "dakhil-c7-quran",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+              "maxDepth": 4,
+              "leaves": 34,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-aqidah",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 3,
+              "leaves": 54,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-ar1",
+              "subjectKey": "arabic",
+              "bookTitle": "আললুগাতুল আরাবিয়্যাতুল ইত্তিসালিয়্যাহ (আরবি ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 22,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-ar2",
+              "subjectKey": "arabic",
+              "bookTitle": "কাওয়াইদুল লুগাতিল আরাবিয়্যাহ (আরবি ২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 37,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "সপ্তবর্ণা (বাংলা ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 18,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English For Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 54,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar and Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 20,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 2,
+              "leaves": 107,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 24,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 2,
+              "leaves": 54,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-science",
+              "subjectKey": "science",
+              "bookTitle": "বিজ্ঞান",
+              "maxDepth": 2,
+              "leaves": 86,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-agriculture",
+              "subjectKey": "agriculture",
+              "bookTitle": "কৃষিশিক্ষা",
+              "maxDepth": 2,
+              "leaves": 60,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c7-home-science",
+              "subjectKey": "home-science",
+              "bookTitle": "গার্হস্থ্যবিজ্ঞান",
+              "maxDepth": 3,
+              "leaves": 61,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 8,
+          "file": "dakhil/class-8.json",
+          "dataVersion": "2026-12-r3",
+          "placeholder": false,
+          "books": [
+            {
+              "id": "dakhil-c8-quran",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+              "maxDepth": 4,
+              "leaves": 45,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-aqidah",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 3,
+              "leaves": 45,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-ar1",
+              "subjectKey": "arabic",
+              "bookTitle": "আললুগাতুল আরাবিয়্যাতুল ইত্তিসালিয়্যাহ (আরবি ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 1,
+              "leaves": 23,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-ar2",
+              "subjectKey": "arabic",
+              "bookTitle": "কাওয়াইদুল লুগাতিল আরাবিয়্যাহ (আরবি ২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 43,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "সাহিত্য-কণিকা (বাংলা ১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 24,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ব্যাকরণ ও নির্মিতি (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 3,
+              "leaves": 32,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English For Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 60,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar and Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 15,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 3,
+              "leaves": 99,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 27,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-bgs",
+              "subjectKey": "bgs",
+              "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+              "maxDepth": 2,
+              "leaves": 76,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-science",
+              "subjectKey": "science",
+              "bookTitle": "বিজ্ঞান",
+              "maxDepth": 2,
+              "leaves": 78,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-agriculture",
+              "subjectKey": "agriculture",
+              "bookTitle": "কৃষিশিক্ষা",
+              "maxDepth": 2,
+              "leaves": 60,
+              "placeholder": false
+            },
+            {
+              "id": "dakhil-c8-home-science",
+              "subjectKey": "home-science",
+              "bookTitle": "গার্হস্থ্যবিজ্ঞান",
+              "maxDepth": 3,
+              "leaves": 50,
+              "placeholder": false
+            }
+          ]
+        },
+        {
+          "classNo": 9,
+          "file": "dakhil/class-9.json",
+          "dataVersion": "2026-12-r1",
+          "placeholder": true,
+          "books": [
+            {
+              "id": "dakhil-c9-quran-tajweed",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজীদ ও তাজভীদ",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-hadith",
+              "subjectKey": "hadith",
+              "bookTitle": "হাদিস শরীফ",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-arabic-1",
+              "subjectKey": "arabic",
+              "bookTitle": "আরবি ১ম পত্র",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-arabic-2",
+              "subjectKey": "arabic",
+              "bookTitle": "আরবি ২য় পত্র (নাহু–সরফ)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা সাহিত্য (১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ভাষার ব্যাকরণ (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English for Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar & Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-physics",
+              "subjectKey": "physics",
+              "bookTitle": "পদার্থবিজ্ঞান",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-chemistry",
+              "subjectKey": "chemistry",
+              "bookTitle": "রসায়ন",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-biology",
+              "subjectKey": "biology",
+              "bookTitle": "জীববিজ্ঞান",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-higher-math",
+              "subjectKey": "higher-math",
+              "bookTitle": "উচ্চতর গণিত",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-islamic-history",
+              "subjectKey": "islamic-history",
+              "bookTitle": "ইসলামের ইতিহাস",
+              "groups": [
+                "general",
+                "muzabbid"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-civics",
+              "subjectKey": "civics",
+              "bookTitle": "পৌরনীতি ও নাগরিকতা",
+              "groups": [
+                "general"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c9-tajweed",
+              "subjectKey": "tajweed",
+              "bookTitle": "তাজভীদ নসর ও নজম",
+              "groups": [
+                "muzabbid"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "classNo": 10,
+          "file": "dakhil/class-10.json",
+          "dataVersion": "2026-12-r1",
+          "placeholder": true,
+          "books": [
+            {
+              "id": "dakhil-c10-quran-tajweed",
+              "subjectKey": "quran-tajweed",
+              "bookTitle": "কুরআন মাজীদ ও তাজভীদ",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-hadith",
+              "subjectKey": "hadith",
+              "bookTitle": "হাদিস শরীফ",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-aqidah-fiqh",
+              "subjectKey": "aqidah-fiqh",
+              "bookTitle": "আকাইদ ও ফিকহ",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-arabic-1",
+              "subjectKey": "arabic",
+              "bookTitle": "আরবি ১ম পত্র",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-arabic-2",
+              "subjectKey": "arabic",
+              "bookTitle": "আরবি ২য় পত্র (নাহু–সরফ)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-bangla-1",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা সাহিত্য (১ম পত্র)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-bangla-2",
+              "subjectKey": "bangla",
+              "bookTitle": "বাংলা ভাষার ব্যাকরণ (২য় পত্র)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-english-1",
+              "subjectKey": "english",
+              "bookTitle": "English for Today (1st Paper)",
+              "paper": 1,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-english-2",
+              "subjectKey": "english",
+              "bookTitle": "English Grammar & Composition (2nd Paper)",
+              "paper": 2,
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-math",
+              "subjectKey": "math",
+              "bookTitle": "গণিত",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-ict",
+              "subjectKey": "ict",
+              "bookTitle": "তথ্য ও যোগাযোগ প্রযুক্তি",
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-physics",
+              "subjectKey": "physics",
+              "bookTitle": "পদার্থবিজ্ঞান",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-chemistry",
+              "subjectKey": "chemistry",
+              "bookTitle": "রসায়ন",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-biology",
+              "subjectKey": "biology",
+              "bookTitle": "জীববিজ্ঞান",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-higher-math",
+              "subjectKey": "higher-math",
+              "bookTitle": "উচ্চতর গণিত",
+              "groups": [
+                "science"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-islamic-history",
+              "subjectKey": "islamic-history",
+              "bookTitle": "ইসলামের ইতিহাস",
+              "groups": [
+                "general",
+                "muzabbid"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-civics",
+              "subjectKey": "civics",
+              "bookTitle": "পৌরনীতি ও নাগরিকতা",
+              "groups": [
+                "general"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            },
+            {
+              "id": "dakhil-c10-tajweed",
+              "subjectKey": "tajweed",
+              "bookTitle": "তাজভীদ নসর ও নজম",
+              "groups": [
+                "muzabbid"
+              ],
+              "maxDepth": 2,
+              "leaves": 1,
+              "placeholder": true
+            }
+          ]
         }
       ]
     }

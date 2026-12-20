@@ -255,7 +255,25 @@ export function buildFullPayloadFromStorage() {
 }
 
 export function applyCloudPayloadToStorage(remote) {
-  if (!remote || !remote.dashboard) return;
+  if (!remote || !remote.dashboard) return { ok: false, failedKeys: [], quotaExceeded: false };
+
+  const failedKeys = [];
+  let quotaExceeded = false;
+  const safeSet = (k, val) => {
+    try {
+      localStorage.setItem(k, val);
+      return true;
+    } catch (err) {
+      failedKeys.push(k);
+      if (err?.name === 'QuotaExceededError' || /quota/i.test(String(err?.message || ''))) {
+        quotaExceeded = true;
+      }
+      return false;
+    }
+  };
+  const safeRemove = k => {
+    try { localStorage.removeItem(k); } catch { /* ignore */ }
+  };
 
   const incomingV1Ids = new Set(Object.keys(remote.workspaces || {}));
   const incomingV2Ids = new Set(Object.keys(remote.workspacesNext || {}));
@@ -277,32 +295,30 @@ export function applyCloudPayloadToStorage(remote) {
   } catch { /* ignore */ }
 
   Object.entries(remote.workspaces || {}).forEach(([id, data]) => {
-    try { localStorage.setItem(workspaceKey(id), JSON.stringify(data)); } catch { /* ignore */ }
+    safeSet(workspaceKey(id), JSON.stringify(data));
   });
   Object.entries(remote.workspacesNext || {}).forEach(([id, data]) => {
-    try { localStorage.setItem(workspaceNextKey(id), JSON.stringify(data)); } catch { /* ignore */ }
+    safeSet(workspaceNextKey(id), JSON.stringify(data));
   });
 
   if (remote.routines !== undefined && remote.routines !== null) {
-    try { localStorage.setItem(CLOUD_KEYS.routinesV1, JSON.stringify(remote.routines)); } catch { /* ignore */ }
+    safeSet(CLOUD_KEYS.routinesV1, JSON.stringify(remote.routines));
   } else {
-    try { localStorage.removeItem(CLOUD_KEYS.routinesV1); } catch { /* ignore */ }
+    safeRemove(CLOUD_KEYS.routinesV1);
   }
 
   if (remote.routinesNext !== undefined && remote.routinesNext !== null) {
-    try { localStorage.setItem(CLOUD_KEYS.routinesV2, JSON.stringify(remote.routinesNext)); } catch { /* ignore */ }
+    safeSet(CLOUD_KEYS.routinesV2, JSON.stringify(remote.routinesNext));
   } else {
-    try { localStorage.removeItem(CLOUD_KEYS.routinesV2); } catch { /* ignore */ }
+    safeRemove(CLOUD_KEYS.routinesV2);
   }
 
   if (remote.relationalDB !== undefined && remote.relationalDB !== null) {
-    try {
-      localStorage.setItem(CLOUD_KEYS.relationalDb, JSON.stringify(remote.relationalDB));
-      localStorage.setItem(CLOUD_KEYS.relationalForceMirror, '1');
-      globalThis.SPTCurriculumDB?.importUserState?.(remote.relationalDB);
-    } catch { /* ignore */ }
+    safeSet(CLOUD_KEYS.relationalDb, JSON.stringify(remote.relationalDB));
+    safeSet(CLOUD_KEYS.relationalForceMirror, '1');
+    try { globalThis.SPTCurriculumDB?.importUserState?.(remote.relationalDB); } catch { /* ignore */ }
   } else {
-    try { localStorage.removeItem(CLOUD_KEYS.relationalDb); } catch { /* ignore */ }
+    safeRemove(CLOUD_KEYS.relationalDb);
     try {
       globalThis.SPTCurriculumDB?.importUserState?.({
         editionsMeta: {},
@@ -315,23 +331,22 @@ export function applyCloudPayloadToStorage(remote) {
   }
 
   if (remote.changedMarker !== undefined && remote.changedMarker !== null) {
-    try { localStorage.setItem(CLOUD_KEYS.workspaceChanged, JSON.stringify(remote.changedMarker)); } catch { /* ignore */ }
+    safeSet(CLOUD_KEYS.workspaceChanged, JSON.stringify(remote.changedMarker));
   } else {
-    try { localStorage.removeItem(CLOUD_KEYS.workspaceChanged); } catch { /* ignore */ }
+    safeRemove(CLOUD_KEYS.workspaceChanged);
   }
 
   if (typeof globalThis.window?.SPTDashboard?.setState === 'function') {
-    globalThis.window.SPTDashboard.setState(remote.dashboard);
+    try { globalThis.window.SPTDashboard.setState(remote.dashboard); } catch { safeSet(CLOUD_KEYS.dashboard, JSON.stringify(remote.dashboard)); }
   } else {
-    try { localStorage.setItem(CLOUD_KEYS.dashboard, JSON.stringify(remote.dashboard)); } catch { /* ignore */ }
+    safeSet(CLOUD_KEYS.dashboard, JSON.stringify(remote.dashboard));
   }
 
   const normalizedAfterApply = buildFullPayloadFromStorage() || remote;
-  try {
-    localStorage.setItem(CLOUD_KEYS.syncFingerprint, fingerprint(normalizedAfterApply));
-    localStorage.setItem(CLOUD_KEYS.lastCloudSyncAt, String(Date.now()));
-    localStorage.removeItem(CLOUD_KEYS.syncDirty);
-  } catch { /* ignore */ }
+  safeSet(CLOUD_KEYS.syncFingerprint, fingerprint(normalizedAfterApply));
+  safeSet(CLOUD_KEYS.lastCloudSyncAt, String(Date.now()));
+  safeRemove(CLOUD_KEYS.syncDirty);
+  return { ok: failedKeys.length === 0, failedKeys, quotaExceeded };
 }
 
 export async function pushGuardianSnapshotsForPayload({ sdk, uid, payload }) {
@@ -353,10 +368,26 @@ export async function pushGuardianSnapshotsForPayload({ sdk, uid, payload }) {
   if (updates > 0) await batch.commit();
 }
 
+export const MAX_FIRESTORE_PAYLOAD_BYTES = 950 * 1024;
+
+export function estimateUtf8Bytes(value) {
+  const txt = typeof value === 'string' ? value : JSON.stringify(value ?? '');
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(txt).length;
+  return txt.length * 2;
+}
+
 export async function pushTeacherAndGuardianSnapshots({ sdk, uid, payload }) {
+  const docBody = { ownerUid: uid, savedAt: new Date().toISOString(), payload };
+  const byteSize = estimateUtf8Bytes(docBody);
+  if (byteSize > MAX_FIRESTORE_PAYLOAD_BYTES) {
+    const err = new Error(`Cloud backup size (${Math.round(byteSize / 1024)} KB) exceeds safe Firestore 1 MB limit`);
+    err.code = 'payload-too-large';
+    err.bytes = byteSize;
+    throw err;
+  }
   await sdk.fbDb.setDoc(
     sdk.fbDb.doc(sdk.db, 'teachers', uid, 'snapshots', 'current'),
-    { ownerUid: uid, savedAt: new Date().toISOString(), payload }
+    docBody
   );
   await pushGuardianSnapshotsForPayload({ sdk, uid, payload });
   try {
@@ -451,6 +482,12 @@ export function cloudStatusCopy(kind, { signedIn = false, email = '', lang = 'bn
     return {
       title: en ? 'Cloud permission problem' : 'ক্লাউড অনুমতি সমস্যা',
       detail: email || (en ? 'Local data remains available' : 'স্থানীয় তথ্য ব্যবহার করা যাবে')
+    };
+  }
+  if (errorCode === 'payload-too-large') {
+    return {
+      title: en ? 'Cloud size limit reached (~1 MB)' : 'ক্লাউড ডেটা সীমা পূর্ণ (~১ MB)',
+      detail: en ? 'Export JSON backup & clean old Trash' : 'JSON ব্যাকআপ নিয়ে পুরোনো ট্র্যাশ পরিষ্কার করুন'
     };
   }
   if (errorCode === 'conflict' || errorCode === 'conflict-skipped') {

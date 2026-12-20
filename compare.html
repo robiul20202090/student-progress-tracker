@@ -97,6 +97,7 @@
       q.set('name', student.name || 'নমুনা শিক্ষার্থী');
       q.set('grade', student.grade || '1');
       q.set('curriculum', student.curriculum || 'madrasa');
+      q.set('group', student.group || '');
       q.set('school', student.school || 'বিদ্যালয়ের তথ্য যোগ করুন');
       q.set('teacher', student.teacherName || 'শিক্ষক');
       if (student.avatarId) q.set('avatar', `assets/avatars/${student.avatarId}.webp`);

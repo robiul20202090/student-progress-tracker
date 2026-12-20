@@ -1,4 +1,4 @@
-# Review queue — Ebtedayee curriculum data
+# Review queue — Curriculum data
 
 dataVersion 2026-10-r1. Nothing here has been changed in the data; these are items for a human to check against the printed book.
 

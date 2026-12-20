@@ -4,13 +4,15 @@ import { KEYS } from './constants.js?v=stage1-1';
 import { t, num, getLang, setLang, bi } from './i18n.js?v=stage2-3';
 import { tone } from './logic.js?v=stage2-3';
 import { mountWorkspaceCloudBadge } from './cloud-badge.js';
-import { createWeeklyReport } from './weekly-report.js?v=stage2-5';
-import { createChecklistPanel } from './checklist-panel.js?v=stage2-3';
-import { createProgressPanel } from './progress-panel.js?v=stage2-3';
-import { createExamPanel } from './exam-panel.js?v=stage2-3';
+import { createWeeklyReport } from './weekly-report.js?v=stage2-6';
+import { createChecklistPanel } from './checklist-panel.js?v=stage2-4';
+import { createProgressPanel } from './progress-panel.js?v=stage2-4';
+import { createExamPanel } from './exam-panel.js?v=stage2-4';
 import { downloadOfflineGuardianHtml } from '../../js/guardian-report-html.js';
 import { openAppSettingsModal } from '../../js/app-settings.js';
+import { openGuideModal, runSpotlightTour, scheduleAutoTour } from '../../js/app-guide.js?v=v1';
 import { getCapabilities, saveExportFile } from '../../js/platform-adapter.js';
+import { CurriculumDB, getGroupOptionsForClass, normalizeCurriculum, normalizeGroup } from '../../js/curriculum-db.js';
 import {
   applyThemeAndPalette,
   cycleThemeMode,
@@ -44,11 +46,35 @@ export function readIdentity(params) {
     name: params.get('name') || bi('নির্বাচিত শিক্ষার্থী', 'Selected Student'),
     grade: params.get('grade') || '1',
     curriculum: params.get('curriculum') || 'madrasa',
+    group: params.get('group') || '',
     school: params.get('school') || bi('বিদ্যালয়ের তথ্য যোগ করুন', 'Add school details'),
     teacher: params.get('teacher') || bi('শিক্ষক', 'Teacher'),
     avatar: safeAvatar(params.get('avatar') || ''),
     back: safeBack(params.get('back') || '')
   };
+}
+
+function formatGroupLabel(curriculum, grade, rawGroup) {
+  const clean = String(rawGroup || '').trim();
+  if (!clean) return '';
+  const norm = normalizeGroup(clean);
+  const opts = getGroupOptionsForClass(normalizeCurriculum(curriculum || 'madrasa'), grade || 1);
+  const match = opts.find(o => o.id === norm || o.nameBn === clean || o.nameEn === clean);
+  return match ? bi(match.nameBn, match.nameEn) : clean;
+}
+
+function paintPackActionButton(btn, status) {
+  if (!btn) return;
+  if (status?.activated) {
+    const yr = status.activeMeta?.academicYear || status.edition?.academicYear || 2026;
+    btn.className = 'chk-mini-btn ws-pack-btn is-activated';
+    btn.textContent = bi(`🔄 সিলেবাস আপডেট খুঁজুন (${num(yr)})`, `🔄 Check Syllabus Updates (${yr})`);
+    btn.title = bi('অনলাইন থেকে সর্বশেষ বই/সিলেবাস আপডেট যাচাই করুন', 'Check online for latest textbook/syllabus updates');
+  } else {
+    btn.className = 'chk-mini-btn ws-pack-btn is-pending';
+    btn.textContent = bi('📥 শ্রেণির বই ও ধরন প্যাক চালু করুন', '📥 Activate Class Pack');
+    btn.title = bi('এই শ্রেণি ও গ্রুপের পাঠ্যবই ও প্রশ্নের ধরন অফলাইনে চালু করুন', 'Activate offline textbook & question pattern pack for this class');
+  }
 }
 // Only same-origin destinations are allowed (the old workspace navigated to any URL in ?back=).
 export function safeBack(value) {
@@ -158,6 +184,27 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
         h('button', {
           class: 'chip',
           type: 'button',
+          id: 'wsGuideBtn',
+          title: bi('পূর্ণ গাইড ও লাইভ ট্যুর', 'App Guide & Live Tours'),
+          'aria-label': bi('পূর্ণ গাইড ও লাইভ ট্যুর', 'App Guide & Live Tours'),
+          onclick: () => openGuideModal({
+            context: 'workspace',
+            initialCat: 'workspace',
+            onTourStart: scId => {
+              const targetView = scId.replace(/^ws-/, '');
+              if (VIEWS.includes(targetView) && targetView !== view) {
+                onView(targetView);
+                setTimeout(() => runSpotlightTour(scId, { force: true }), 140);
+              } else {
+                runSpotlightTour(scId, { force: true });
+              }
+            }
+          }),
+          text: '📖'
+        }),
+        h('button', {
+          class: 'chip',
+          type: 'button',
           id: 'wsSettingsBtn',
           title: bi('সেটিংস ও লেআউট', 'Settings & Layout'),
           'aria-label': bi('সেটিংস ও লেআউট', 'Settings & Layout'),
@@ -175,7 +222,7 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
     h('div', { class: 'identity' },
       identity.avatar ? h('img', { class: 'avatar', src: identity.avatar, alt: '' }) : h('div', { class: 'avatar initial', 'aria-hidden': 'true', text: initial }),
       h('div', {}, h('p', { class: 'kicker', text: t('app.kicker') }), h('h1', { id: 'student-name', text: identity.name }),
-        h('p', { class: 'sub', text: `${bi('শ্রেণি ', 'Class ')}${identity.grade} · ${identity.school}` }), h('p', { class: 'sub', text: t('teacher.line', { name: identity.teacher }) }))),
+        h('p', { class: 'sub', text: [`${bi('শ্রেণি ', 'Class ')}${identity.grade}`, formatGroupLabel(identity.curriculum, identity.grade, identity.group), identity.school].filter(Boolean).join(' · ') }), h('p', { class: 'sub', text: t('teacher.line', { name: identity.teacher }) }))),
     h('div', { class: 'ws-guardian-bar no-print' },
       h('button', {
         type: 'button',
@@ -223,7 +270,78 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
           }
         },
         text: getLang() === 'en' ? '🌐 Online Guardian Room' : '🌐 অনলাইন অভিভাবক রুম'
-      })));
+      }),
+      (() => {
+        const packBtn = h('button', {
+          type: 'button',
+          id: 'wsPackActionBtn',
+          class: 'chk-mini-btn ws-pack-btn is-pending',
+          text: bi('📥 শ্রেণির বই ও ধরন প্যাক চালু করুন', '📥 Activate Class Pack')
+        });
+        const packCtx = { curriculum: identity.curriculum, classNo: identity.grade, group: identity.group };
+        CurriculumDB.init().then(() => {
+          if (packBtn.isConnected) paintPackActionButton(packBtn, CurriculumDB.getClassPackStatus(packCtx));
+        }).catch(() => {});
+        packBtn.onclick = async () => {
+          packBtn.disabled = true;
+          try {
+            await CurriculumDB.init();
+            const currentStatus = CurriculumDB.getClassPackStatus(packCtx);
+            if (!currentStatus.activated) {
+              packBtn.textContent = bi('⏳ প্যাক চালু হচ্ছে…', '⏳ Activating pack…');
+              const res = await CurriculumDB.activateClassPack(packCtx);
+              paintPackActionButton(packBtn, res.status);
+              if (!res.ok) {
+                alert(bi(
+                  'এই শ্রেণির বই ও প্রশ্নের ধরন লোড করা যায়নি। দয়া করে ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+                  'Could not load books and patterns for this class offline right now. Check connection and try again.'
+                ));
+                return;
+              }
+              const count = res.loaded?.books?.length || 0;
+              if (view !== 'checklist' && !(store.data?.checklist || []).length) {
+                if (confirm(bi(
+                  `শ্রেণি ${num(identity.grade)}-এর ${num(count)}টি বই ও প্রশ্নের ধরন অফলাইনে চালু হয়েছে!\n\nএখন কি চেকলিস্ট খুলে অধ্যায় ও প্রশ্নের ধরন যুক্ত করবেন?`,
+                  `Activated ${count} offline books & patterns for Class ${identity.grade}!\n\nOpen Checklist now to load chapters and patterns?`
+                ))) {
+                  onView('checklist');
+                  return;
+                }
+              } else {
+                alert(bi(
+                  `শ্রেণি ${num(identity.grade)}-এর ${num(count)}টি বই ও প্রশ্নের ধরন অফলাইনে চালু হয়েছে!`,
+                  `Activated ${count} offline books & patterns for Class ${identity.grade}!`
+                ));
+              }
+              onView(view);
+            } else {
+              packBtn.textContent = bi('🔎 আপডেট খোঁজা হচ্ছে…', '🔎 Checking updates…');
+              const upd = await CurriculumDB.checkAndApplyRemoteCurriculumUpdates({ ...packCtx, apply: true });
+              paintPackActionButton(packBtn, CurriculumDB.getClassPackStatus(packCtx));
+              if (!upd.ok) {
+                alert(upd.reason === 'offline'
+                  ? bi('আপনি অফলাইনে আছেন। আপডেট খুঁজতে ইন্টারনেট চালু করুন—বর্তমান অফলাইন প্যাক নিরাপদ আছে।', 'You are offline. Connect to internet to check updates — your offline pack stays intact.')
+                  : bi('সার্ভার থেকে সিলেবাস আপডেট তালিকা পাওয়া যায়নি। কিছুক্ষণ পর চেষ্টা করুন।', 'Could not reach curriculum updates server right now. Try again shortly.'));
+              } else if (upd.applied) {
+                alert(bi(
+                  `নতুন সিলেবাস আপডেট (${num(upd.remoteYear)} · ${upd.remoteVersion}) সফলভাবে যুক্ত হয়েছে!`,
+                  `Curriculum updated cleanly (${upd.remoteYear} · ${upd.remoteVersion})!`
+                ));
+                onView(view);
+              } else {
+                alert(bi(
+                  `আপনি ইতিমধ্যেই সর্বশেষ সিলেবাস (${num(upd.localYear)} · ${upd.localVersion}) ব্যবহার করছেন।`,
+                  `Already running the latest curriculum (${upd.localYear} · ${upd.localVersion}).`
+                ));
+              }
+            }
+          } finally {
+            packBtn.disabled = false;
+            paintPackActionButton(packBtn, CurriculumDB.getClassPackStatus(packCtx));
+          }
+        };
+        return packBtn;
+      })()));
 
   const banners = h('div', { id: 'banners' });
   const tabs = h('nav', { class: 'tabs', 'aria-label': 'Workspace sections' }, VIEWS.map(v =>
@@ -235,6 +353,7 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
   if (store.record) root.append(diagnostics(store, identity.id, () => onView(view)));
   mountWorkspaceCloudBadge(cloudSlot);
   paintStatus(store);
+  scheduleAutoTour(`ws-${view}`, 520);
 }
 
 // Status text + dynamic banners (called often; does not rebuild the page)
@@ -258,7 +377,7 @@ export function renderPicker(root) {
   const link = s => {
     const u = new URL('./index.html', location.href);
     const av = s.avatarId && s.gender ? `assets/avatars/${s.avatarId}.webp` : '';
-    [['student', s.id], ['name', s.name], ['grade', s.grade || '1'], ['curriculum', s.curriculum || 'madrasa'], ['school', s.school || 'বিদ্যালয়ের তথ্য যোগ করুন'], ['teacher', s.teacherName || profile.name || 'শিক্ষক'], ['avatar', av], ['back', here]].forEach(([k, v]) => u.searchParams.set(k, v));
+    [['student', s.id], ['name', s.name], ['grade', s.grade || '1'], ['curriculum', s.curriculum || 'madrasa'], ['group', s.group || ''], ['school', s.school || 'বিদ্যালয়ের তথ্য যোগ করুন'], ['teacher', s.teacherName || profile.name || 'শিক্ষক'], ['avatar', av], ['back', here]].forEach(([k, v]) => u.searchParams.set(k, v));
     return u.href;
   };
   root.append(

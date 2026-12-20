@@ -1156,6 +1156,126 @@ body.entry-gated #appBottomNav {
   cursor: pointer;
 }
 
+/* Overflow Menu Scrollbar, Section Grouping & Dark-Mode Close Button */
+#headerMoreMenu.header-overflow-menu {
+  max-height: min(74vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 10px;
+  gap: 4px;
+}
+
+.overflow-menu-section {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding: 8px 8px 3px;
+  margin-top: 2px;
+  border-top: 1px solid var(--line);
+}
+
+#headerMoreMenu .overflow-menu-section:first-child {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 2px;
+}
+
+.header-nav .nav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modal-card .close-button {
+  background: var(--paper-deep) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.modal-card .close-button:hover {
+  background: var(--accent-soft) !important;
+  color: var(--teal) !important;
+}
+
+/* Backup & Restore Modal Redesign */
+.backup-modal .backup-actions {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.backup-modal .backup-primary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.backup-modal .backup-reminder-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-deep);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.backup-modal .restore-area {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.backup-modal .restore-choice {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+
+.backup-modal .restore-choice label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-deep);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.backup-modal .restore-choice input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--teal);
+}
+
+.backup-modal .restore-area input[type="file"] {
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 @media print {
   .app-bottom-nav,
   .palette-pill-bar,

@@ -123,6 +123,18 @@ export function selectLatestWorkspace(v1, v2Rec) {
   return { workspace: v1, sourceVersion: 'v1' };
 }
 
+function stripChecklistPrivateFields(list) {
+  const cleanNode = n => {
+    if (!n || typeof n !== 'object') return n;
+    const { difficulty: _omitDiff, ...rest } = n;
+    if (Array.isArray(rest.children)) rest.children = rest.children.map(cleanNode);
+    if (Array.isArray(rest.subtopics)) rest.subtopics = rest.subtopics.map(cleanNode);
+    if (Array.isArray(rest.topics)) rest.topics = rest.topics.map(cleanNode);
+    return rest;
+  };
+  return Array.isArray(list) ? list.map(cleanNode) : [];
+}
+
 export function buildGuardianSnapshot(studentId, backup = null) {
   const dash = backup?.dashboard || parseJsonSafe(DASHBOARD_KEY) || {};
   const student = (dash.students || []).find(item => item.id === studentId);
@@ -189,10 +201,10 @@ export function buildGuardianSnapshot(studentId, backup = null) {
           attention: entry.attention,
           statuses: entry.statuses || [],
           notifyGuardian: Boolean(entry.notifyGuardian),
-          comment: entry.comment || ''
+          comment: entry.notifyGuardian ? (entry.comment || '') : ''
         }))
       ])),
-      checklist: workspace.checklist || [],
+      checklist: stripChecklistPrivateFields(workspace.checklist || []),
       exams: (workspace.exams || []).map(exam => ({
         id: exam.id,
         title: exam.title,
@@ -501,8 +513,8 @@ export function generateOfflineGuardianHtml(snapshot, initialLang = 'bn', palett
 <main class="wrap" id="app"></main>
 <script type="application/json" id="spt-snapshot-json">${safeData}</script>
 <script>
-const SNAP = ${safeData};
-let lang = ${JSON.stringify(initialLang === 'en' ? 'en' : 'bn')};
+const SNAP = JSON.parse(document.getElementById('spt-snapshot-json')?.textContent || '{}');
+let lang = document.documentElement?.getAttribute('lang') === 'en' ? 'en' : 'bn';
 let tab = 'weekly';
 let monthId = SNAP.workspace?.activeMonthId || SNAP.workspace?.months?.[0]?.id || '';
 let weekKey = '';

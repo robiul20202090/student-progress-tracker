@@ -1,0 +1,1026 @@
+{
+  "schema": 1,
+  "dataVersion": "2026-12-r3",
+  "curriculum": "general",
+  "stream": "general",
+  "academicYear": 2026,
+  "classNo": 4,
+  "placeholder": false,
+  "source": "nctb-2026-pdf",
+  "books": [
+    {
+      "id": "general-c4-bangla",
+      "subjectKey": "bangla",
+      "bookTitle": "আমার বাংলা বই",
+      "structure": "পাঠ",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "gen-c4-bn-1",
+          "kind": "পাঠ",
+          "number": "১",
+          "title": "পাঠ ১: রূপময় বাংলাদেশ",
+          "page": "১"
+        },
+        {
+          "id": "gen-c4-bn-2",
+          "kind": "পাঠ",
+          "number": "২",
+          "title": "পাঠ ২: কেমন বড়াই",
+          "page": "৭"
+        },
+        {
+          "id": "gen-c4-bn-3",
+          "kind": "পাঠ",
+          "number": "৩",
+          "title": "পাঠ ৩: শুভেচ্ছা জানাই",
+          "page": "১১"
+        },
+        {
+          "id": "gen-c4-bn-4",
+          "kind": "পাঠ",
+          "number": "৪",
+          "title": "পাঠ ৪: ভাষার খেলা",
+          "page": "১৬"
+        },
+        {
+          "id": "gen-c4-bn-5",
+          "kind": "পাঠ",
+          "number": "৫",
+          "title": "পাঠ ৫: জন্মেছি এই দেশে",
+          "page": "২২"
+        },
+        {
+          "id": "gen-c4-bn-6",
+          "kind": "পাঠ",
+          "number": "৬",
+          "title": "পাঠ ৬: দোয়েল পাখি",
+          "page": "২৭"
+        },
+        {
+          "id": "gen-c4-bn-7",
+          "kind": "পাঠ",
+          "number": "৭",
+          "title": "পাঠ ৭: একুশের কবিতা",
+          "page": "৩৪"
+        },
+        {
+          "id": "gen-c4-bn-8",
+          "kind": "পাঠ",
+          "number": "৮",
+          "title": "পাঠ ৮: চিল ও বিড়াল",
+          "page": "৩৮"
+        },
+        {
+          "id": "gen-c4-bn-9",
+          "kind": "পাঠ",
+          "number": "৯",
+          "title": "পাঠ ৯: বৃষ্টির ছড়া",
+          "page": "৪৪"
+        },
+        {
+          "id": "gen-c4-bn-10",
+          "kind": "পাঠ",
+          "number": "১০",
+          "title": "পাঠ ১০: ময়নামতি",
+          "page": "৪৮"
+        },
+        {
+          "id": "gen-c4-bn-11",
+          "kind": "পাঠ",
+          "number": "১১",
+          "title": "পাঠ ১১: বাঘখেকো শিয়ালের ছানা",
+          "page": "৫৬"
+        },
+        {
+          "id": "gen-c4-bn-12",
+          "kind": "পাঠ",
+          "number": "১২",
+          "title": "পাঠ ১২: কাজলা দিদি",
+          "page": "৬৩"
+        },
+        {
+          "id": "gen-c4-bn-13",
+          "kind": "পাঠ",
+          "number": "১৩",
+          "title": "পাঠ ১৩: দানবীর মুহসিন",
+          "page": "৬৮"
+        },
+        {
+          "id": "gen-c4-bn-14",
+          "kind": "পাঠ",
+          "number": "১৪",
+          "title": "পাঠ ১৪: অমল ও দইওয়ালা",
+          "page": "৭৩"
+        },
+        {
+          "id": "gen-c4-bn-15",
+          "kind": "পাঠ",
+          "number": "১৫",
+          "title": "পাঠ ১৫: প্রিয় স্বাধীনতা",
+          "page": "৭৯"
+        },
+        {
+          "id": "gen-c4-bn-16",
+          "kind": "পাঠ",
+          "number": "১৬",
+          "title": "পাঠ ১৬: সোনার থালা",
+          "page": "৮৩"
+        },
+        {
+          "id": "gen-c4-bn-17",
+          "kind": "পাঠ",
+          "number": "১৭",
+          "title": "পাঠ ১৭: লিচু-চোর",
+          "page": "৮৯"
+        },
+        {
+          "id": "gen-c4-bn-18",
+          "kind": "পাঠ",
+          "number": "১৮",
+          "title": "পাঠ ১৮: মহীয়সী নারী",
+          "page": "৯৪"
+        },
+        {
+          "id": "gen-c4-bn-19",
+          "kind": "পাঠ",
+          "number": "১৯",
+          "title": "পাঠ ১৯: লাল জামা",
+          "page": "৯৯"
+        },
+        {
+          "id": "gen-c4-bn-20",
+          "kind": "পাঠ",
+          "number": "২০",
+          "title": "পাঠ ২০: চারদিকে দেখি",
+          "page": "১০৪"
+        },
+        {
+          "id": "gen-c4-bn-21",
+          "kind": "পাঠ",
+          "number": "২১",
+          "title": "পাঠ ২১: ভয় পেয়ো না",
+          "page": "১০৯"
+        },
+        {
+          "id": "gen-c4-bn-22",
+          "kind": "পাঠ",
+          "number": "২২",
+          "title": "পাঠ ২২: খলিফা উমর (রা)",
+          "page": "১১৩"
+        },
+        {
+          "id": "gen-c4-bn-23",
+          "kind": "পাঠ",
+          "number": "২৩",
+          "title": "পাঠ ২৩: পাঠাগারের সদস্য হই",
+          "page": "১২০"
+        }
+      ]
+    },
+    {
+      "id": "general-c4-english",
+      "subjectKey": "english",
+      "bookTitle": "English For Today",
+      "structure": "Unit",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "gen-c4-en-1",
+          "kind": "Unit",
+          "number": "1",
+          "title": "Unit 1: Introducing One Another",
+          "page": "1"
+        },
+        {
+          "id": "gen-c4-en-2",
+          "kind": "Unit",
+          "number": "2",
+          "title": "Unit 2: Have A Great Day",
+          "page": "4"
+        },
+        {
+          "id": "gen-c4-en-3",
+          "kind": "Unit",
+          "number": "3",
+          "title": "Unit 3: My School Assembly",
+          "page": "6"
+        },
+        {
+          "id": "gen-c4-en-4",
+          "kind": "Unit",
+          "number": "4",
+          "title": "Unit 4: Enjoying Annual Sports",
+          "page": "9"
+        },
+        {
+          "id": "gen-c4-en-5",
+          "kind": "Unit",
+          "number": "5",
+          "title": "Unit 5: The Little Doctor",
+          "page": "12"
+        },
+        {
+          "id": "gen-c4-en-6",
+          "kind": "Unit",
+          "number": "6",
+          "title": "Unit 6: Sounds and Numbers",
+          "page": "18"
+        },
+        {
+          "id": "gen-c4-en-7",
+          "kind": "Unit",
+          "number": "7",
+          "title": "Unit 7: Telling the Time",
+          "page": "22"
+        },
+        {
+          "id": "gen-c4-en-8",
+          "kind": "Unit",
+          "number": "8",
+          "title": "Unit 8: My Family",
+          "page": "27"
+        },
+        {
+          "id": "gen-c4-en-9",
+          "kind": "Unit",
+          "number": "9",
+          "title": "Unit 9: Gardening",
+          "page": "34"
+        },
+        {
+          "id": "gen-c4-en-10",
+          "kind": "Unit",
+          "number": "10",
+          "title": "Unit 10: A Letter to a Friend",
+          "page": "41"
+        },
+        {
+          "id": "gen-c4-en-11",
+          "kind": "Unit",
+          "number": "11",
+          "title": "Unit 11: A Holiday Trip",
+          "page": "46"
+        },
+        {
+          "id": "gen-c4-en-12",
+          "kind": "Unit",
+          "number": "12",
+          "title": "Unit 12: Making Friends",
+          "page": "51"
+        },
+        {
+          "id": "gen-c4-en-13",
+          "kind": "Unit",
+          "number": "13",
+          "title": "Unit 13: Planning to Visit the Book Fair",
+          "page": "57"
+        },
+        {
+          "id": "gen-c4-en-14",
+          "kind": "Unit",
+          "number": "14",
+          "title": "Unit 14: Poem: Tears of the Earth",
+          "page": "64"
+        },
+        {
+          "id": "gen-c4-en-15",
+          "kind": "Unit",
+          "number": "15",
+          "title": "Unit 15: Environment Pollution",
+          "page": "67"
+        },
+        {
+          "id": "gen-c4-en-16",
+          "kind": "Unit",
+          "number": "16",
+          "title": "Unit 16: Talking with a Nepalese Boy",
+          "page": "71"
+        },
+        {
+          "id": "gen-c4-en-17",
+          "kind": "Unit",
+          "number": "17",
+          "title": "Unit 17: The Land of Mountains",
+          "page": "77"
+        },
+        {
+          "id": "gen-c4-en-18",
+          "kind": "Unit",
+          "number": "18",
+          "title": "Unit 18: Caring for Others",
+          "page": "82"
+        }
+      ]
+    },
+    {
+      "id": "general-c4-math",
+      "subjectKey": "math",
+      "bookTitle": "প্রাথমিক গণিত",
+      "structure": "অধ্যায়",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "gen-c4-math-1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "অধ্যায় ১: সংখ্যা ও স্থানীয় মান",
+          "page": "১"
+        },
+        {
+          "id": "gen-c4-math-2",
+          "kind": "অধ্যায়",
+          "number": "২",
+          "title": "অধ্যায় ২: যোগ ও বিয়োগ",
+          "page": "২৩"
+        },
+        {
+          "id": "gen-c4-math-3",
+          "kind": "অধ্যায়",
+          "number": "৩",
+          "title": "অধ্যায় ৩: গুণ",
+          "page": "৪১"
+        },
+        {
+          "id": "gen-c4-math-4",
+          "kind": "অধ্যায়",
+          "number": "৪",
+          "title": "অধ্যায় ৪: ভাগ",
+          "page": "৪৯"
+        },
+        {
+          "id": "gen-c4-math-5",
+          "kind": "অধ্যায়",
+          "number": "৫",
+          "title": "অধ্যায় ৫: গাণিতিক বাক্য",
+          "page": "৬৭"
+        },
+        {
+          "id": "gen-c4-math-6",
+          "kind": "অধ্যায়",
+          "number": "৬",
+          "title": "অধ্যায় ৬: গুণিতক ও গুণনীয়ক",
+          "page": "৮১"
+        },
+        {
+          "id": "gen-c4-math-7",
+          "kind": "অধ্যায়",
+          "number": "৭",
+          "title": "অধ্যায় ৭: সাধারণ ভগ্নাংশ",
+          "page": "৯৭"
+        },
+        {
+          "id": "gen-c4-math-8",
+          "kind": "অধ্যায়",
+          "number": "৮",
+          "title": "অধ্যায় ৮: দশমিক ভগ্নাংশ",
+          "page": "১১১"
+        },
+        {
+          "id": "gen-c4-math-9",
+          "kind": "অধ্যায়",
+          "number": "৯",
+          "title": "অধ্যায় ৯: পরিমাপ",
+          "page": "১২১"
+        },
+        {
+          "id": "gen-c4-math-10",
+          "kind": "অধ্যায়",
+          "number": "১০",
+          "title": "অধ্যায় ১০: জ্যামিতি",
+          "page": "১৪৩"
+        },
+        {
+          "id": "gen-c4-math-11",
+          "kind": "অধ্যায়",
+          "number": "১১",
+          "title": "অধ্যায় ১১: উপাত্ত সংগ্রহ ও বিন্যস্তকরণ",
+          "page": "১৬৯"
+        }
+      ]
+    },
+    {
+      "id": "general-c4-science",
+      "subjectKey": "science",
+      "bookTitle": "প্রাথমিক বিজ্ঞান",
+      "structure": "অধ্যায়",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "gen-c4-sci-1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "অধ্যায় ১: জীবের বৃদ্ধি ও প্রজনন",
+          "page": "১-১২"
+        },
+        {
+          "id": "gen-c4-sci-2",
+          "kind": "অধ্যায়",
+          "number": "২",
+          "title": "অধ্যায় ২: স্বাস্থ্য সুরক্ষা",
+          "page": "১৩-২৫"
+        },
+        {
+          "id": "gen-c4-sci-3",
+          "kind": "অধ্যায়",
+          "number": "৩",
+          "title": "অধ্যায় ৩: দুর্ঘটনা ও প্রাথমিক চিকিৎসা",
+          "page": "২৬-৩৬"
+        },
+        {
+          "id": "gen-c4-sci-4",
+          "kind": "অধ্যায়",
+          "number": "৪",
+          "title": "অধ্যায় ৪: পদার্থ",
+          "page": "৩৭-৫২"
+        },
+        {
+          "id": "gen-c4-sci-5",
+          "kind": "অধ্যায়",
+          "number": "৫",
+          "title": "অধ্যায় ৫: শক্তি",
+          "page": "৫৩-৬৬"
+        },
+        {
+          "id": "gen-c4-sci-6",
+          "kind": "অধ্যায়",
+          "number": "৬",
+          "title": "অধ্যায় ৬: গতি ও বল",
+          "page": "৬৭-৭০"
+        },
+        {
+          "id": "gen-c4-sci-7",
+          "kind": "অধ্যায়",
+          "number": "৭",
+          "title": "অধ্যায় ৭: প্রাকৃতিক সম্পদ",
+          "page": "৭১-৮৮"
+        },
+        {
+          "id": "gen-c4-sci-8",
+          "kind": "অধ্যায়",
+          "number": "৮",
+          "title": "অধ্যায় ৮: মহাবিশ্ব",
+          "page": "৮৯-১০৮"
+        },
+        {
+          "id": "gen-c4-sci-9",
+          "kind": "অধ্যায়",
+          "number": "৯",
+          "title": "অধ্যায় ৯: আবহাওয়া",
+          "page": "১০৯-১২৫"
+        },
+        {
+          "id": "gen-c4-sci-10",
+          "kind": "অধ্যায়",
+          "number": "১০",
+          "title": "অধ্যায় ১০: তথ্য ও প্রযুক্তি",
+          "page": "১২৬-১৩৮"
+        },
+        {
+          "id": "gen-c4-sci-11",
+          "kind": "অধ্যায়",
+          "number": "১১",
+          "title": "অধ্যায় ১১: সমস্যা সমাধানে তথ্য ও যোগাযোগ প্রযুক্তি",
+          "page": "১৩৯-১৪৮"
+        },
+        {
+          "id": "gen-c4-sci-12",
+          "kind": "অধ্যায়",
+          "number": "12",
+          "title": "শব্দকোষ",
+          "page": "১৪৯-১৫২"
+        }
+      ]
+    },
+    {
+      "id": "general-c4-bgs",
+      "subjectKey": "bgs",
+      "bookTitle": "বাংলাদেশ ও বিশ্বপরিচয়",
+      "structure": "অধ্যায়",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "gen-c4-bgs-1",
+          "kind": "অধ্যায়",
+          "number": "১",
+          "title": "অধ্যায় ১: প্রাকৃতিক ও সামাজিক পরিবেশ",
+          "page": "১"
+        },
+        {
+          "id": "gen-c4-bgs-2",
+          "kind": "অধ্যায়",
+          "number": "২",
+          "title": "অধ্যায় ২: ধর্মীয় সম্প্রীতি",
+          "page": "৯"
+        },
+        {
+          "id": "gen-c4-bgs-3",
+          "kind": "অধ্যায়",
+          "number": "৩",
+          "title": "অধ্যায় ৩: ছেলে-মেয়ে সমতা",
+          "page": "১৮"
+        },
+        {
+          "id": "gen-c4-bgs-4",
+          "kind": "অধ্যায়",
+          "number": "৪",
+          "title": "অধ্যায় ৪: বাংলাদেশের ক্ষুদ্র নৃগোষ্ঠী",
+          "page": "২৫"
+        },
+        {
+          "id": "gen-c4-bgs-5",
+          "kind": "অধ্যায়",
+          "number": "৫",
+          "title": "অধ্যায় ৫: বাংলাদেশের মুক্তিযুদ্ধের পটভূমি",
+          "page": "৩৫"
+        },
+        {
+          "id": "gen-c4-bgs-6",
+          "kind": "অধ্যায়",
+          "number": "৬",
+          "title": "অধ্যায় ৬: বাংলাদেশের চিরায়ত সাংস্কৃতিক উৎসব",
+          "page": "৪২"
+        },
+        {
+          "id": "gen-c4-bgs-7",
+          "kind": "অধ্যায়",
+          "number": "৭",
+          "title": "অধ্যায় ৭: এশিয়ার ভৌগোলিক ও সাংস্কৃতিক বৈচিত্র্য",
+          "page": "৪৯"
+        },
+        {
+          "id": "gen-c4-bgs-8",
+          "kind": "অধ্যায়",
+          "number": "৮",
+          "title": "অধ্যায় ৮: সামাজিক দায়িত্ব ও নাগরিক অধিকার",
+          "page": "৫৯"
+        },
+        {
+          "id": "gen-c4-bgs-9",
+          "kind": "অধ্যায়",
+          "number": "৯",
+          "title": "অধ্যায় ৯: নৈতিক ও মানবিক গুণাবলি",
+          "page": "৭১"
+        },
+        {
+          "id": "gen-c4-bgs-10",
+          "kind": "অধ্যায়",
+          "number": "১০",
+          "title": "অধ্যায় ১০: আমাদের দেশ",
+          "page": "৭৭"
+        },
+        {
+          "id": "gen-c4-bgs-11",
+          "kind": "অধ্যায়",
+          "number": "১১",
+          "title": "অধ্যায় ১১: বাংলাদেশের জনসংখ্যা",
+          "page": "৮৯"
+        },
+        {
+          "id": "gen-c4-bgs-12",
+          "kind": "অধ্যায়",
+          "number": "১২",
+          "title": "অধ্যায় ১২: শ্রম ও পেশা",
+          "page": "৯৫"
+        },
+        {
+          "id": "gen-c4-bgs-13",
+          "kind": "অধ্যায়",
+          "number": "১৩",
+          "title": "অধ্যায় ১৩: অর্থ ও সম্পদ",
+          "page": "১০২"
+        },
+        {
+          "id": "gen-c4-bgs-14",
+          "kind": "অধ্যায়",
+          "number": "১৪",
+          "title": "অধ্যায় ১৪: জরুরি পরিস্থিতি মোকাবিলা",
+          "page": "১০৮"
+        },
+        {
+          "id": "gen-c4-bgs-15",
+          "kind": "অধ্যায়",
+          "number": "15",
+          "title": "শব্দভাণ্ডার",
+          "page": "১১৬"
+        }
+      ]
+    },
+    {
+      "id": "general-c4-islam",
+      "subjectKey": "aqidah-fiqh",
+      "bookTitle": "ইসলাম শিক্ষা",
+      "structure": "অধ্যায় -> পাঠ",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c4-islam-c1",
+          "kind": "অধ্যায়",
+          "number": "প্রথম",
+          "title": "অধ্যায় প্রথম: আকাইদ ও ইবাদত",
+          "page": "১-২৭",
+          "children": [
+            {
+              "id": "gen-c4-islam-c1-s1",
+              "kind": "পাঠ",
+              "number": "১",
+              "title": "মহান আল্লাহর সুন্দরতম নামসমূহ",
+              "page": "১-৬"
+            },
+            {
+              "id": "gen-c4-islam-c1-s2",
+              "kind": "পাঠ",
+              "number": "২",
+              "title": "ইবাদতের ধারণা",
+              "page": "৬-৮"
+            },
+            {
+              "id": "gen-c4-islam-c1-s3",
+              "kind": "পাঠ",
+              "number": "৩",
+              "title": "ঈমান",
+              "page": "৮-১০"
+            },
+            {
+              "id": "gen-c4-islam-c1-s4",
+              "kind": "পাঠ",
+              "number": "৪",
+              "title": "সালাতের আহকাম ও আরকান",
+              "page": "১০-১১"
+            },
+            {
+              "id": "gen-c4-islam-c1-s5",
+              "kind": "পাঠ",
+              "number": "৫",
+              "title": "সালাত আদায়ের নিয়ম",
+              "page": "১১-১৭"
+            },
+            {
+              "id": "gen-c4-islam-c1-s6",
+              "kind": "পাঠ",
+              "number": "৬",
+              "title": "পবিত্র কুরআন তিলাওয়াত",
+              "page": "১৭-২৩"
+            },
+            {
+              "id": "gen-c4-islam-c1-s7",
+              "kind": "পাঠ",
+              "number": "৭",
+              "title": "সূরা আল-কুরাইশ",
+              "page": "২৪"
+            },
+            {
+              "id": "gen-c4-islam-c1-s8",
+              "kind": "পাঠ",
+              "number": "৮",
+              "title": "অনুশীলনী - ১",
+              "page": "২৫-২৭"
+            }
+          ]
+        },
+        {
+          "id": "gen-c4-islam-c2",
+          "kind": "অধ্যায়",
+          "number": "দ্বিতীয়",
+          "title": "অধ্যায় দ্বিতীয়: নবি, রাসূল ও মহানবি (স.)-এর সাহাবিগণের জীবনচরিত",
+          "page": "২৮-৪৬",
+          "children": [
+            {
+              "id": "gen-c4-islam-c2-s1",
+              "kind": "পাঠ",
+              "number": "৯",
+              "title": "হজরত ইবরাহিম (আ.)",
+              "page": "২৮-৩২"
+            },
+            {
+              "id": "gen-c4-islam-c2-s2",
+              "kind": "পাঠ",
+              "number": "১০",
+              "title": "হজরত মূসা (আ.)",
+              "page": "৩৩-৩৭"
+            },
+            {
+              "id": "gen-c4-islam-c2-s3",
+              "kind": "পাঠ",
+              "number": "১১",
+              "title": "মহানবি (স.)",
+              "page": "৩৭-৩৯"
+            },
+            {
+              "id": "gen-c4-islam-c2-s4",
+              "kind": "পাঠ",
+              "number": "১২",
+              "title": "হজরত আবু বকর (রা.)",
+              "page": "৪০-৪২"
+            },
+            {
+              "id": "gen-c4-islam-c2-s5",
+              "kind": "পাঠ",
+              "number": "১৩",
+              "title": "হজরত আয়েশা (রা.)",
+              "page": "৪৩-৪৪"
+            },
+            {
+              "id": "gen-c4-islam-c2-s6",
+              "kind": "পাঠ",
+              "number": "১৪",
+              "title": "অনুশীলনী - ২",
+              "page": "৪৫-৪৬"
+            }
+          ]
+        },
+        {
+          "id": "gen-c4-islam-c3",
+          "kind": "অধ্যায়",
+          "number": "তৃতীয়",
+          "title": "অধ্যায় তৃতীয়: নৈতিক ও মানবিক গুণাবলি অর্জন",
+          "page": "৪৭-৬০",
+          "children": [
+            {
+              "id": "gen-c4-islam-c3-s1",
+              "kind": "পাঠ",
+              "number": "১৫",
+              "title": "উত্তম ব্যবহার",
+              "page": "৪৭-৫০"
+            },
+            {
+              "id": "gen-c4-islam-c3-s2",
+              "kind": "পাঠ",
+              "number": "১৬",
+              "title": "বদান্যতা",
+              "page": "৫১-৫৩"
+            },
+            {
+              "id": "gen-c4-islam-c3-s3",
+              "kind": "পাঠ",
+              "number": "১৭",
+              "title": "পরোপকার",
+              "page": "৫৪-৫৬"
+            },
+            {
+              "id": "gen-c4-islam-c3-s4",
+              "kind": "পাঠ",
+              "number": "১৮",
+              "title": "স্বদেশপ্রেম",
+              "page": "৫৭-৫৮"
+            },
+            {
+              "id": "gen-c4-islam-c3-s5",
+              "kind": "পাঠ",
+              "number": "১৯",
+              "title": "অনুশীলনী - ৩",
+              "page": "৫৯-৬০"
+            }
+          ]
+        },
+        {
+          "id": "gen-c4-islam-c4",
+          "kind": "অধ্যায়",
+          "number": "চতুর্থ",
+          "title": "অধ্যায় চতুর্থ: ধর্মীয় সম্প্রীতি",
+          "page": "৬১-৬৮",
+          "children": [
+            {
+              "id": "gen-c4-islam-c4-s1",
+              "kind": "পাঠ",
+              "number": "২০",
+              "title": "বিশ্ব ধর্মগুলোর সাথে সম্পর্ক ও সহযোগিতা",
+              "page": "৬১-৬২"
+            },
+            {
+              "id": "gen-c4-islam-c4-s2",
+              "kind": "পাঠ",
+              "number": "২১",
+              "title": "বিভিন্ন ধর্মের প্রতি সম্মান ও সম্প্রীতি",
+              "page": "৬২-৬৬"
+            },
+            {
+              "id": "gen-c4-islam-c4-s3",
+              "kind": "পাঠ",
+              "number": "২২",
+              "title": "ভ্রাতৃত্ব ও সহমর্মিতা",
+              "page": "৬৬"
+            },
+            {
+              "id": "gen-c4-islam-c4-s4",
+              "kind": "পাঠ",
+              "number": "২৩",
+              "title": "অনুশীলনী - ৪",
+              "page": "৬৭-৬৮"
+            }
+          ]
+        },
+        {
+          "id": "gen-c4-islam-c5",
+          "kind": "অধ্যায়",
+          "number": "পঞ্চম",
+          "title": "অধ্যায় পঞ্চম: জীবজগৎ ও পরিবেশ সুরক্ষা",
+          "page": "৬৯-৭৫",
+          "children": [
+            {
+              "id": "gen-c4-islam-c5-s1",
+              "kind": "পাঠ",
+              "number": "২৪",
+              "title": "রব্বান্নীর সৃষ্টিকে ভালোবাসা",
+              "page": "৬৯-৭১"
+            },
+            {
+              "id": "gen-c4-islam-c5-s2",
+              "kind": "পাঠ",
+              "number": "২৫",
+              "title": "মহান আল্লাহর সৃষ্টির প্রতি ভালোবাসা",
+              "page": "৭২-৭৪"
+            },
+            {
+              "id": "gen-c4-islam-c5-s3",
+              "kind": "পাঠ",
+              "number": "২৬",
+              "title": "অনুশীলনী - ৫",
+              "page": "৭৫"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-c4-hindu",
+      "subjectKey": "hindu-religion",
+      "bookTitle": "হিন্দুধর্ম শিক্ষা",
+      "structure": "অধ্যায় -> পরিচ্ছেদ",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "gen-c4-hindu-c1",
+          "kind": "অধ্যায়",
+          "number": "প্রথম",
+          "title": "অধ্যায় প্রথম: স্রষ্টা ও সৃষ্টি এবং উপাসনা ও প্রার্থনা",
+          "page": "১",
+          "children": [
+            {
+              "id": "gen-c4-hindu-c1-s1",
+              "kind": "পরিচ্ছেদ",
+              "number": "প্রথম",
+              "title": "পরিচ্ছেদ প্রথম: স্রষ্টা ও সৃষ্টি",
+              "page": "১-৫"
+            },
+            {
+              "id": "gen-c4-hindu-c1-s2",
+              "kind": "পরিচ্ছেদ",
+              "number": "দ্বিতীয়",
+              "title": "পরিচ্ছেদ দ্বিতীয়: ভক্তি ও স্তুতি",
+              "page": "৬-১০"
+            },
+            {
+              "id": "gen-c4-hindu-c1-s3",
+              "kind": "পরিচ্ছেদ",
+              "number": "তৃতীয়",
+              "title": "পরিচ্ছেদ তৃতীয়: নিত্যকর্ম ও যোগাসন",
+              "page": "১০-১৩"
+            }
+          ]
+        },
+        {
+          "id": "gen-c4-hindu-c2",
+          "kind": "অধ্যায়",
+          "number": "দ্বিতীয়",
+          "title": "অধ্যায় দ্বিতীয়: আদর্শ জীবনচরিত",
+          "page": "১৪",
+          "children": [
+            {
+              "id": "gen-c4-hindu-c2-s1",
+              "kind": "পরিচ্ছেদ",
+              "number": "প্রথম",
+              "title": "পরিচ্ছেদ প্রথম: মুনি-ঋষি",
+              "page": "১৪-২১"
+            },
+            {
+              "id": "gen-c4-hindu-c2-s2",
+              "kind": "পরিচ্ছেদ",
+              "number": "দ্বিতীয়",
+              "title": "পরিচ্ছেদ দ্বিতীয়: মহাভারতীয় মহীয়সী নারী",
+              "page": "২২-২৯"
+            },
+            {
+              "id": "gen-c4-hindu-c2-s3",
+              "kind": "পরিচ্ছেদ",
+              "number": "তৃতীয়",
+              "title": "পরিচ্ছেদ তৃতীয়: তীরথানদের অনুপ্রেরণা",
+              "page": "৩০-৩৩"
+            }
+          ]
+        },
+        {
+          "id": "gen-c4-hindu-c3",
+          "kind": "অধ্যায়",
+          "number": "তৃতীয়",
+          "title": "অধ্যায় তৃতীয়: নৈতিক ও মানবিক গুণাবলি",
+          "page": "৩৪",
+          "children": [
+            {
+              "id": "gen-c4-hindu-c3-s1",
+              "kind": "পরিচ্ছেদ",
+              "number": "প্রথম",
+              "title": "পরিচ্ছেদ প্রথম: ত্যাগ",
+              "page": "৩৪-৪০"
+            },
+            {
+              "id": "gen-c4-hindu-c3-s2",
+              "kind": "পরিচ্ছেদ",
+              "number": "দ্বিতীয়",
+              "title": "পরিচ্ছেদ দ্বিতীয়: উদারতা",
+              "page": "৪১-৪৬"
+            },
+            {
+              "id": "gen-c4-hindu-c3-s3",
+              "kind": "পরিচ্ছেদ",
+              "number": "তৃতীয়",
+              "title": "পরিচ্ছেদ তৃতীয়: অন্যের মতামতের প্রতি শ্রদ্ধা",
+              "page": "৪৭-৫১"
+            },
+            {
+              "id": "gen-c4-hindu-c3-s4",
+              "kind": "পরিচ্ছেদ",
+              "number": "চতুর্থ",
+              "title": "পরিচ্ছেদ চতুর্থ: বিশেষ চাহিদাসম্পন্ন শিশুর প্রতি ভালোবাসা",
+              "page": "৫২-৫৫"
+            }
+          ]
+        },
+        {
+          "id": "gen-c4-hindu-c4",
+          "kind": "অধ্যায়",
+          "number": "চতুর্থ",
+          "title": "অধ্যায় চতুর্থ: ধর্মগ্রন্থ, দেব-দেবী ও পূজা-পার্বণ, মন্দির ও তীর্থস্থান",
+          "page": "৫৬",
+          "children": [
+            {
+              "id": "gen-c4-hindu-c4-s1",
+              "kind": "পরিচ্ছেদ",
+              "number": "প্রথম",
+              "title": "পরিচ্ছেদ প্রথম: হিন্দুধর্মগ্রন্থ",
+              "page": "৫৬-৬১"
+            },
+            {
+              "id": "gen-c4-hindu-c4-s2",
+              "kind": "পরিচ্ছেদ",
+              "number": "দ্বিতীয়",
+              "title": "পরিচ্ছেদ দ্বিতীয়: দেব-দেবী ও পূজা-পার্বণ",
+              "page": "৬২-৬৯"
+            },
+            {
+              "id": "gen-c4-hindu-c4-s3",
+              "kind": "পরিচ্ছেদ",
+              "number": "তৃতীয়",
+              "title": "পরিচ্ছেদ তৃতীয়: যোগাসন ও ব্যায়াম",
+              "page": "৭০-৭৫"
+            },
+            {
+              "id": "gen-c4-hindu-c4-s4",
+              "kind": "পরিচ্ছেদ",
+              "number": "চতুর্থ",
+              "title": "পরিচ্ছেদ চতুর্থ: মন্দির ও তীর্থস্থান",
+              "page": "৭৬-৮২"
+            },
+            {
+              "id": "gen-c4-hindu-c4-s5",
+              "kind": "পরিচ্ছেদ",
+              "number": "পঞ্চম",
+              "title": "পরিচ্ছেদ পঞ্চম: শান্তিপূর্ণ সহাবস্থান",
+              "page": "৮৩-৮৬"
+            }
+          ]
+        },
+        {
+          "id": "gen-c4-hindu-c5",
+          "kind": "অধ্যায়",
+          "number": "পঞ্চম",
+          "title": "অধ্যায় পঞ্চম: জীবসেবা ও দেশপ্রেম",
+          "page": "৮৭",
+          "children": [
+            {
+              "id": "gen-c4-hindu-c5-s1",
+              "kind": "পরিচ্ছেদ",
+              "number": "প্রথম",
+              "title": "পরিচ্ছেদ প্রথম: মানুষ, প্রকৃতি ও জীবজগৎ",
+              "page": "৮৭-৯২"
+            },
+            {
+              "id": "gen-c4-hindu-c5-s2",
+              "kind": "পরিচ্ছেদ",
+              "number": "দ্বিতীয়",
+              "title": "পরিচ্ছেদ দ্বিতীয়: জীবসেবা",
+              "page": "৯৩-৯৭"
+            },
+            {
+              "id": "gen-c4-hindu-c5-s3",
+              "kind": "পরিচ্ছেদ",
+              "number": "তৃতীয়",
+              "title": "পরিচ্ছেদ তৃতীয়: দেশপ্রেম",
+              "page": "৯৮-১০৪"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

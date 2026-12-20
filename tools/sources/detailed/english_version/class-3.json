@@ -1,0 +1,1123 @@
+{
+  "schema": 1,
+  "dataVersion": "2026-12-r3",
+  "curriculum": "english_version",
+  "stream": "english_version",
+  "academicYear": 2026,
+  "classNo": 3,
+  "placeholder": false,
+  "source": "nctb-2026-pdf",
+  "books": [
+    {
+      "id": "english_version-c3-bangla",
+      "subjectKey": "bangla",
+      "bookTitle": "আমার বাংলা বই",
+      "structure": "পাঠ",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "ev-c3-bn-1",
+          "kind": "পাঠ",
+          "number": "১",
+          "title": "পাঠ ১: আমাদের কথা",
+          "page": "১"
+        },
+        {
+          "id": "ev-c3-bn-2",
+          "kind": "পাঠ",
+          "number": "২",
+          "title": "পাঠ ২: আমাদের পরিবার ও আমাদের প্রতিবেশী",
+          "page": "৩"
+        },
+        {
+          "id": "ev-c3-bn-3",
+          "kind": "পাঠ",
+          "number": "৩",
+          "title": "পাঠ ৩: ময়লার বাকসো",
+          "page": "৬"
+        },
+        {
+          "id": "ev-c3-bn-4",
+          "kind": "পাঠ",
+          "number": "৪",
+          "title": "পাঠ ৪: আবার পড়ি কারচিহ্ন",
+          "page": "১২"
+        },
+        {
+          "id": "ev-c3-bn-5",
+          "kind": "পাঠ",
+          "number": "৫",
+          "title": "পাঠ ৫: আবার পড়ি ফলাচিহ্ন",
+          "page": "১৫"
+        },
+        {
+          "id": "ev-c3-bn-6",
+          "kind": "পাঠ",
+          "number": "৬",
+          "title": "পাঠ ৬: দেখে বুঝে কাজ করি",
+          "page": "১৯"
+        },
+        {
+          "id": "ev-c3-bn-7",
+          "kind": "পাঠ",
+          "number": "৭",
+          "title": "পাঠ ৭: ঘাসফড়িং আর পিঁপড়ার গল্প",
+          "page": "২০"
+        },
+        {
+          "id": "ev-c3-bn-8",
+          "kind": "পাঠ",
+          "number": "৮",
+          "title": "পাঠ ৮: আমি হব",
+          "page": "২৩"
+        },
+        {
+          "id": "ev-c3-bn-9",
+          "kind": "পাঠ",
+          "number": "৯",
+          "title": "পাঠ ৯: ব্যাঙের সাজা",
+          "page": "২৬"
+        },
+        {
+          "id": "ev-c3-bn-10",
+          "kind": "পাঠ",
+          "number": "১০",
+          "title": "পাঠ ১০: বাক্য পড়ি ও লিখি",
+          "page": "৩১"
+        },
+        {
+          "id": "ev-c3-bn-11",
+          "kind": "পাঠ",
+          "number": "১১",
+          "title": "পাঠ ১১: আনন্দের দিন",
+          "page": "৩২"
+        },
+        {
+          "id": "ev-c3-bn-12",
+          "kind": "পাঠ",
+          "number": "১২",
+          "title": "পাঠ ১২: বালুচরে একদিন",
+          "page": "৩৭"
+        },
+        {
+          "id": "ev-c3-bn-13",
+          "kind": "পাঠ",
+          "number": "১৩",
+          "title": "পাঠ ১৩: আমাদের গ্রাম",
+          "page": "৪২"
+        },
+        {
+          "id": "ev-c3-bn-14",
+          "kind": "পাঠ",
+          "number": "১৪",
+          "title": "পাঠ ১৪: নদীর দেশ",
+          "page": "৪৫"
+        },
+        {
+          "id": "ev-c3-bn-15",
+          "kind": "পাঠ",
+          "number": "১৫",
+          "title": "পাঠ ১৫: হার-জিতের গল্প",
+          "page": "৪৯"
+        },
+        {
+          "id": "ev-c3-bn-16",
+          "kind": "পাঠ",
+          "number": "১৬",
+          "title": "পাঠ ১৬: হাসি",
+          "page": "৫৫"
+        },
+        {
+          "id": "ev-c3-bn-17",
+          "kind": "পাঠ",
+          "number": "১৭",
+          "title": "পাঠ ১৭: আমাদের উৎসব",
+          "page": "৫৮"
+        },
+        {
+          "id": "ev-c3-bn-18",
+          "kind": "পাঠ",
+          "number": "১৮",
+          "title": "পাঠ ১৮: রাষ্ট্রভাষা বাংলা চাই",
+          "page": "৬২"
+        },
+        {
+          "id": "ev-c3-bn-19",
+          "kind": "পাঠ",
+          "number": "১৯",
+          "title": "পাঠ ১৯: আজিকার শিশু",
+          "page": "৬৫"
+        },
+        {
+          "id": "ev-c3-bn-20",
+          "kind": "পাঠ",
+          "number": "২০",
+          "title": "পাঠ ২০: ঢাকাই মসলিন",
+          "page": "৬৯"
+        },
+        {
+          "id": "ev-c3-bn-21",
+          "kind": "পাঠ",
+          "number": "২১",
+          "title": "পাঠ ২১: হজরত আবু বকর (রা)",
+          "page": "৭২"
+        },
+        {
+          "id": "ev-c3-bn-22",
+          "kind": "পাঠ",
+          "number": "২২",
+          "title": "পাঠ ২২: আমার পণ",
+          "page": "৭৬"
+        },
+        {
+          "id": "ev-c3-bn-23",
+          "kind": "পাঠ",
+          "number": "২৩",
+          "title": "পাঠ ২৩: মানব জয়ের গল্প",
+          "page": "৮০"
+        },
+        {
+          "id": "ev-c3-bn-24",
+          "kind": "পাঠ",
+          "number": "২৪",
+          "title": "পাঠ ২৪: তালগাছ",
+          "page": "৮৩"
+        },
+        {
+          "id": "ev-c3-bn-25",
+          "kind": "পাঠ",
+          "number": "২৫",
+          "title": "পাঠ ২৫: রবীন্দ্রনাথ ঠাকুরের ছেলেবেলা",
+          "page": "৮৬"
+        },
+        {
+          "id": "ev-c3-bn-26",
+          "kind": "পাঠ",
+          "number": "২৬",
+          "title": "পাঠ ২৬: আদর্শ ছেলে",
+          "page": "৮৯"
+        },
+        {
+          "id": "ev-c3-bn-27",
+          "kind": "পাঠ",
+          "number": "২৭",
+          "title": "পাঠ ২৭: মুক্তিযুদ্ধে রাজারবাগ",
+          "page": "৯২"
+        },
+        {
+          "id": "ev-c3-bn-28",
+          "kind": "পাঠ",
+          "number": "২৮",
+          "title": "পাঠ ২৮: নিজের মতো লিখি",
+          "page": "৯৫"
+        },
+        {
+          "id": "ev-c3-bn-29",
+          "kind": "পাঠ",
+          "number": "২৯",
+          "title": "পাঠ ২৯: প্রতিযোগিতায় নাম লিখি",
+          "page": "৯৭"
+        },
+        {
+          "id": "ev-c3-bn-30",
+          "kind": "পাঠ",
+          "number": "30",
+          "title": "শব্দ ভাণ্ডার",
+          "page": "৯৯"
+        }
+      ]
+    },
+    {
+      "id": "english_version-c3-english",
+      "subjectKey": "english",
+      "bookTitle": "English For Today",
+      "structure": "Unit -> Lesson",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "ev-c3-en-u1",
+          "kind": "Unit",
+          "number": "1",
+          "title": "Unit 1: Greetings, Farewells, Introductions and Numbers",
+          "page": "1",
+          "children": [
+            {
+              "id": "ev-c3-en-u1-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Talking with friends",
+              "page": "1"
+            },
+            {
+              "id": "ev-c3-en-u1-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Talking about myself",
+              "page": "3"
+            },
+            {
+              "id": "ev-c3-en-u1-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Hello! Hello! Hello!",
+              "page": "6"
+            },
+            {
+              "id": "ev-c3-en-u1-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Goodbye 1",
+              "page": "8"
+            },
+            {
+              "id": "ev-c3-en-u1-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Goodbye 2",
+              "page": "10"
+            },
+            {
+              "id": "ev-c3-en-u1-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: Introducing myself",
+              "page": "12"
+            },
+            {
+              "id": "ev-c3-en-u1-l7",
+              "kind": "Lesson",
+              "number": "7",
+              "title": "Lesson 7: Introducing someone",
+              "page": "17"
+            },
+            {
+              "id": "ev-c3-en-u1-l8",
+              "kind": "Lesson",
+              "number": "8",
+              "title": "Lesson 8: Numbers 11-20 in words",
+              "page": "19"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-en-u2",
+          "kind": "Unit",
+          "number": "2",
+          "title": "Unit 2: My Friends, Family and Numbers",
+          "page": "21",
+          "children": [
+            {
+              "id": "ev-c3-en-u2-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Saying thank you",
+              "page": "21"
+            },
+            {
+              "id": "ev-c3-en-u2-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Numbers 21-50",
+              "page": "23"
+            },
+            {
+              "id": "ev-c3-en-u2-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Two friends",
+              "page": "25"
+            },
+            {
+              "id": "ev-c3-en-u2-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Rhyme: It's a Happy House",
+              "page": "28"
+            },
+            {
+              "id": "ev-c3-en-u2-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: My friend",
+              "page": "29"
+            },
+            {
+              "id": "ev-c3-en-u2-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: Numbers 51-70",
+              "page": "31"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-en-u3",
+          "kind": "Unit",
+          "number": "3",
+          "title": "Unit 3: Commands, Instructions, Requests and Numbers",
+          "page": "34",
+          "children": [
+            {
+              "id": "ev-c3-en-u3-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Simple commands",
+              "page": "34"
+            },
+            {
+              "id": "ev-c3-en-u3-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Following and giving instructions",
+              "page": "38"
+            },
+            {
+              "id": "ev-c3-en-u3-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Rhyme: Hello Hello",
+              "page": "40"
+            },
+            {
+              "id": "ev-c3-en-u3-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Following and responding requests",
+              "page": "42"
+            },
+            {
+              "id": "ev-c3-en-u3-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Making requests and responding properly",
+              "page": "44"
+            },
+            {
+              "id": "ev-c3-en-u3-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: Numbers 71-90",
+              "page": "46"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-en-u4",
+          "kind": "Unit",
+          "number": "4",
+          "title": "Unit 4: Let's Play with Sounds and Numbers",
+          "page": "48",
+          "children": [
+            {
+              "id": "ev-c3-en-u4-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Say the middle sounds /æ/ and /e/",
+              "page": "48"
+            },
+            {
+              "id": "ev-c3-en-u4-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Say the middle sounds /ɪ/ and /iː/",
+              "page": "51"
+            },
+            {
+              "id": "ev-c3-en-u4-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Rhyme: Row, Row, Row Your Boat",
+              "page": "54"
+            },
+            {
+              "id": "ev-c3-en-u4-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Say the middle sounds /ɒ/ and /ɔː/",
+              "page": "56"
+            },
+            {
+              "id": "ev-c3-en-u4-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Numbers 91-100",
+              "page": "59"
+            },
+            {
+              "id": "ev-c3-en-u4-l6",
+              "kind": "Lesson",
+              "number": "6",
+              "title": "Lesson 6: Ordinal numbers",
+              "page": "61"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-en-u5",
+          "kind": "Unit",
+          "number": "5",
+          "title": "Unit 5: Their Days",
+          "page": "65",
+          "children": [
+            {
+              "id": "ev-c3-en-u5-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Joyful school time 1",
+              "page": "65"
+            },
+            {
+              "id": "ev-c3-en-u5-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Joyful school time 2",
+              "page": "68"
+            },
+            {
+              "id": "ev-c3-en-u5-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Osman's village life",
+              "page": "72"
+            },
+            {
+              "id": "ev-c3-en-u5-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Oyshi's city life",
+              "page": "77"
+            },
+            {
+              "id": "ev-c3-en-u5-l5",
+              "kind": "Lesson",
+              "number": "5",
+              "title": "Lesson 5: Rhyme: Rain Rain Go Away",
+              "page": "81"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-en-u6",
+          "kind": "Unit",
+          "number": "6",
+          "title": "Unit 6: Cleanliness",
+          "page": "83",
+          "children": [
+            {
+              "id": "ev-c3-en-u6-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Good habits",
+              "page": "83"
+            },
+            {
+              "id": "ev-c3-en-u6-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Steps of washing hands",
+              "page": "89"
+            },
+            {
+              "id": "ev-c3-en-u6-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: When to wash our hands",
+              "page": "93"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-en-u7",
+          "kind": "Unit",
+          "number": "7",
+          "title": "Unit 7: Save Our Water",
+          "page": "97",
+          "children": [
+            {
+              "id": "ev-c3-en-u7-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: Water pollution",
+              "page": "97"
+            },
+            {
+              "id": "ev-c3-en-u7-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Uses of water",
+              "page": "101"
+            },
+            {
+              "id": "ev-c3-en-u7-l3",
+              "kind": "Lesson",
+              "number": "3",
+              "title": "Lesson 3: Saving water",
+              "page": "104"
+            },
+            {
+              "id": "ev-c3-en-u7-l4",
+              "kind": "Lesson",
+              "number": "4",
+              "title": "Lesson 4: Rhyme: Sing a Rainbow",
+              "page": "107"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-en-u8",
+          "kind": "Unit",
+          "number": "8",
+          "title": "Unit 8: Facts and Fables",
+          "page": "109",
+          "children": [
+            {
+              "id": "ev-c3-en-u8-l1",
+              "kind": "Lesson",
+              "number": "1",
+              "title": "Lesson 1: The Ant and the Grasshopper",
+              "page": "109"
+            },
+            {
+              "id": "ev-c3-en-u8-l2",
+              "kind": "Lesson",
+              "number": "2",
+              "title": "Lesson 2: Enjoying a hill festival",
+              "page": "115"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "english_version-c3-math",
+      "subjectKey": "math",
+      "bookTitle": "Elementary Mathematics",
+      "structure": "Chapter",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "ev-c3-math-1",
+          "kind": "Chapter",
+          "number": "1",
+          "title": "Chapter 1: Numbers",
+          "page": "1"
+        },
+        {
+          "id": "ev-c3-math-2",
+          "kind": "Chapter",
+          "number": "2",
+          "title": "Chapter 2: Addition",
+          "page": "21"
+        },
+        {
+          "id": "ev-c3-math-3",
+          "kind": "Chapter",
+          "number": "3",
+          "title": "Chapter 3: Subtraction",
+          "page": "31"
+        },
+        {
+          "id": "ev-c3-math-4",
+          "kind": "Chapter",
+          "number": "4",
+          "title": "Chapter 4: Relation between addition and subtraction",
+          "page": "37"
+        },
+        {
+          "id": "ev-c3-math-5",
+          "kind": "Chapter",
+          "number": "5",
+          "title": "Chapter 5: Multiplication",
+          "page": "42"
+        },
+        {
+          "id": "ev-c3-math-6",
+          "kind": "Chapter",
+          "number": "6",
+          "title": "Chapter 6: Division",
+          "page": "63"
+        },
+        {
+          "id": "ev-c3-math-7",
+          "kind": "Chapter",
+          "number": "7",
+          "title": "Chapter 7: Relation between multiplication and division",
+          "page": "78"
+        },
+        {
+          "id": "ev-c3-math-8",
+          "kind": "Chapter",
+          "number": "8",
+          "title": "Chapter 8: Problems related to addition, subtraction, multiplication and division",
+          "page": "84"
+        },
+        {
+          "id": "ev-c3-math-9",
+          "kind": "Chapter",
+          "number": "9",
+          "title": "Chapter 9: Fractions",
+          "page": "91"
+        },
+        {
+          "id": "ev-c3-math-10",
+          "kind": "Chapter",
+          "number": "10",
+          "title": "Chapter 10: Bangladeshi currency",
+          "page": "107"
+        },
+        {
+          "id": "ev-c3-math-11",
+          "kind": "Chapter",
+          "number": "11",
+          "title": "Chapter 11: Measurement",
+          "page": "118"
+        },
+        {
+          "id": "ev-c3-math-12",
+          "kind": "Chapter",
+          "number": "12",
+          "title": "Chapter 12: Geometry",
+          "page": "133"
+        },
+        {
+          "id": "ev-c3-math-13",
+          "kind": "Chapter",
+          "number": "13",
+          "title": "Chapter 13: Data collection and arrangement",
+          "page": "149"
+        }
+      ]
+    },
+    {
+      "id": "english_version-c3-science",
+      "subjectKey": "science",
+      "bookTitle": "Elementary Science",
+      "structure": "Chapter",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "ev-c3-sci-1",
+          "kind": "Chapter",
+          "number": "1",
+          "title": "Chapter 1: Introduction to Plants",
+          "page": "1-11"
+        },
+        {
+          "id": "ev-c3-sci-2",
+          "kind": "Chapter",
+          "number": "2",
+          "title": "Chapter 2: Introduction to Animals",
+          "page": "12-24"
+        },
+        {
+          "id": "ev-c3-sci-3",
+          "kind": "Chapter",
+          "number": "3",
+          "title": "Chapter 3: Food for Good Health",
+          "page": "25-42"
+        },
+        {
+          "id": "ev-c3-sci-4",
+          "kind": "Chapter",
+          "number": "4",
+          "title": "Chapter 4: Matter",
+          "page": "43-64"
+        },
+        {
+          "id": "ev-c3-sci-5",
+          "kind": "Chapter",
+          "number": "5",
+          "title": "Chapter 5: Energy",
+          "page": "65-74"
+        },
+        {
+          "id": "ev-c3-sci-6",
+          "kind": "Chapter",
+          "number": "6",
+          "title": "Chapter 6: Effects of Force on Objects",
+          "page": "75-86"
+        },
+        {
+          "id": "ev-c3-sci-7",
+          "kind": "Chapter",
+          "number": "7",
+          "title": "Chapter 7: Water",
+          "page": "87-103"
+        },
+        {
+          "id": "ev-c3-sci-8",
+          "kind": "Chapter",
+          "number": "8",
+          "title": "Chapter 8: Soil",
+          "page": "104-120"
+        },
+        {
+          "id": "ev-c3-sci-9",
+          "kind": "Chapter",
+          "number": "9",
+          "title": "Chapter 9: The Sun for Life",
+          "page": "121-133"
+        },
+        {
+          "id": "ev-c3-sci-10",
+          "kind": "Chapter",
+          "number": "10",
+          "title": "Chapter 10: Introduction to Technology",
+          "page": "134-145"
+        },
+        {
+          "id": "ev-c3-sci-11",
+          "kind": "Chapter",
+          "number": "11",
+          "title": "Chapter 11: Information and Communication",
+          "page": "146-159"
+        },
+        {
+          "id": "ev-c3-sci-12",
+          "kind": "Chapter",
+          "number": "12",
+          "title": "Glossary",
+          "page": "160-163"
+        }
+      ]
+    },
+    {
+      "id": "english_version-c3-bgs",
+      "subjectKey": "bgs",
+      "bookTitle": "Bangladesh and Global Studies",
+      "structure": "Chapter",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "ev-c3-bgs-1",
+          "kind": "Chapter",
+          "number": "01",
+          "title": "Chapter 01: Our Environment",
+          "page": "01"
+        },
+        {
+          "id": "ev-c3-bgs-2",
+          "kind": "Chapter",
+          "number": "02",
+          "title": "Chapter 02: We all are Human",
+          "page": "12"
+        },
+        {
+          "id": "ev-c3-bgs-3",
+          "kind": "Chapter",
+          "number": "03",
+          "title": "Chapter 03: Our History",
+          "page": "21"
+        },
+        {
+          "id": "ev-c3-bgs-4",
+          "kind": "Chapter",
+          "number": "04",
+          "title": "Chapter 04: Our Culture",
+          "page": "35"
+        },
+        {
+          "id": "ev-c3-bgs-5",
+          "kind": "Chapter",
+          "number": "05",
+          "title": "Chapter 05: Continents and Oceans",
+          "page": "42"
+        },
+        {
+          "id": "ev-c3-bgs-6",
+          "kind": "Chapter",
+          "number": "06",
+          "title": "Chapter 06: Child's Role at Family and School",
+          "page": "53"
+        },
+        {
+          "id": "ev-c3-bgs-7",
+          "kind": "Chapter",
+          "number": "07",
+          "title": "Chapter 07: Child Rights and Safety",
+          "page": "62"
+        },
+        {
+          "id": "ev-c3-bgs-8",
+          "kind": "Chapter",
+          "number": "08",
+          "title": "Chapter 08: Moral and Human Qualities",
+          "page": "72"
+        },
+        {
+          "id": "ev-c3-bgs-9",
+          "kind": "Chapter",
+          "number": "09",
+          "title": "Chapter 09: Our Country",
+          "page": "78"
+        },
+        {
+          "id": "ev-c3-bgs-10",
+          "kind": "Chapter",
+          "number": "10",
+          "title": "Chapter 10: Different Occupations",
+          "page": "90"
+        },
+        {
+          "id": "ev-c3-bgs-11",
+          "kind": "Chapter",
+          "number": "11",
+          "title": "Chapter 11: Use of Money",
+          "page": "100"
+        },
+        {
+          "id": "ev-c3-bgs-12",
+          "kind": "Chapter",
+          "number": "12",
+          "title": "Chapter 12: Addressing Emergency Situations",
+          "page": "104"
+        },
+        {
+          "id": "ev-c3-bgs-13",
+          "kind": "Chapter",
+          "number": "13",
+          "title": "Glossary",
+          "page": "112"
+        }
+      ]
+    },
+    {
+      "id": "english_version-c3-islam",
+      "subjectKey": "aqidah-fiqh",
+      "bookTitle": "Islamic Studies",
+      "structure": "Chapter",
+      "maxDepth": 1,
+      "nodes": [
+        {
+          "id": "ev-c3-islam-1",
+          "kind": "Chapter",
+          "number": "First",
+          "title": "Chapter First: The Creator and Creations",
+          "page": "1-29"
+        },
+        {
+          "id": "ev-c3-islam-2",
+          "kind": "Chapter",
+          "number": "Second",
+          "title": "Chapter Second: To Follow the Ideal Lives of Rasul (S.) and His Companions",
+          "page": "30-39"
+        },
+        {
+          "id": "ev-c3-islam-3",
+          "kind": "Chapter",
+          "number": "Third",
+          "title": "Chapter Third: To Acquire Moral and Humane Qualities",
+          "page": "40-49"
+        },
+        {
+          "id": "ev-c3-islam-4",
+          "kind": "Chapter",
+          "number": "Fourth",
+          "title": "Chapter Fourth: Religious Harmony",
+          "page": "50-59"
+        },
+        {
+          "id": "ev-c3-islam-5",
+          "kind": "Chapter",
+          "number": "Fifth",
+          "title": "Chapter Fifth: Love for Animate World and Nature",
+          "page": "60-72"
+        }
+      ]
+    },
+    {
+      "id": "english_version-c3-hindu",
+      "subjectKey": "hindu-religion",
+      "bookTitle": "Hindu Religion Studies",
+      "structure": "Chapter -> Section",
+      "maxDepth": 2,
+      "nodes": [
+        {
+          "id": "ev-c3-hindu-c1",
+          "kind": "Chapter",
+          "number": "One",
+          "title": "Chapter One: The Creator and the Creation, Worship and Prayer",
+          "page": "1",
+          "children": [
+            {
+              "id": "ev-c3-hindu-c1-s1",
+              "kind": "Section",
+              "number": "One",
+              "title": "Section One: The Creator and the Creation",
+              "page": "01"
+            },
+            {
+              "id": "ev-c3-hindu-c1-s2",
+              "kind": "Section",
+              "number": "Two",
+              "title": "Section Two: The Almighty Ishwara",
+              "page": "05"
+            },
+            {
+              "id": "ev-c3-hindu-c1-s3",
+              "kind": "Section",
+              "number": "Three",
+              "title": "Section Three: Devotion for Ishwara",
+              "page": "09"
+            },
+            {
+              "id": "ev-c3-hindu-c1-s4",
+              "kind": "Section",
+              "number": "Four",
+              "title": "Section Four: Worship and Prayers",
+              "page": "12"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-hindu-c2",
+          "kind": "Chapter",
+          "number": "Two",
+          "title": "Chapter Two: Ideal Biography",
+          "page": "17",
+          "children": [
+            {
+              "id": "ev-c3-hindu-c2-s1",
+              "kind": "Section",
+              "number": "One",
+              "title": "Section One: Great Personalities",
+              "page": "17"
+            },
+            {
+              "id": "ev-c3-hindu-c2-s2",
+              "kind": "Section",
+              "number": "Two",
+              "title": "Section Two: Following the Ideals of Life",
+              "page": "26"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-hindu-c3",
+          "kind": "Chapter",
+          "number": "Three",
+          "title": "Chapter Three: Moral and Humane Virtues",
+          "page": "30",
+          "children": [
+            {
+              "id": "ev-c3-hindu-c3-s1",
+              "kind": "Section",
+              "number": "One",
+              "title": "Section One: Humanity",
+              "page": "30"
+            },
+            {
+              "id": "ev-c3-hindu-c3-s2",
+              "kind": "Section",
+              "number": "Two",
+              "title": "Section Two: Benevolence",
+              "page": "33"
+            },
+            {
+              "id": "ev-c3-hindu-c3-s3",
+              "kind": "Section",
+              "number": "Three",
+              "title": "Section Three: Justice and Injustice",
+              "page": "37"
+            },
+            {
+              "id": "ev-c3-hindu-c3-s4",
+              "kind": "Section",
+              "number": "Four",
+              "title": "Section Four: We are for one another",
+              "page": "40"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-hindu-c4",
+          "kind": "Chapter",
+          "number": "Four",
+          "title": "Chapter Four: Religious Books, Puja-Parvana, Religious Festivals and Peaceful Co-existence",
+          "page": "44",
+          "children": [
+            {
+              "id": "ev-c3-hindu-c4-s1",
+              "kind": "Section",
+              "number": "One",
+              "title": "Section One: Hindu Religious Books",
+              "page": "44"
+            },
+            {
+              "id": "ev-c3-hindu-c4-s2",
+              "kind": "Section",
+              "number": "Two",
+              "title": "Section Two: Deities",
+              "page": "53"
+            },
+            {
+              "id": "ev-c3-hindu-c4-s3",
+              "kind": "Section",
+              "number": "Three",
+              "title": "Section Three: Puja-Parvana and Religious Festivals",
+              "page": "58"
+            },
+            {
+              "id": "ev-c3-hindu-c4-s4",
+              "kind": "Section",
+              "number": "Four",
+              "title": "Section Four: Religious Books of Other Religions",
+              "page": "62"
+            },
+            {
+              "id": "ev-c3-hindu-c4-s5",
+              "kind": "Section",
+              "number": "Five",
+              "title": "Section Five: Peaceful Co-existence",
+              "page": "65"
+            }
+          ]
+        },
+        {
+          "id": "ev-c3-hindu-c5",
+          "kind": "Chapter",
+          "number": "Five",
+          "title": "Chapter Five: Nature, Environment and Patriotism",
+          "page": "71",
+          "children": [
+            {
+              "id": "ev-c3-hindu-c5-s1",
+              "kind": "Section",
+              "number": "One",
+              "title": "Section One: Man, Nature and Living Beings",
+              "page": "71"
+            },
+            {
+              "id": "ev-c3-hindu-c5-s2",
+              "kind": "Section",
+              "number": "Two",
+              "title": "Section Two: Natural Disaster is Human's Disaster",
+              "page": "76"
+            },
+            {
+              "id": "ev-c3-hindu-c5-s3",
+              "kind": "Section",
+              "number": "Three",
+              "title": "Section Three: Serving the Living Beings",
+              "page": "80"
+            },
+            {
+              "id": "ev-c3-hindu-c5-s4",
+              "kind": "Section",
+              "number": "Four",
+              "title": "Section Four: Our Country",
+              "page": "84"
+            },
+            {
+              "id": "ev-c3-hindu-c5-s5",
+              "kind": "Section",
+              "number": "Five",
+              "title": "Section Five: Let's Love the Country",
+              "page": "86"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

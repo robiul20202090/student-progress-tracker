@@ -16,18 +16,22 @@ import {
   tone,
   topicProgress
 } from './logic.js?v=stage2-3';
-import { countData, makeId } from './model.js?v=stage2-3';
+import { countData, makeId } from './model.js?v=stage2-4';
 import {
   mergeSubjectFromCurriculum,
   suggestStudentSubjects
-} from './checklist-sync.js?v=stage2-3';
+} from './checklist-sync.js?v=stage2-4';
 import {
   CurriculumDB,
   CURRICULA_ROWS,
+  getDefaultSubjectsForStudent,
+  getGroupOptionsForClass,
   normalizeCurriculum,
+  normalizeGroup,
   normalizeText,
   parseClassNo
 } from '../../js/curriculum-db.js';
+import { openGuideModal } from '../../js/app-guide.js?v=v1';
 
 const clone = v => JSON.parse(JSON.stringify(v));
 
@@ -112,12 +116,27 @@ export function createChecklistPanel({ store, identity, container }) {
   CurriculumDB.init().catch(() => {});
   const studentCurriculum = normalizeCurriculum(identity.curriculum || 'madrasa');
   const studentClassNo = parseClassNo(identity.grade || 1);
+  const studentGroup = identity.group || '';
 
   let trackFilter = 'all'; // 'all' | 'book' | 'pattern'
+  let diffFilter = 'all'; // 'all' | 'easy' | 'medium' | 'hard'
   let expandedState = {}; // key -> boolean (default true for subjects, false for deep lessons if large)
   let printingAll = false;
   let inlineEditor = null; // { action, subjectId, topicId, nodeId, value, track?, category? }
   let showAutoWizard = false;
+
+  const DIFF_ORDER = [null, 'easy', 'medium', 'hard'];
+  const nextDiff = cur => DIFF_ORDER[(DIFF_ORDER.indexOf(cur || null) + 1) % DIFF_ORDER.length];
+  const diffLabel = diff => diff === 'easy'
+    ? bi('🟢 সহজ', '🟢 Easy')
+    : diff === 'medium'
+      ? bi('🟡 মধ্যম', '🟡 Medium')
+      : diff === 'hard'
+        ? bi('🔴 কঠিন', '🔴 Hard')
+        : bi('🏷️ মান', '🏷️ Level');
+  const hasDiffMatch = (item, target) => target === 'all'
+    || item?.difficulty === target
+    || (item?.subtopics || item?.children || []).some(ch => hasDiffMatch(ch, target));
 
   const isOpen = (key, defaultOpen = true) => printingAll || (expandedState[key] !== undefined ? expandedState[key] : defaultOpen);
   const toggleOpen = (key, defaultOpen = true) => {
@@ -238,6 +257,21 @@ export function createChecklistPanel({ store, identity, container }) {
     nameEl.className = `chk-node-title ${node.done ? 'done-text' : ''}`;
     nameEl.textContent = node.name;
 
+    const diffBtn = document.createElement('button');
+    diffBtn.type = 'button';
+    diffBtn.className = `chk-diff-pill ${node.difficulty || 'none'}`;
+    diffBtn.textContent = diffLabel(node.difficulty);
+    diffBtn.title = bi('ক্লিক করে সহজ / মধ্যম / কঠিন ট্যাগ দিন', 'Click to cycle Easy / Medium / Hard tag');
+    diffBtn.onclick = e => {
+      e.stopPropagation();
+      patchChecklist(d => {
+        const s = d.checklist.find(x => x.id === subject.id);
+        const t = s?.topics.find(x => x.id === topic.id);
+        if (t) t.subtopics = updateNestedNodes(t.subtopics, node.id, n => ({ ...n, difficulty: nextDiff(n.difficulty) }));
+      });
+      render();
+    };
+
     const strip = document.createElement('span');
     strip.className = `chk-strip tone-${tone(pct)}`;
     const fill = document.createElement('i');
@@ -248,7 +282,7 @@ export function createChecklistPanel({ store, identity, container }) {
     cnt.className = `chk-count status-${tone(pct)}`;
     cnt.textContent = `${num(p.done)}/${num(p.total)}`;
 
-    head.append(checkBtn, toggleBtn, nameEl, strip, cnt);
+    head.append(checkBtn, toggleBtn, nameEl, diffBtn, strip, cnt);
     card.appendChild(head);
 
     if (open) {
@@ -384,6 +418,20 @@ export function createChecklistPanel({ store, identity, container }) {
     nameEl.className = `chk-node-title ${topic.done ? 'done-text' : ''}`;
     nameEl.textContent = topic.name;
 
+    const diffBtn = document.createElement('button');
+    diffBtn.type = 'button';
+    diffBtn.className = `chk-diff-pill ${topic.difficulty || 'none'}`;
+    diffBtn.textContent = diffLabel(topic.difficulty);
+    diffBtn.title = bi('ক্লিক করে সহজ / মধ্যম / কঠিন ট্যাগ দিন', 'Click to cycle Easy / Medium / Hard tag');
+    diffBtn.onclick = e => {
+      e.stopPropagation();
+      patchChecklist(d => {
+        const t = d.checklist.find(x => x.id === subject.id)?.topics.find(x => x.id === topic.id);
+        if (t) t.difficulty = nextDiff(t.difficulty);
+      });
+      render();
+    };
+
     const strip = document.createElement('span');
     strip.className = `chk-strip tone-${tone(pct)}`;
     const fill = document.createElement('i');
@@ -394,7 +442,7 @@ export function createChecklistPanel({ store, identity, container }) {
     cnt.className = `chk-count status-${tone(pct)}`;
     cnt.textContent = `${num(p.done)}/${num(p.total)}`;
 
-    head.append(checkBtn, toggleBtn, badge, nameEl, strip, cnt);
+    head.append(checkBtn, toggleBtn, badge, nameEl, diffBtn, strip, cnt);
     card.appendChild(head);
 
     if (open) {
@@ -486,27 +534,54 @@ export function createChecklistPanel({ store, identity, container }) {
     hostEl.innerHTML = `<div class="chk-wizard"><p class="muted">${bi('পাঠ্যবই ও প্রশ্নের ধরন লোড হচ্ছে…', 'Loading textbook & question pattern packs…')}</p></div>`;
     let selCur = studentCurriculum;
     let selCls = studentClassNo;
+    let selGrp = studentGroup ? normalizeGroup(studentGroup) : '';
     let incBook = true;
     let incPattern = true;
     const suggestions = await suggestStudentSubjects({
       data: store.data,
       routines: store.routines,
       curriculum: selCur,
-      classNo: selCls
+      classNo: selCls,
+      group: selCls >= 9 ? selGrp : ''
     });
     const selectedSet = new Set(suggestions.map(s => s.name));
+    let lastContextKey = `${selCur}:${selCls}:${selCls >= 9 ? selGrp : ''}`;
 
     const paintWizard = async () => {
       hostEl.innerHTML = '';
       const box = document.createElement('div');
       box.className = 'chk-wizard';
 
+      const curContextKey = `${selCur}:${selCls}:${selCls >= 9 ? selGrp : ''}`;
+      const curSuggestions = await suggestStudentSubjects({
+        data: store.data,
+        routines: store.routines,
+        curriculum: selCur,
+        classNo: selCls,
+        group: selCls >= 9 ? selGrp : ''
+      });
+      if (curContextKey !== lastContextKey) {
+        selectedSet.clear();
+        curSuggestions.forEach(s => selectedSet.add(s.name));
+        lastContextKey = curContextKey;
+      }
+
       const head = document.createElement('div');
       head.className = 'chk-wizard-head';
+      head.style.display = 'flex';
+      head.style.justifyContent = 'space-between';
+      head.style.alignItems = 'flex-start';
+      head.style.gap = '10px';
       head.innerHTML = bi(
         '<div><strong>📚 বই ও প্রশ্নের ধরন থেকে স্বয়ংক্রিয় সিলেবাস তৈরি</strong><small class="muted">পুরোনো কোনো টিক-চিহ্ন মুছবে না — শুধু নতুন অধ্যায় ও প্রশ্নের ধরন নিরাপদে যোগ হবে।</small></div>',
         '<div><strong>📚 Auto-Build Syllabus from Books & Patterns</strong><small class="muted">Your existing ticks remain safe — only missing chapters and patterns are merged in.</small></div>'
       );
+      const wizGuideBtn = document.createElement('button');
+      wizGuideBtn.type = 'button';
+      wizGuideBtn.className = 'spt-inline-help-btn';
+      wizGuideBtn.textContent = bi('❓ গাইড', '❓ Guide');
+      wizGuideBtn.onclick = () => openGuideModal({ context: 'workspace', initialCat: 'workspace' });
+      head.appendChild(wizGuideBtn);
 
       const controls = document.createElement('div');
       controls.className = 'chk-wizard-grid';
@@ -535,6 +610,27 @@ export function createChecklistPanel({ store, identity, container }) {
       clsSel.onchange = () => { selCls = Number(clsSel.value); paintWizard(); };
       clsLbl.appendChild(clsSel);
 
+      controls.append(curLbl, clsLbl);
+
+      const groupOptions = getGroupOptionsForClass(selCur, selCls);
+      if (groupOptions.length) {
+        if (!groupOptions.some(g => g.id === selGrp)) selGrp = groupOptions[0].id;
+        const grpLbl = document.createElement('label');
+        grpLbl.textContent = bi('বিভাগ / গ্রুপ (৯ম–১০ম)', 'Stream / Group (9–10)');
+        const grpSel = document.createElement('select');
+        grpSel.className = 'spt-input';
+        groupOptions.forEach(g => {
+          const o = document.createElement('option');
+          o.value = g.id;
+          o.textContent = bi(g.nameBn, g.nameEn);
+          o.selected = g.id === selGrp;
+          grpSel.appendChild(o);
+        });
+        grpSel.onchange = () => { selGrp = grpSel.value; paintWizard(); };
+        grpLbl.appendChild(grpSel);
+        controls.appendChild(grpLbl);
+      }
+
       const trackBox = document.createElement('div');
       trackBox.className = 'chk-wizard-tracks';
       const mkCheck = (label, checked, onChange) => {
@@ -550,15 +646,6 @@ export function createChecklistPanel({ store, identity, container }) {
         mkCheck(bi('📖 অফিশিয়াল বইয়ের পাঠ (Chapters)', '📖 Official Textbook Chapters'), incBook, v => { incBook = v; }),
         mkCheck(bi('🎯 প্রশ্নের ধরন (2nd Paper Grammar / CQ-MCQ)', '🎯 Question Patterns (Grammar / CQ-MCQ)'), incPattern, v => { incPattern = v; })
       );
-
-      controls.append(curLbl, clsLbl);
-
-      const curSuggestions = await suggestStudentSubjects({
-        data: store.data,
-        routines: store.routines,
-        curriculum: selCur,
-        classNo: selCls
-      });
 
       const subjWrap = document.createElement('div');
       subjWrap.className = 'chk-wizard-subjs';
@@ -597,6 +684,7 @@ export function createChecklistPanel({ store, identity, container }) {
             draft: draftCopy,
             curriculum: selCur,
             classNo: selCls,
+            group: selCls >= 9 ? selGrp : '',
             subjectName: subjName,
             includeBook: incBook,
             includePattern: incPattern
@@ -672,9 +760,12 @@ export function createChecklistPanel({ store, identity, container }) {
       openAutoLoadWizard(wizHost);
     }
 
-    // Track Filter Bar + Add Custom Subject Bar
+    // Track Filter + Teacher Difficulty Tag Filter + Add Subject Bar
     const controlRow = document.createElement('div');
     controlRow.className = 'chk-control-bar no-print';
+
+    const filtersWrap = document.createElement('div');
+    filtersWrap.className = 'chk-filters-wrap';
 
     const filterPills = document.createElement('div');
     filterPills.className = 'chk-filter-pills';
@@ -691,11 +782,30 @@ export function createChecklistPanel({ store, identity, container }) {
       filterPills.appendChild(b);
     });
 
+    const diffPills = document.createElement('div');
+    diffPills.className = 'chk-filter-pills';
+    [
+      ['all', bi('সব মান', 'All Levels')],
+      ['easy', bi('🟢 সহজ', '🟢 Easy')],
+      ['medium', bi('🟡 মধ্যম', '🟡 Med')],
+      ['hard', bi('🔴 কঠিন', '🔴 Hard')]
+    ].forEach(([id, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `tab chk-diff-filter ${id} ${diffFilter === id ? 'on' : ''}`;
+      b.textContent = label;
+      b.onclick = () => { diffFilter = id; render(); };
+      diffPills.appendChild(b);
+    });
+
+    filtersWrap.append(filterPills, diffPills);
+
     const addSubjectBox = document.createElement('div');
     addSubjectBox.className = 'chk-add-subj-box';
     const subSel = document.createElement('select');
     subSel.className = 'spt-input';
-    const presetSubjects = [...new Set([...CHECKLIST_SUBJECTS, 'বাংলা ১ম পত্র', 'বাংলা ২য় পত্র', 'ইংরেজি ১ম পত্র', 'ইংরেজি ২য় পত্র', 'আরবি ১ম পত্র', 'আরবি ২য় পত্র'])];
+    const streamSubjects = getDefaultSubjectsForStudent({ curriculum: studentCurriculum, classNo: studentClassNo, group: studentGroup });
+    const presetSubjects = [...new Set([...streamSubjects, ...CHECKLIST_SUBJECTS, 'বাংলা ১ম পত্র', 'বাংলা ২য় পত্র', 'ইংরেজি ১ম পত্র', 'ইংরেজি ২য় পত্র', 'আরবি ১ম পত্র', 'আরবি ২য় পত্র'])];
     presetSubjects.forEach(name => {
       const o = document.createElement('option');
       o.value = name; o.textContent = labelBuiltIn(name);
@@ -731,6 +841,7 @@ export function createChecklistPanel({ store, identity, container }) {
         draft: copy,
         curriculum: studentCurriculum,
         classNo: studentClassNo,
+        group: studentGroup,
         subjectName: name,
         includeBook: true,
         includePattern: true
@@ -741,7 +852,7 @@ export function createChecklistPanel({ store, identity, container }) {
     };
 
     addSubjectBox.append(subSel, customSubInput, addSubBtn);
-    controlRow.append(filterPills, addSubjectBox);
+    controlRow.append(filtersWrap, addSubjectBox);
     root.appendChild(controlRow);
 
     if (!subjects.length) {
@@ -826,6 +937,7 @@ export function createChecklistPanel({ store, identity, container }) {
               draft: copy,
               curriculum: studentCurriculum,
               classNo: studentClassNo,
+              group: studentGroup,
               subjectName: subject.name,
               includeBook: true,
               includePattern: true
@@ -908,7 +1020,9 @@ export function createChecklistPanel({ store, identity, container }) {
           }));
         }
 
-        const visibleTopics = (subject.topics || []).filter(t => trackFilter === 'all' || (t.track || 'book') === trackFilter);
+        const visibleTopics = (subject.topics || []).filter(t =>
+          (trackFilter === 'all' || (t.track || 'book') === trackFilter) && hasDiffMatch(t, diffFilter)
+        );
         const topicsList = document.createElement('div');
         topicsList.className = 'chk-topics-list';
         if (!visibleTopics.length) {

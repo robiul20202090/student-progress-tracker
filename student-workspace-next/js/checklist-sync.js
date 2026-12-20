@@ -4,9 +4,11 @@
  * across Weekly Report, Checklist, Syllabus Progress, Routine Editor, and Exams.
  */
 import { CHECKLIST_SUBJECTS, DAYS } from './constants.js?v=stage1-1';
-import { makeId } from './model.js?v=stage2-3';
+import { makeId } from './model.js?v=stage2-4';
 import {
   CurriculumDB,
+  detectPaperNo,
+  getDefaultSubjectsForStudent,
   normalizeCurriculum,
   normalizeText,
   parseClassNo
@@ -89,6 +91,7 @@ export async function mergeSubjectFromCurriculum({
   draft,
   curriculum = 'madrasa',
   classNo = 1,
+  group = '',
   subjectName,
   includeBook = true,
   includePattern = true,
@@ -97,9 +100,16 @@ export async function mergeSubjectFromCurriculum({
   await CurriculumDB.init();
   const cur = normalizeCurriculum(curriculum);
   const cls = parseClassNo(classNo);
-  const loaded = await CurriculumDB.loadClassEdition({ curriculum: cur, classNo: cls });
+  const loaded = await CurriculumDB.loadClassEdition({ curriculum: cur, classNo: cls, group: cls >= 9 ? group : '' });
   const subjectKey = CurriculumDB.resolveSubjectKey(subjectName) || normalizeText(subjectName) || 'other';
-  const matchedBook = loaded.books?.find(b => b.subjectKey === subjectKey) || null;
+  const wantedPaper = detectPaperNo(subjectName);
+  const normSubj = normalizeText(subjectName);
+  const matchedBook = loaded.books?.find(b => normalizeText(b.bookTitle) === normSubj)
+    || (wantedPaper
+      ? loaded.books?.find(b => b.subjectKey === subjectKey && (b.paper || detectPaperNo(b.bookTitle)) === wantedPaper)
+      : null)
+    || loaded.books?.find(b => b.subjectKey === subjectKey)
+    || null;
 
   let subject = draft.checklist.find(s => normalizeText(s.name) === normalizeText(subjectName));
   if (!subject) {
@@ -160,11 +170,11 @@ export async function mergeSubjectFromCurriculum({
 /**
  * Collects unique subjects from the student's active routine, saved curriculum books, and existing checklist.
  */
-export async function suggestStudentSubjects({ data, routines = [], curriculum = 'madrasa', classNo = 1 }) {
+export async function suggestStudentSubjects({ data, routines = [], curriculum = 'madrasa', classNo = 1, group = '' }) {
   await CurriculumDB.init();
   const cur = normalizeCurriculum(curriculum);
   const cls = parseClassNo(classNo);
-  const loaded = await CurriculumDB.loadClassEdition({ curriculum: cur, classNo: cls });
+  const loaded = await CurriculumDB.loadClassEdition({ curriculum: cur, classNo: cls, group: cls >= 9 ? group : '' });
 
   const out = [];
   const seen = new Set();
@@ -182,6 +192,7 @@ export async function suggestStudentSubjects({ data, routines = [], curriculum =
   }
   (data?.checklist || []).forEach(s => push(s.name, 'চেকলিস্ট'));
   (loaded.books || []).forEach(b => push(b.bookTitle, 'পাঠ্যবই'));
+  getDefaultSubjectsForStudent({ curriculum: cur, classNo: cls, group }).forEach(sub => push(sub, 'প্রস্তাবিত'));
   if (!out.length) {
     CHECKLIST_SUBJECTS.slice(0, 8).forEach(sub => push(sub, 'সাধারণ'));
   }
