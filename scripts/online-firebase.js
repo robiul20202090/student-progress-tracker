@@ -156,7 +156,11 @@ async function ensureFirebase() {
           import(FIREBASE_SDK_URLS.auth),
           import(FIREBASE_SDK_URLS.firestore)
         ]);
-        app = appMod.getApps?.().length ? appMod.getApps()[0] : appMod.initializeApp(FIREBASE_CONFIG);
+        const isNativeAndroid = Boolean(globalThis.Capacitor?.isNativePlatform?.() && globalThis.SPTNativeFirebaseApiKey);
+        const firebaseConfig = isNativeAndroid
+          ? { ...FIREBASE_CONFIG, apiKey: globalThis.SPTNativeFirebaseApiKey }
+          : FIREBASE_CONFIG;
+        app = appMod.getApps?.().length ? appMod.getApps()[0] : appMod.initializeApp(firebaseConfig);
         auth = authMod.getAuth(app);
         db = dbMod.getFirestore(app);
         fbAuth = authMod;
