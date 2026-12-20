@@ -74,8 +74,9 @@ let cloudState = {
 };
 
 const randomId = prefix => {
-  const bytes = crypto.getRandomValues(new Uint32Array(3));
-  return `${prefix}${Array.from(bytes).join('').replace(/\D/g, '').slice(0, 24)}`;
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return `${prefix}${hex}`;
 };
 const dashboard = () => window.SPTDashboard;
 const toast = (message, kind = 'success') => dashboard()?.toast?.(message, kind);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'student-progress-offline-v57-notify-widget';
+const CACHE_NAME = 'student-progress-offline-v58-security-hardened';
 const ROOT = './';
 const APP_SHELL = [
   ROOT, './index.html', './compare.html', './data-explorer.html', './manifest.json?v=mobile-final-2', './brand-logo.png', './pwa-icon-192-v2.png', './pwa-icon-512-v2.png', './pwa-icon-maskable-512-v2.png',
