@@ -1015,21 +1015,28 @@ async function signIn() {
       toast(teacherLocale() === 'en' ? 'Offline local mode is active. Native Google Sign-In requires google-services.json setup.' : 'অফলাইন স্থানীয় মোড চালু আছে; নেটিভ Google সাইন-ইনের জন্য Firebase SHA-1 সেটআপ প্রয়োজন।', 'error');
       return;
     }
+    let authStep = 'init';
     try {
       setStatus('wait', t(teacherLocale(), 'saving'));
+      authStep = 'firebase-sdk';
       const sdk = await ensureFirebase();
+      authStep = 'native-google';
       const res = await globalThis.SPTNativeGoogleAuth();
+      authStep = 'token';
       if (!res?.idToken) throw new Error('missing-id-token');
+      authStep = 'web-credential';
       const cred = sdk.fbAuth.GoogleAuthProvider.credential(res.idToken);
       await sdk.fbAuth.signInWithCredential(sdk.auth, cred);
     } catch (error) {
-      console.error('Native Google sign-in failed', error);
+      console.error('Native Google sign-in failed at', authStep, error);
       setStatus(user ? cloudState.kind : 'offline');
-      const msg = String(error?.message || error || '');
-      const needsConfig = /DEVELOPER_ERROR|10|no\s+google|missing/i.test(msg);
+      const code = String(error?.code || '').trim();
+      const msg = String(error?.message || error || '').trim();
+      const detail = [authStep, code || msg.slice(0, 90)].filter(Boolean).join(': ');
+      const needsConfig = /DEVELOPER_ERROR|10|no\s+google|missing/i.test(`${code} ${msg}`);
       toast(needsConfig
-        ? (teacherLocale() === 'en' ? 'Add this APK SHA-1 & google-services.json in Firebase Console to enable Google Sign-In. Local mode & Guardian rooms remain active.' : 'অ্যাপে Google সাইন-ইন চালু করতে Firebase Console-এ APK-এর SHA-1 ও google-services.json যুক্ত করুন। স্থানীয় মোড ও অভিভাবক রুম চালু আছে।')
-        : (teacherLocale() === 'en' ? 'Google Sign-In cancelled or failed. Local data is safe.' : 'Google সাইন-ইন সম্পন্ন হয়নি। স্থানীয় তথ্য নিরাপদে আছে।'), 'error');
+        ? (teacherLocale() === 'en' ? `Add this APK SHA-1 & google-services.json in Firebase Console (${detail}). Local mode & Guardian rooms remain active.` : `অ্যাপে Google সাইন-ইন চালু করতে Firebase Console-এ APK-এর SHA-1 ও google-services.json যুক্ত করুন (${detail})। স্থানীয় মোড ও অভিভাবক রুম চালু আছে।`)
+        : (teacherLocale() === 'en' ? `Google Sign-In failed (${detail}). Local data is safe.` : `Google সাইন-ইন সম্পন্ন হয়নি (${detail})। স্থানীয় তথ্য নিরাপদে আছে।`), 'error');
     }
     return;
   }
