@@ -918,6 +918,25 @@ const downloadCloudBackup = remote => {
   );
   return true;
 };
+const saveSilentSafetyBackup = (kind, payload) => {
+  try {
+    if (!payload) return;
+    localStorage.setItem('spt-sync-safety-backup-v1', JSON.stringify({
+      kind,
+      savedAt: Date.now(),
+      payload
+    }));
+  } catch { /* ignore quota */ }
+};
+const downloadCloudBackup = remote => {
+  if (!remote) return false;
+  saveExportFile(
+    `student-progress-cloud-backup-${new Date().toISOString().slice(0, 10)}.json`,
+    JSON.stringify(remote, null, 2),
+    'application/json'
+  );
+  return true;
+};
 const downloadLocalBackup = () => {
   const payload = full();
   if (!payload) return false;
@@ -933,7 +952,7 @@ function promptCloudConflictDecision({ local, remote, localChanged, en }) {
   const body = document.getElementById('modalBody');
   const ls = summarizePayload(local);
   const rs = summarizePayload(remote);
-  if (!modal || !body) return Promise.resolve('later');
+  if (!modal || !body) return Promise.resolve({ choice: 'later', exportFile: false });
 
   const timeFmt = ms => (ms ? dateText(ms, en ? 'en' : 'bn') : (en ? 'Unknown' : 'অজানা'));
   return new Promise(resolve => {
@@ -941,10 +960,11 @@ function promptCloudConflictDecision({ local, remote, localChanged, en }) {
     const done = choice => {
       if (settled) return;
       settled = true;
+      const exportFile = Boolean(body.querySelector('#syncExportBackupCheck')?.checked);
       modal.removeEventListener('close', onClose);
       if (modal.open) modal.close();
       body.innerHTML = '';
-      resolve(choice);
+      resolve({ choice, exportFile });
     };
     const onClose = () => done('later');
     modal.addEventListener('close', onClose);
@@ -964,6 +984,7 @@ function promptCloudConflictDecision({ local, remote, localChanged, en }) {
         <button type="button" class="btn outline" data-sync-choice="local">📱 ${en ? 'Keep This Device & Upload to Cloud' : 'এই ডিভাইসের তথ্য রাখুন ও ক্লাউডে আপলোড করুন'}</button>
         <button type="button" class="btn outline" data-sync-choice="cloud">☁️ ${en ? 'Replace Device with Cloud Copy' : 'ক্লাউডের কপি এই ডিভাইসে আনুন'}</button>
       </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--muted);cursor:pointer"><input type="checkbox" id="syncExportBackupCheck"><span>${en ? 'Also export a JSON backup file before syncing (optional)' : 'সিঙ্কের আগে JSON ব্যাকআপ ফাইল শেয়ার/ডাউনলোড করুন (ঐচ্ছিক)'}</span></label>
       <footer style="display:flex;justify-content:flex-end;margin-top:10px">
         <button type="button" class="mini-add" data-sync-choice="later">${en ? 'Decide Later' : 'পরে সিদ্ধান্ত নেব'}</button>
       </footer>
@@ -1059,7 +1080,7 @@ async function syncOnLogin() {
         } else {
           const localChanged = !baseFingerprint || localFingerprint !== baseFingerprint;
           const en = teacherLocale() === 'en';
-          const choice = await promptCloudConflictDecision({ local, remote, localChanged, en });
+          const { choice, exportFile } = await promptCloudConflictDecision({ local, remote, localChanged, en });
           const warnStorageIfFull = res => {
             if (res && !res.ok) {
               toast(en
@@ -1068,19 +1089,27 @@ async function syncOnLogin() {
             }
           };
           if (choice === 'merge') {
-            downloadLocalBackup();
+            saveSilentSafetyBackup('before-merge-local', local);
+            if (exportFile) downloadLocalBackup();
             const merged = mergeCloudAndLocalPayloads(local, remote);
             warnStorageIfFull(applyCloudPayloadToStorage(merged));
             await push();
-            toast(en ? 'Merged device & cloud data safely.' : 'এই ডিভাইস ও ক্লাউডের তথ্য নিরাপদে মার্জ হয়েছে।');
+            if (cloudState.kind === 'ok') toast(en ? 'Merged device & cloud data safely.' : 'এই ডিভাইস ও ক্লাউডের তথ্য নিরাপদে মার্জ হয়েছে।');
           } else if (choice === 'cloud') {
-            downloadLocalBackup();
+            saveSilentSafetyBackup('before-cloud-replace-local', local);
+            if (exportFile) downloadLocalBackup();
             warnStorageIfFull(applyCloudPayloadToStorage(remote));
+            try {
+              localStorage.setItem(SYNC_FINGERPRINT_KEY, remoteFingerprint);
+              localStorage.setItem(LAST_CLOUD_SYNC_AT_KEY, String(Date.now()));
+              clearLocalDirty();
+            } catch { /* ignore */ }
             toast(en ? 'Cloud backup restored to this device.' : 'ক্লাউড ব্যাকআপ এই ডিভাইসে পুনরুদ্ধার হয়েছে।');
           } else if (choice === 'local') {
-            downloadCloudBackup(remote);
+            saveSilentSafetyBackup('before-local-overwrite-cloud', remote);
+            if (exportFile) downloadCloudBackup(remote);
             await push();
-            toast(en ? 'Kept this device data and uploaded to cloud.' : 'এই ডিভাইসের তথ্য রেখে ক্লাউডে আপলোড হয়েছে।');
+            if (cloudState.kind === 'ok') toast(en ? 'Kept this device data and uploaded to cloud.' : 'এই ডিভাইসের তথ্য রেখে ক্লাউডে আপলোড হয়েছে।');
           } else {
             try { sessionStorage.setItem('spt-cloud-conflict-snoozed', '1'); } catch { /* ignore */ }
             conflictSkipped = true;

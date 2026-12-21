@@ -1,12 +1,12 @@
 ﻿{
     "url":  "downloads/student-progress-tracker.apk",
     "fileName":  "student-progress-tracker.apk",
-    "version":  "1.0.8",
+    "version":  "1.0.9",
     "certSha256":  "0537ded1b127342207bada2ee69b915b4d36451772fb1b0c4f866c2729494065",
     "sizeMB":  4.64,
-    "builtAt":  "2026-12-20T23:14:16.1463147+06:00",
-    "sha256":  "c7849c822ae00de640cd6ff63083e3133115ee2b692022f58f840324918b475e",
+    "builtAt":  "2026-12-21T18:58:58.1456568+06:00",
+    "sha256":  "c5d9a3c349246b354f18cc8d42f341191eb0a557c913419d8d985427a2cb17fc",
     "certSha1":  "2d057cb70b8f310a1fd099222f4496bacfa85b63",
-    "versionCode":  108,
-    "sizeBytes":  4861617
+    "versionCode":  109,
+    "sizeBytes":  4861996
 }

@@ -377,7 +377,8 @@ export function estimateUtf8Bytes(value) {
 }
 
 export async function pushTeacherAndGuardianSnapshots({ sdk, uid, payload }) {
-  const docBody = { ownerUid: uid, savedAt: new Date().toISOString(), payload };
+  const nowIso = new Date().toISOString();
+  const docBody = { ownerUid: uid, savedAt: nowIso, updatedAt: nowIso, payload };
   const byteSize = estimateUtf8Bytes(docBody);
   if (byteSize > MAX_FIRESTORE_PAYLOAD_BYTES) {
     const err = new Error(`Cloud backup size (${Math.round(byteSize / 1024)} KB) exceeds safe Firestore 1 MB limit`);
