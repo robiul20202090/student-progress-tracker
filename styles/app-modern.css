@@ -1282,7 +1282,16 @@ body.entry-gated #appBottomNav {
   .palette-choice-wrap,
   .header-theme-group,
   .quick-att-all-btn,
-  .batch-topic-actions {
+  .batch-topic-actions,
+  .batch-nav-lab {
     display: none !important;
   }
+}
+
+/* Android WebView GPU safety: replace live backdrop-blur with solid paper on native APK */
+html[data-native-app="true"] .app-header,
+html[data-native-app="true"] .app-bottom-nav:not([hidden]) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--paper) !important;
 }

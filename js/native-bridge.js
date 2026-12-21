@@ -171,6 +171,11 @@ function initBackButton() {
   if (!App?.addListener) return;
   let lastBackAt = 0;
   App.addListener('backButton', ({ canGoBack }) => {
+    const pickerModal = document.querySelector('[data-spt-curriculum-modal]');
+    if (pickerModal) {
+      pickerModal.querySelector('.spt-curriculum-close')?.click();
+      return;
+    }
     const openDialog = document.querySelector('dialog[open]');
     if (openDialog) {
       openDialog.close?.();

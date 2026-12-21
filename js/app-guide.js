@@ -122,10 +122,10 @@ export const GUIDE_SECTIONS = [
     id: 'batch-sheets',
     cat: 'batches',
     tourId: 'dash-batches',
-    titleBn: '৭. ব্যাচ ক্লাস শিট, উপস্থিতি ও মাসিক ফি',
-    titleEn: '7. Batch Class Sheets, 1-Tap Attendance & Monthly Fees',
-    summaryBn: 'একই সাথে একাধিক শিক্ষার্থীর ব্যাচ তৈরি করে মাসিক ক্লাস শিট, ১-ট্যাপ উপস্থিতি, গ্রুপ পড়ানো ও ব্যক্তিগত ফি রেকর্ড পরিচালনা করুন। ড্যাশবোর্ডের পূর্ণ শিক্ষার্থীকেও ব্যাচে যুক্ত করা যায়।',
-    summaryEn: 'Manage group batches with a shared Monthly Class Sheet, 1-tap attendance, topic tracking synced cleanly, and private monthly fee ledgers.',
+    titleBn: '৭. ব্যাচ ক্লাস শিট, উপস্থিতি, ক্লাস টেস্ট ও মাসিক ফি',
+    titleEn: '7. Batch Class Sheets, 1-Tap Attendance, Class Tests & Fees',
+    summaryBn: 'একই সাথে একাধিক শিক্ষার্থীর ব্যাচ তৈরি করে মাসিক ক্লাস শিট, ১-ট্যাপ উপস্থিতি, ক্লাস টেস্ট/মেধাক্রম এবং ১-ট্যাপ ফি ও বকেয়া রিমাইন্ডার পরিচালনা করুন।',
+    summaryEn: 'Manage group batches with a fast Monthly Class Sheet, 1-tap attendance, Class Test (CT) rankings, and 1-tap fee & due reminder tools.',
     exampleBn: 'ক্লাসে ঢুকেই উপস্থিতির ঘরে "✓ সবাই উপস্থিত" চাপুন এবং শুধু যে ১–২ জন অনুপস্থিত বা দেরি করেছে তাদের বদলান—১০ সেকেন্ডে পুরো ব্যাচের হাজিরা হয়ে যাবে!',
     exampleEn: 'Example: Tap "✓ All Present" for the day, then adjust only the 1–2 absent or late learners—takes 10 seconds instead of marking everyone manually.',
     bestBn: 'রুটিন বদলালে আগে লেখা ক্লাস নষ্ট হয় না; নতুন মাসে রুটিন চালু করতে চাইলে ক্লাস শিট থেকে "প্রয়োগ করুন" চাপুন।'
@@ -263,12 +263,12 @@ export const TOUR_SCENES = {
     steps: [
       {
         selector: '.batch-tabs',
-        titleBn: '৪টি ব্যাচ বিভাগ',
-        titleEn: '4 Batch Tabs',
-        bodyBn: 'এখান থেকে মাসিক ক্লাস শিট, শিক্ষার্থী ও উপস্থিতি, মাসিক ফি এবং গ্রাফিক্যাল সারসংক্ষেপ দেখা যাবে।',
-        bodyEn: 'Switch between Monthly Class Sheet, Learners & Attendance, Monthly Fees, and Summary Charts.',
-        tipBn: 'সারসংক্ষেপ ট্যাবে মাসের উপস্থিতি হার ও প্রাপ্য-বকেয়া ফির চার্ট দেখা যায়।',
-        tipEn: 'Check Summary for automated monthly attendance and fee collection charts.'
+        titleBn: '৫টি ব্যাচ বিভাগ (গ্রিড / স্ক্রল প্রিভিউ)',
+        titleEn: '5 Batch Tabs (Grid / Scroll Preview)',
+        bodyBn: 'এখান থেকে মাসিক ক্লাস শিট, শিক্ষার্থী ও উপস্থিতি, মাসিক ফি, ক্লাস টেস্ট (CT) এবং মাসিক হাইলাইট দেখা যাবে। উপরের ট্যাব ভিউ থেকে সব ৫ ট্যাব একসাথে বা ১-সারি স্ক্রল পরীক্ষা করতে পারবেন।',
+        bodyEn: 'Switch between Monthly Class Sheet, Learners & Attendance, Monthly Fees, Class Tests (CT), and Monthly Highlight.',
+        tipBn: 'উপস্থিতি, বকেয়া ফি ও ক্লাস টেস্টের গড়-মেধাক্রম স্বয়ংক্রিয়ভাবে মাসিক হাইলাইটে যুক্ত হয়।',
+        tipEn: 'Attendance, fee dues, and Class Test ranks automatically roll into Monthly Highlight.'
       },
       {
         selector: '.quick-att-all-btn',

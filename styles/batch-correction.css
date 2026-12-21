@@ -1,7 +1,199 @@
-/* Batch correction direction: retain the existing warm paper-and-teal teacher ledger; expose clear individual-style routine controls and readable monthly summaries without dense score grids. */
-.batch-routine-controls{grid-column:1/-1;display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:11px;border:1px solid #d7e7df;border-radius:12px;background:#f0f7f3}.batch-routine-controls label{display:grid;gap:4px;color:#55716a;font-weight:700;font-size:12px}.batch-routine-controls select{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:#fff;color:var(--ink)}
-.fee-summary-rich{align-items:center}.fee-summary .received-total{display:grid;gap:1px;background:#143c35;color:#fff;border-radius:12px;padding:8px 12px}.fee-summary .received-total b{font-size:11px;font-weight:600}.fee-summary .received-total strong{font:700 18px "DM Sans",sans-serif}.fee-summary .expected-total{background:#e8f0eb;color:#305f55}
-.routine-library-top{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.routine-library-top label{flex:1;min-width:180px}.routine-chip-editor{margin-top:13px}.routine-day-toggle{color:#254d45}.routine-subject-chips{display:flex;gap:5px;flex-wrap:wrap;min-height:27px;margin:8px 0}.routine-subject-chips span{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;background:#e5f1ea;border-radius:999px;color:#245b4d;font-size:12px;font-weight:700}.routine-subject-chips button{border:0;background:transparent;color:#8b443c;font-size:16px;line-height:1;padding:0;cursor:pointer}.routine-subject-chips em{color:#89948f;font-style:normal;font-size:12px}.routine-subject-add{display:grid;grid-template-columns:1fr 1fr auto;gap:5px}.routine-subject-add select,.routine-subject-add input{border:1px solid var(--line);border-radius:8px;padding:7px;min-width:0;background:#fff}
-.summary-head{margin-bottom:15px}.summary-chart-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}.summary-card{padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff}.summary-card header p{margin:0 0 4px;color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.06em}.summary-card header h3{margin:0;font:700 21px "Noto Serif Bengali",serif}.summary-card header>strong{display:block;margin-top:11px;color:var(--teal);font:700 34px "DM Sans",sans-serif}.summary-card header small{display:block;color:var(--muted);margin-top:2px}.attendance-chart{display:grid;gap:10px;margin-top:17px;max-height:470px;overflow:auto;padding-right:4px}.attendance-chart-row{display:grid;grid-template-columns:minmax(115px,1fr) minmax(110px,1.5fr) 48px;gap:8px;align-items:center}.attendance-chart-row b,.attendance-chart-row span{display:block}.attendance-chart-row b{font-size:13px}.attendance-chart-row span{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chart-track{height:10px;background:#edf1ee;border-radius:999px;overflow:hidden}.chart-track i{display:block;height:100%;border-radius:999px}.attendance-fill{background:linear-gradient(90deg,#da6a5d,#dca74e 52%,#4d9d73)}.payment-fill{background:linear-gradient(90deg,#dba156,#4c9b71)}.attendance-chart-row>strong{font:700 12px "DM Sans",sans-serif;text-align:right;color:#315f54}.payment-meter{margin:21px 0 15px}.chart-track.large{height:16px}.meter-key{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#63766f;font-size:12px}.meter-key b{color:#23584a}.paid-dot{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:#4c9b71}.payment-breakdown{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.payment-breakdown div{padding:10px;border-radius:11px;background:#f3f6f3}.payment-breakdown span,.payment-breakdown strong{display:block}.payment-breakdown span{color:#697971;font-size:12px}.payment-breakdown strong{margin-top:2px;color:#264f46}.chart-empty{margin-top:16px;padding:20px;border-radius:12px;background:#f4f0e8;color:#726e63;text-align:center}
-@media print{body.batch-print-complete .batch-routine-controls,body.batch-print-blank .batch-routine-controls{display:none!important}}
-@media(max-width:850px){.batch-routine-controls{align-items:stretch}.batch-routine-controls label{width:100%}.routine-subject-add{grid-template-columns:1fr 1fr auto}.summary-chart-grid{grid-template-columns:1fr}.attendance-chart-row{grid-template-columns:1fr 1.25fr 42px}.summary-card{padding:15px}.fee-summary .received-total{width:100%}}
+/* Batch workspace overhaul: icon+color 5-tab grid/scroll switcher, collapsed week accordions, holiday/extra tags, 1-tap fee pills, MFS, and Class Test (CT) cards. */
+.batch-routine-controls{grid-column:1/-1;display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:11px;border:1px solid color-mix(in srgb,var(--teal) 24%,var(--line));border-radius:12px;background:var(--accent-soft)}
+.batch-routine-controls label{display:grid;gap:4px;color:var(--muted);font-weight:700;font-size:12px}
+.batch-routine-controls select{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--surface);color:var(--ink)}
+.batch-hero-actions{display:flex;gap:7px;flex-wrap:wrap}
+
+/* Testing Phase Layout Switcher */
+.batch-nav-lab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:7px 10px;border:1px dashed color-mix(in srgb,var(--teal) 35%,var(--line));border-radius:12px;background:var(--paper)}
+.batch-nav-lab-label{font-size:12px;font-weight:700;color:var(--teal)}
+.batch-nav-lab-pills{display:flex;flex-wrap:wrap;gap:6px}
+.batch-nav-lab-pills .mini-add.active,.fee-filter-pills .mini-add.active,.exam-pick-chip.active,.exam-abs-btn.active,.holiday-toggle-btn.active{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+
+/* 5-Tab Bar: Grid (All Visible Default) + Scroll (Classic Pill Strip) */
+.batch-tabs{padding:7px;border-radius:16px;margin:0 0 16px}
+.batch-tabs-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.batch-tabs-scroll{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin}
+.batch-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:11px;padding:10px 10px;font-weight:700;font-size:13px;line-height:1.2;min-width:0;position:relative;transition:transform .12s ease,background-color .15s ease}
+.batch-tabs-scroll .batch-tab{flex:0 0 auto;min-width:max-content;padding:10px 13px}
+.batch-tab-ico{font-size:15px;line-height:1;flex:0 0 auto}
+.batch-tab-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.batch-tab-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--teal) 14%,var(--surface));color:var(--teal)}
+.batch-tab.active{background:var(--surface);box-shadow:var(--shadow-sm)}
+.batch-tab.tone-teal.active{border-color:color-mix(in srgb,var(--teal) 50%,var(--line));color:var(--teal)}
+.batch-tab.tone-blue.active{border-color:color-mix(in srgb,#2b6cb0 50%,var(--line));color:#2b6cb0}
+.batch-tab.tone-amber.active{border-color:color-mix(in srgb,#b7791f 55%,var(--line));color:#9c5b08}
+.batch-tab.tone-indigo.active{border-color:color-mix(in srgb,#5a67d8 55%,var(--line));color:#4c51bf}
+.batch-tab.tone-leaf.active{border-color:color-mix(in srgb,var(--leaf) 55%,var(--line));color:var(--leaf)}
+
+/* Month Stepper & Today Focus Strip */
+.month-stepper{display:flex;align-items:center;gap:4px}
+.month-step-btn{padding:7px 9px !important;font-size:12px !important}
+.batch-today-focus{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:13px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 45%,var(--line));background:linear-gradient(135deg,var(--accent-soft) 0%,var(--surface) 100%);box-shadow:var(--shadow-sm)}
+.batch-today-focus.is-holiday{border-color:color-mix(in srgb,var(--amber) 50%,var(--line));background:var(--warn-bg)}
+.batch-today-focus small{display:block;font-size:11.5px;font-weight:700;color:var(--teal)}
+.batch-today-focus strong{display:block;font-size:16px;margin:2px 0}
+.batch-today-focus span{display:block;font-size:12px;color:var(--muted)}
+.batch-today-focus-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* Week Accordions & Date Controls (GPU-friendly containment) */
+.week-block,.fee-row,.member-row,.exam-score-row{contain:layout style}
+.week-block-trigger{cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;user-select:none}
+.week-block-trigger>div:first-child span{display:block;font-weight:800;font-size:15px}
+.week-meta-badges{display:flex;flex-wrap:wrap;gap:5px}
+.week-meta-pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.week-meta-pill.is-done{background:color-mix(in srgb,var(--leaf) 14%,var(--surface));border-color:color-mix(in srgb,var(--leaf) 40%,var(--line));color:var(--leaf)}
+.week-meta-pill.is-topic{background:color-mix(in srgb,var(--teal) 14%,var(--surface));border-color:color-mix(in srgb,var(--teal) 35%,var(--line));color:var(--teal)}
+.class-date.is-holiday-date{background:color-mix(in srgb,var(--warn-bg) 55%,var(--surface))}
+.badge-extra-day,.badge-holiday-day,.badge-extra-row{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}
+.badge-extra-day,.badge-extra-row{background:#e7f0ff;color:#2454a6}
+.badge-holiday-day{background:var(--warn-bg);color:var(--warn-ink)}
+.holiday-note-banner{margin:6px 0 0;padding:9px 11px;border-radius:10px;background:var(--warn-bg);color:var(--warn-ink);font-size:12.5px;font-weight:600}
+.share-absent-chip{border-color:color-mix(in srgb,var(--amber) 55%,var(--line)) !important;color:var(--warn-ink) !important;background:var(--warn-bg) !important}
+
+/* Member Roster Badges */
+.member-badges-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.member-chip{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--paper)}
+.member-chip.is-good{background:color-mix(in srgb,var(--leaf) 13%,var(--surface));border-color:color-mix(in srgb,var(--leaf) 40%,var(--line));color:var(--leaf)}
+.member-chip.is-mid{background:var(--warn-bg);border-color:color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--warn-ink)}
+.member-chip.is-low,.member-chip.is-warn{background:color-mix(in srgb,var(--red) 13%,var(--surface));border-color:color-mix(in srgb,var(--red) 40%,var(--line));color:var(--red)}
+.member-chip.is-none{color:var(--muted)}
+.btn-member-open{background:color-mix(in srgb,var(--teal) 12%,var(--surface)) !important;color:var(--teal) !important;border-color:color-mix(in srgb,var(--teal) 40%,var(--line)) !important}
+
+/* Fee Cards v2: 1-Tap Pills + Method + Custom Waiver Tray + Due Filter */
+.fee-summary-rich{align-items:center}
+.fee-summary .received-total{display:grid;gap:1px;background:var(--teal);color:#fff;border-radius:12px;padding:8px 12px}
+.fee-summary .received-total b{font-size:11px;font-weight:600}
+.fee-summary .received-total strong{font:700 18px "DM Sans",sans-serif}
+.fee-summary .expected-total{background:var(--accent-soft);color:var(--teal);font-weight:700}
+.fee-method-chip{background:var(--paper) !important;border:1px solid var(--line)}
+.fee-filter-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}
+.fee-filter-pills{display:flex;flex-wrap:wrap;gap:6px}
+
+.fee-row-v2{display:grid !important;grid-template-columns:1fr !important;gap:10px;border-left:4px solid var(--line)}
+.fee-row-v2.tone-paid{border-left-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 4%,var(--surface))}
+.fee-row-v2.tone-partial{border-left-color:var(--amber);background:color-mix(in srgb,var(--amber) 5%,var(--surface))}
+.fee-row-v2.tone-due{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 4%,var(--surface))}
+.fee-card-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.fee-custom-tag{display:inline-block;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--teal);font-weight:700;font-size:10.5px}
+.fee-quick-pills{display:flex;flex-wrap:wrap;gap:5px}
+.fee-pill{border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:700;background:var(--surface);color:var(--muted);cursor:pointer;transition:transform .1s ease}
+.fee-pill.is-paid.active{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.fee-pill.is-partial.active{background:var(--amber);border-color:var(--amber);color:#fff}
+.fee-pill.is-due.active{background:var(--red);border-color:var(--red);color:#fff}
+.fee-pill.is-reset{padding:6px 8px}
+
+.fee-card-inputs{display:grid;grid-template-columns:130px 130px 1fr auto;gap:8px;align-items:end}
+.fee-card-inputs label{display:grid;gap:3px;min-width:0}
+.fee-card-inputs label>span{font-size:11px;font-weight:700;color:var(--muted)}
+.fee-card-inputs input,.fee-card-inputs select{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--surface);color:var(--ink)}
+.fee-card-tools{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.fee-remind-btn{background:var(--warn-bg) !important;color:var(--warn-ink) !important;border-color:color-mix(in srgb,var(--amber) 45%,var(--line)) !important}
+.fee-adjust-tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px;border-radius:10px;background:var(--paper);border:1px dashed var(--line)}
+.fee-adjust-tray label{display:grid;gap:4px;font-size:11.5px;font-weight:700;color:var(--muted);min-width:0}
+.fee-adjust-tray input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--surface);color:var(--ink)}
+
+/* Class Test (CT) Tab */
+.exam-selector-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:14px 0}
+.exam-chip-strip,.exam-toolbar-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.exam-analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 14px}
+.exam-analytics-grid .fee-kpi-card span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.exam-marks-list{display:grid;gap:8px}
+.exam-score-row{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.exam-score-row.is-scored{border-left:4px solid var(--leaf)}
+.exam-score-row.is-absent{border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 4%,var(--surface))}
+.exam-score-learner strong{display:block;font-size:14px}
+.exam-score-learner small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.exam-score-inputs{display:flex;align-items:center;gap:6px}
+.exam-score-inputs input{width:84px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--surface);color:var(--ink);font-weight:700;text-align:center}
+
+/* Summary / Monthly Highlight Extras */
+.summary-head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:end;justify-content:flex-end}
+.batch-attention-card,.batch-ct-summary-card{grid-column:span 1}
+.attention-list{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.attention-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:13px}
+.ct-mini-list{display:grid;gap:8px;margin-top:12px}
+.ct-mini-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.ct-mini-row small,.ct-mini-row b{display:block}
+.ct-mini-row small{color:var(--muted);font-size:11.5px}
+.chart-empty.is-happy{background:color-mix(in srgb,var(--leaf) 12%,var(--surface));color:var(--leaf);font-weight:700}
+
+/* Routine Library Modal (kept crisp) */
+.routine-library-top{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+.routine-library-top label{flex:1;min-width:180px}
+.routine-chip-editor{margin-top:13px}
+.routine-day-toggle{color:var(--ink)}
+.routine-subject-chips{display:flex;gap:5px;flex-wrap:wrap;min-height:27px;margin:8px 0}
+.routine-subject-chips span{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;background:var(--accent-soft);border-radius:999px;color:var(--teal);font-size:12px;font-weight:700}
+.routine-subject-chips button{border:0;background:transparent;color:var(--red);font-size:16px;line-height:1;padding:0;cursor:pointer}
+.routine-subject-chips em{color:var(--muted);font-style:normal;font-size:12px}
+.routine-subject-add{display:grid;grid-template-columns:1fr 1fr auto;gap:5px}
+.routine-subject-add select,.routine-subject-add input{border:1px solid var(--line);border-radius:8px;padding:7px;min-width:0;background:var(--surface);color:var(--ink)}
+
+/* Summary charts */
+.summary-head{margin-bottom:15px}
+.summary-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.summary-card{padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.summary-card header p{margin:0 0 4px;color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.06em}
+.summary-card header h3{margin:0;font:700 20px "Noto Serif Bengali",serif}
+.summary-card header>strong{display:block;margin-top:10px;color:var(--teal);font:700 32px "DM Sans",sans-serif}
+.summary-card header small{display:block;color:var(--muted);margin-top:2px}
+.attendance-chart{display:grid;gap:10px;margin-top:17px;max-height:420px;overflow:auto;padding-right:4px}
+.attendance-chart-row{display:grid;grid-template-columns:minmax(115px,1fr) minmax(110px,1.5fr) 48px;gap:8px;align-items:center}
+.attendance-chart-row b,.attendance-chart-row span{display:block}
+.attendance-chart-row b{font-size:13px}
+.attendance-chart-row span{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-track{height:10px;background:#edf1ee;border-radius:999px;overflow:hidden}
+.chart-track i{display:block;height:100%;border-radius:999px}
+.payment-fill{background:linear-gradient(90deg,#dba156,#4c9b71)}
+.attendance-chart-row>strong{font:700 12px "DM Sans",sans-serif;text-align:right;color:var(--teal)}
+.payment-meter{margin:21px 0 15px}
+.chart-track.large{height:16px}
+.meter-key{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--muted);font-size:12px}
+.meter-key b{color:var(--teal)}
+.paid-dot{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:#4c9b71}
+.payment-breakdown{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.payment-breakdown div{padding:10px;border-radius:11px;background:var(--paper)}
+.payment-breakdown span,.payment-breakdown strong{display:block}
+.payment-breakdown span{color:var(--muted);font-size:12px}
+.payment-breakdown strong{margin-top:2px;color:var(--ink)}
+.chart-empty{margin-top:16px;padding:18px;border-radius:12px;background:var(--paper);color:var(--muted);text-align:center}
+
+@media print{
+  body.batch-print-complete .batch-routine-controls,
+  body.batch-print-blank .batch-routine-controls,
+  body.batch-print-complete .batch-nav-lab,
+  body.batch-print-blank .batch-nav-lab,
+  body.batch-print-complete .batch-today-focus,
+  body.batch-print-blank .batch-today-focus,
+  body.batch-print-complete .holiday-toggle-btn,
+  body.batch-print-blank .holiday-toggle-btn,
+  body.batch-print-complete .share-absent-chip,
+  body.batch-print-blank .share-absent-chip,
+  body.batch-print-complete .week-meta-badges,
+  body.batch-print-blank .week-meta-badges,
+  .batch-print-exit-bar{display:none!important}
+}
+
+.batch-print-exit-bar{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:200;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:var(--paper);border:2px solid var(--teal);box-shadow:0 14px 36px rgba(0,0,0,.22)}
+
+@media(max-width:850px){
+  .batch-routine-controls{align-items:stretch}
+  .batch-routine-controls label{width:100%}
+  .batch-tabs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fee-card-inputs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fee-note-col{grid-column:1/-1}
+  .fee-card-tools{grid-column:1/-1;justify-content:flex-start}
+  .fee-adjust-tray{grid-template-columns:1fr}
+  .exam-analytics-grid{grid-template-columns:1fr}
+  .routine-subject-add{grid-template-columns:1fr 1fr auto}
+  .summary-chart-grid{grid-template-columns:1fr}
+  .attendance-chart-row{grid-template-columns:1fr 1.25fr 42px}
+  .summary-card{padding:15px}
+  .fee-summary .received-total{width:100%}
+  .summary-head-actions{justify-content:flex-start}
+}
+
+@media(max-width:360px){
+  .batch-tabs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
