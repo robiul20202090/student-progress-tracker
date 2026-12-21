@@ -909,15 +909,6 @@ function syncError(error) {
 
 const markLocalDirty = () => localStorage.setItem(SYNC_DIRTY_KEY, '1');
 const clearLocalDirty = () => localStorage.removeItem(SYNC_DIRTY_KEY);
-const downloadCloudBackup = remote => {
-  if (!remote) return false;
-  saveExportFile(
-    `student-progress-cloud-before-local-upload-${new Date().toISOString().slice(0, 10)}.json`,
-    JSON.stringify(remote, null, 2),
-    'application/json'
-  );
-  return true;
-};
 const saveSilentSafetyBackup = (kind, payload) => {
   try {
     if (!payload) return;
