@@ -157,9 +157,9 @@ export const CURRICULA_ROWS = Object.freeze([
 
 export const DEFAULT_EDITIONS = Object.freeze([
   { id: 'ibtedayee-2026', curriculum: 'madrasa', stream: 'ibtedayee', academicYear: 2026, dataVersion: '2026-10-r1', status: 'active', classes: [1, 2, 3, 4, 5], source: 'bundled' },
-  { id: 'dakhil-2026', curriculum: 'madrasa', stream: 'dakhil', academicYear: 2026, dataVersion: '2026-12-r1', status: 'active', classes: [6, 7, 8, 9, 10], source: 'bundled' },
-  { id: 'general-2026', curriculum: 'general', stream: 'general', academicYear: 2026, dataVersion: '2026-12-r1', status: 'active', classes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], source: 'bundled' },
-  { id: 'english_version-2026', curriculum: 'english_version', stream: 'english_version', academicYear: 2026, dataVersion: '2026-12-r1', status: 'active', classes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], source: 'bundled' },
+  { id: 'dakhil-2026', curriculum: 'madrasa', stream: 'dakhil', academicYear: 2026, dataVersion: '2026-12-r4', status: 'active', classes: [6, 7, 8, 9, 10], source: 'bundled' },
+  { id: 'general-2026', curriculum: 'general', stream: 'general', academicYear: 2026, dataVersion: '2026-12-r4', status: 'active', classes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], source: 'bundled' },
+  { id: 'english_version-2026', curriculum: 'english_version', stream: 'english_version', academicYear: 2026, dataVersion: '2026-12-r4', status: 'active', classes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], source: 'bundled' },
   { id: 'ibtedayee-2027', curriculum: 'madrasa', stream: 'ibtedayee', academicYear: 2027, dataVersion: 'pending-2027', status: 'planned', classes: [1, 2, 3, 4, 5], source: 'nctb-2027' },
   { id: 'dakhil-2027', curriculum: 'madrasa', stream: 'dakhil', academicYear: 2027, dataVersion: 'pending-2027', status: 'planned', classes: [6, 7, 8, 9, 10], source: 'nctb-2027' },
   { id: 'general-2027', curriculum: 'general', stream: 'general', academicYear: 2027, dataVersion: 'pending-2027', status: 'planned', classes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], source: 'nctb-2027' },

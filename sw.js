@@ -1,4 +1,4 @@
-const CACHE_NAME = 'student-progress-offline-v61-batch-overhaul';
+const CACHE_NAME = 'student-progress-offline-v62-band3-curriculum';
 const ROOT = './';
 const APP_SHELL = [
   ROOT, './index.html', './compare.html', './data-explorer.html', './manifest.json?v=mobile-final-2', './brand-logo.png', './pwa-icon-192-v2.png', './pwa-icon-512-v2.png', './pwa-icon-maskable-512-v2.png',
