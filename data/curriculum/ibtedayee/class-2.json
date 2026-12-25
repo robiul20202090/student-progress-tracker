@@ -869,7 +869,7 @@
           "kind": "অধ্যায়",
           "number": "প্রথম অধ্যায়",
           "seq": "১",
-          "title": "কুরআন মাজিদ পাঠন শিক্ষা",
+          "title": "কুরআন মাজিদ পঠন শিক্ষা",
           "page": "১",
           "children": [
             {
@@ -893,7 +893,7 @@
                   "kind": "পাঠ",
                   "number": "২য় পাঠ",
                   "seq": "৪",
-                  "title": "২৯টি হরফের উচ্চারণস্থান",
+                  "title": "শব্দ হতে হরফ শনাক্তকরণ",
                   "page": "৪"
                 }
               ]
@@ -903,7 +903,7 @@
               "kind": "পরিচ্ছেদ",
               "number": "২য় পরিচ্ছেদ",
               "seq": "৫",
-              "title": "হরকত, সুকুন ও তানভীন",
+              "title": "হরকত, সুকুন ও তাশদিদ",
               "page": "৭",
               "children": [
                 {
@@ -919,7 +919,7 @@
                   "kind": "পাঠ",
                   "number": "২য় পাঠ",
                   "seq": "৭",
-                  "title": "তিন হরকতবিশিষ্ট শব্দে হরকতের প্রয়োগ ও উচ্চারণ",
+                  "title": "তিন হরফবিশিষ্ট শব্দে হরকতের প্রয়োগ ও উচ্চারণ",
                   "page": "১০"
                 },
                 {
@@ -927,7 +927,7 @@
                   "kind": "পাঠ",
                   "number": "৩য় পাঠ",
                   "seq": "৮",
-                  "title": "তিন হরফে হরকত, তানভীন ও সুকুনের প্রয়োগ ও উচ্চারণ",
+                  "title": "বিভিন্ন শব্দে হরকত, তানভিন ও সুকুনের প্রয়োগ ও উচ্চারণ",
                   "page": "১২"
                 },
                 {
@@ -935,7 +935,7 @@
                   "kind": "পাঠ",
                   "number": "৪র্থ পাঠ",
                   "seq": "৯",
-                  "title": "তিন বা তৎধিক হরফবিশিষ্ট শব্দে হরকতের প্রয়োগ ও উচ্চারণ",
+                  "title": "তিন বা ততোধিক হরফবিশিষ্ট শব্দে তাশদিদের প্রয়োগ ও উচ্চারণ",
                   "page": "১৫"
                 },
                 {
@@ -943,7 +943,7 @@
                   "kind": "পাঠ",
                   "number": "৫ম পাঠ",
                   "seq": "১০",
-                  "title": "হরফে শামসিয়্যাহ ও হরফে কামারিয়্যাহ-এর পরিচয় ও প্রয়োগ",
+                  "title": "হুরুফে শামসিয়্যাহ ও হুরুফে কামারিয়্যাহ-এর পরিচয় ও প্রয়োগ",
                   "page": "১৭"
                 },
                 {
@@ -951,7 +951,7 @@
                   "kind": "পাঠ",
                   "number": "৬ষ্ঠ পাঠ",
                   "seq": "১১",
-                  "title": "ওয়াজিব জারহের পরিচয় ও বিভিন্ন শব্দে তার উদাহরণ",
+                  "title": "ওয়াজিব গুন্নাহর পরিচয় ও বিভিন্ন শব্দে তার উদাহরণ",
                   "page": "২০"
                 },
                 {
@@ -971,7 +971,7 @@
           "kind": "অধ্যায়",
           "number": "দ্বিতীয় অধ্যায়",
           "seq": "১৩",
-          "title": "তাজভিদ ও লেখা",
+          "title": "হিফজ ও লেখা",
           "page": "২৪",
           "children": [
             {
@@ -987,22 +987,16 @@
               "kind": "পাঠ",
               "number": "২য় পাঠ",
               "seq": "১৫",
-              "title": "সূরাতুন নাস",
-              "page": "২৫",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "সূরাতুন নাসর",
+              "page": "২৫"
             },
             {
               "id": "ibtedayee-c2-quran-tajweed-ch2-l3",
               "kind": "পাঠ",
               "number": "৩য় পাঠ",
               "seq": "১৬",
-              "title": "সূরাতুল ফালাক",
-              "page": "২৫",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "সূরাতুল লাহাব",
+              "page": "২৫"
             },
             {
               "id": "ibtedayee-c2-quran-tajweed-ch2-l4",
@@ -1017,11 +1011,8 @@
               "kind": "পাঠ",
               "number": "৫ম পাঠ",
               "seq": "১৮",
-              "title": "সূরাতুল ফিলাক",
-              "page": "২৬",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "সূরাতুল ফালাক",
+              "page": "২৬"
             },
             {
               "id": "ibtedayee-c2-quran-tajweed-ch2-l6",
@@ -1029,10 +1020,7 @@
               "number": "৬ষ্ঠ পাঠ",
               "seq": "১৯",
               "title": "সূরাতুন নাস",
-              "page": "২৭",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "page": "২৭"
             }
           ]
         },
@@ -1057,15 +1045,15 @@
               "kind": "পাঠ",
               "number": "২য় পাঠ",
               "seq": "২২",
-              "title": "মাদ",
-              "page": "৩০"
+              "title": "মাদ্দ",
+              "page": "৩৩"
             },
             {
               "id": "ibtedayee-c2-quran-tajweed-ch3-l3",
               "kind": "পাঠ",
               "number": "৩য় পাঠ",
               "seq": "২৩",
-              "title": "মাদ্দ সাকিন ও তানভীনের পরিচয়",
+              "title": "নুন সাকিন ও তানভিনের পরিচয়",
               "page": "৩৬"
             }
           ]
@@ -1119,36 +1107,36 @@
               "id": "ibtedayee-c2-aqidah-fiqh-g1-l3",
               "kind": "পাঠ",
               "number": "পাঠ-৩",
-              "title": "কালিমায়ে তাইয়্যিবা",
+              "title": "কালিমা তাইয়্যিবা",
               "page": "৩"
             },
             {
               "id": "ibtedayee-c2-aqidah-fiqh-g1-l4",
               "kind": "পাঠ",
               "number": "পাঠ-৪",
-              "title": "শাহাদাত",
-              "page": "৬"
+              "title": "শাহাদাহ",
+              "page": "৩"
             }
           ]
         },
         {
           "id": "ibtedayee-c2-aqidah-fiqh-g2",
           "number": "দ্বিতীয়",
-          "title": "নবী-রাসূল, আসমানি কিতাব ও ফেরেশতা",
+          "title": "নবি-রসুল, আসমানি কিতাব ও ফেরেশতা",
           "page": null,
           "children": [
             {
               "id": "ibtedayee-c2-aqidah-fiqh-g2-l1",
               "kind": "পাঠ",
               "number": "পাঠ-১",
-              "title": "প্রথম নবী পরিচয়",
+              "title": "প্রথম নবির পরিচয়",
               "page": "৬"
             },
             {
               "id": "ibtedayee-c2-aqidah-fiqh-g2-l2",
               "kind": "পাঠ",
               "number": "পাঠ-২",
-              "title": "সর্বশেষ নবী ও রাসূল",
+              "title": "সর্বশেষ নবি ও রসুল",
               "page": "৭"
             },
             {
@@ -1170,14 +1158,14 @@
         {
           "id": "ibtedayee-c2-aqidah-fiqh-g3",
           "number": "তৃতীয়",
-          "title": "কিয়ামত ও আখিরাত",
+          "title": "তাহারাত ও অজু",
           "page": null,
           "children": [
             {
               "id": "ibtedayee-c2-aqidah-fiqh-g3-l1",
               "kind": "পাঠ",
               "number": "পাঠ-১",
-              "title": "তাহারাতের গুরুত্ব ও উপকারিতা",
+              "title": "তাহারাতের অর্থ ও উপকারিতা",
               "page": "১১"
             },
             {
@@ -1191,15 +1179,9 @@
               "id": "ibtedayee-c2-aqidah-fiqh-g3-l3",
               "kind": "পাঠ",
               "number": "পাঠ-৩",
-              "title": "পবিত্রতা ও পবিত্রতা",
-              "page": "১৪",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "পরিচ্ছন্নতা ও পবিত্রতা",
+              "page": "১৪"
             }
-          ],
-          "flags": [
-            "needs-photo-check"
           ]
         },
         {
@@ -1248,7 +1230,7 @@
               "id": "ibtedayee-c2-aqidah-fiqh-g5-l2",
               "kind": "পাঠ",
               "number": "পাঠ-২",
-              "title": "সালাতের ওয়াক্ত সংখ্যা",
+              "title": "সালাতের রাকাত সংখ্যা",
               "page": "২১"
             },
             {
@@ -1257,14 +1239,6 @@
               "number": "পাঠ-৩",
               "title": "সালাত আদায়ের নিয়ম",
               "page": "২১"
-            },
-            {
-              "id": "ibtedayee-c2-aqidah-fiqh-g5-p4",
-              "title": "আল্লাহর ও দোয়া",
-              "page": null,
-              "flags": [
-                "needs-photo-check"
-              ]
             }
           ]
         },
@@ -1278,7 +1252,7 @@
               "id": "ibtedayee-c2-aqidah-fiqh-g6-l1",
               "kind": "পাঠ",
               "number": "পাঠ-১",
-              "title": "আখলাকে হামিদাহ",
+              "title": "আখলাকে হাসানাহ",
               "page": "২৭"
             },
             {
@@ -1306,7 +1280,7 @@
               "id": "ibtedayee-c2-aqidah-fiqh-g6-l5",
               "kind": "পাঠ",
               "number": "পাঠ-৫",
-              "title": "ওযুয়া পালন",
+              "title": "ওয়াদা পালন",
               "page": "৩০"
             }
           ]
@@ -1314,28 +1288,28 @@
         {
           "id": "ibtedayee-c2-aqidah-fiqh-g7",
           "number": "সপ্তম",
-          "title": "দোয়া",
+          "title": "দোআ",
           "page": null,
           "children": [
             {
               "id": "ibtedayee-c2-aqidah-fiqh-g7-l1",
               "kind": "পাঠ",
               "number": "পাঠ-১",
-              "title": "ইন্না-আলাইহি এর ব্যবহার",
+              "title": "ইনশা-আল্লাহ এর ব্যবহার",
               "page": "৩১"
             },
             {
               "id": "ibtedayee-c2-aqidah-fiqh-g7-l2",
               "kind": "পাঠ",
               "number": "পাঠ-২",
-              "title": "নাজাতুনিল্লাহ এর ব্যবহার",
+              "title": "নাউজুবিল্লাহ এর ব্যবহার",
               "page": "৩১"
             },
             {
               "id": "ibtedayee-c2-aqidah-fiqh-g7-l3",
               "kind": "পাঠ",
               "number": "পাঠ-৩",
-              "title": "ইচ্ছা নিল্লাহ এর ব্যবহার",
+              "title": "ইন্না লিল্লাহ এর ব্যবহার",
               "page": "৩১"
             },
             {
@@ -1356,14 +1330,14 @@
               "id": "ibtedayee-c2-aqidah-fiqh-g7-l6",
               "kind": "পাঠ",
               "number": "পাঠ-৬",
-              "title": "ঘুমানোর সময় যে দোয়া পড়তে হয়",
+              "title": "ঘুমানোর সময় ও ঘুম থেকে জেগে যে দোয়া পড়তে হয়",
               "page": "৩৩"
             },
             {
               "id": "ibtedayee-c2-aqidah-fiqh-g7-l7",
               "kind": "পাঠ",
               "number": "পাঠ-৭",
-              "title": "হাদিসি দোয়া",
+              "title": "হাঁচির দোআ",
               "page": "৩৪"
             }
           ]
@@ -1381,7 +1355,7 @@
     {
       "id": "ibtedayee-c2-arabic",
       "subjectKey": "arabic",
-      "bookTitle": "আদদুররুসুল আরাবিয়্যাহ",
+      "bookTitle": "আদদুরূসুল আরাবিয়্যাহ",
       "structure": "derived (the source has no structure line): الفصل الدراسي → row → Page",
       "maxDepth": 2,
       "bookNotes": [
@@ -1399,67 +1373,64 @@
               "id": "ibtedayee-c2-arabic-p1-p1",
               "kind": "الدرس",
               "number": "الدرس الأول",
-              "title": "—",
-              "page": "১",
-              "flags": [
-                "empty-title"
-              ]
+              "title": "نَتَعَلَّمُ بِالصُّوَرِ",
+              "page": "৩"
             },
             {
               "id": "ibtedayee-c2-arabic-p1-p2",
               "kind": "الدرس",
               "number": "الدرس الثاني",
-              "title": "تكون الكلمة",
-              "page": "২"
+              "title": "تَكْوِيْنُ الْكَلِمَةِ",
+              "page": "৭"
             },
             {
               "id": "ibtedayee-c2-arabic-p1-p3",
               "kind": "الدرس",
               "number": "الدرس الثالث",
-              "title": "التعريف",
-              "page": "৩"
+              "title": "التَّعْرِيْفُ",
+              "page": "১০"
             },
             {
               "id": "ibtedayee-c2-arabic-p1-p4",
               "kind": "الدرس",
               "number": "الدرس الرابع",
-              "title": "علم بلادي",
-              "page": "৪"
+              "title": "عَلَمُ بِلَادِي",
+              "page": "১২"
             },
             {
               "id": "ibtedayee-c2-arabic-p1-p5",
               "kind": "الدرس",
               "number": "الدرس الخامس",
-              "title": "العدد من ١–١٥",
-              "page": "৫"
+              "title": "الْعَدَدُ مِنْ ١–١٥",
+              "page": "১৪"
             },
             {
               "id": "ibtedayee-c2-arabic-p1-p6",
               "kind": "الدرس",
               "number": "الدرس السادس",
-              "title": "استخدام هذا",
-              "page": "৬"
+              "title": "اِسْتِخْدَامُ هٰذَا",
+              "page": "১৯"
             },
             {
               "id": "ibtedayee-c2-arabic-p1-p7",
               "kind": "الدرس",
               "number": "الدرس السابع",
-              "title": "الفواكه والخضروات",
-              "page": "৭"
+              "title": "الزُّهُوْرُ وَالْفَوَاكِهُ وَالْأَلْوَانُ",
+              "page": "২৫"
             },
             {
               "id": "ibtedayee-c2-arabic-p1-p8",
               "kind": "الدرس",
               "number": "الدرس الثامن",
-              "title": "أيام الأسبوع",
-              "page": "৮"
+              "title": "أَيَّامُ الْأُسْبُوْعِ",
+              "page": "২৯"
             },
             {
               "id": "ibtedayee-c2-arabic-p1-p9",
               "kind": "الدرس",
               "number": "الدرس التاسع",
-              "title": "بسم الله",
-              "page": "৯"
+              "title": "بِسْمِ اللهِ",
+              "page": "৩১"
             }
           ]
         },
@@ -1474,78 +1445,78 @@
               "id": "ibtedayee-c2-arabic-p2-p1",
               "kind": "الدرس",
               "number": "الدرس العاشر",
-              "title": "الدرس الخاص بك",
-              "page": "৩৯"
+              "title": "اِسْتِخْدَامُ ذٰلِكَ",
+              "page": "৩৫"
             },
             {
               "id": "ibtedayee-c2-arabic-p2-p2",
               "kind": "الدرس",
               "number": "الدرس الحادي عشر",
-              "title": "أجزاء مع مراد",
+              "title": "الْحِوَارُ مَعَ زَمِيْلٍ",
               "page": "৪০"
             },
             {
               "id": "ibtedayee-c2-arabic-p2-p3",
               "kind": "الدرس",
               "number": "الدرس الثاني عشر",
-              "title": "أجزاء في التربية",
-              "page": "৪১"
+              "title": "الْحُرُوْفُ الْقَمَرِيَّةُ وَالشَّمْسِيَّةُ",
+              "page": "৪৩"
             },
             {
               "id": "ibtedayee-c2-arabic-p2-p4",
               "kind": "الدرس",
               "number": "الدرس الثالث عشر",
-              "title": "العدد من ١٦–٣٠",
-              "page": "৪২"
+              "title": "الْعَدَدُ مِنْ ١٦–٣٠",
+              "page": "৫১"
             },
             {
               "id": "ibtedayee-c2-arabic-p2-p5",
               "kind": "الدرس",
               "number": "الدرس الرابع عشر",
-              "title": "استخدام في، على، من، إلى",
-              "page": "৪৪"
+              "title": "اِسْتِخْدَامُ فِي، عَلَى، مِنْ، إِلَى",
+              "page": "৫৫"
             },
             {
               "id": "ibtedayee-c2-arabic-p2-p6",
               "kind": "الدرس",
               "number": "الدرس الخامس عشر",
-              "title": "استخدام هذه",
-              "page": "৪৫"
+              "title": "اِسْتِخْدَامُ هٰذِهِ",
+              "page": "৬০"
             },
             {
               "id": "ibtedayee-c2-arabic-p2-p7",
               "kind": "الدرس",
               "number": "الدرس السادس عشر",
-              "title": "إشارة المرور",
-              "page": "৪৭"
+              "title": "إِشَارَةُ الْمُرُوْرِ",
+              "page": "৬৫"
             },
             {
               "id": "ibtedayee-c2-arabic-p2-p8",
               "kind": "الدرس",
               "number": "الدرس السابع عشر",
-              "title": "الشهور الهجرية",
-              "page": "৪৯"
+              "title": "الشُّهُوْرُ الْهِجْرِيَّةُ",
+              "page": "৬৭"
             },
             {
               "id": "ibtedayee-c2-arabic-p2-p9",
               "kind": "الدرس",
               "number": "الدرس الثامن عشر",
-              "title": "الحيوانات والأسماك والأنهار",
-              "page": "৫১"
+              "title": "الْحَيَوَانَاتُ وَالْأَسْمَاكُ وَالْأَنْهَارُ",
+              "page": "৬৮"
             },
             {
               "id": "ibtedayee-c2-arabic-p2-p10",
               "kind": "الدرس",
               "number": "الدرس التاسع عشر",
-              "title": "المذكّرات الهامة",
-              "page": "৫২"
+              "title": "الْمُفْرَدَاتُ الْهَامَّةُ",
+              "page": "৭২"
             }
           ]
         },
         {
           "id": "ibtedayee-c2-arabic-p3",
           "title": "শিক্ষক নির্দেশিকা",
-          "page": "৯৮",
+          "page": "৭৪",
           "flags": [
             "unclassified-kind"
           ]

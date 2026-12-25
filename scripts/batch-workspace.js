@@ -1,6 +1,6 @@
 /**
  * Batch Workspace: crash-safe autosave, lazy week accordions, icon & color hierarchy,
- * 5-tab layout switcher (All-5 Grid vs Scroll Pills), 1-tap fees + MFS + reminders,
+ * All-5 Grid tab bar, 1-tap fees + MFS + reminders,
  * holidays/extra classes, and Class Test (CT) merit tracker.
  */
 import {
@@ -17,7 +17,6 @@ import {
 } from '../js/batch-utils.js';
 
 const KEY = 'spt-dashboard-v5-data';
-const NAV_STYLE_KEY = 'spt-batch-nav-style-v1';
 const $ = (s, root = document) => root.querySelector(s);
 const modal = $('#appModal');
 const modalBody = $('#modalBody');
@@ -82,11 +81,6 @@ let feeFilter = 'all';
 let selectedExamId = null;
 const expandedWeeksByMonth = new Map();
 const expandedFeeAdjust = new Set();
-
-const getNavStyle = () => (localStorage.getItem(NAV_STYLE_KEY) === 'scroll' ? 'scroll' : 'grid');
-const setNavStyle = style => {
-  try { localStorage.setItem(NAV_STYLE_KEY, style === 'scroll' ? 'scroll' : 'grid'); } catch { /* ignore */ }
-};
 
 const id = p => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
@@ -511,10 +505,9 @@ const renderWorkspace = () => {
   const routine = routineFor(batch);
   const classLabel = batch.level ? text(`শ্রেণি ${batch.level}`, `Class ${batch.level}`) : text('শ্রেণি উল্লেখ নেই', 'Class not specified');
   const subjects = (batch.subjects || []).map(subjectText).join(' · ') || text('বিষয় নেই', 'No subjects');
-  const navStyle = getNavStyle();
   const tabs = batchTabsConfig(w, month);
 
-  main.innerHTML = `<section class="batch-hero"><button class="text-button batch-back-btn" data-batch-action="back">← ${text('ব্যাচে ফিরুন', 'Back to batches')}</button><div class="batch-hero-row"><div><p>▦ ${text('ব্যাচ কর্মক্ষেত্র', 'Batch workspace')}</p><h1>${esc(batch.name)}</h1><span>📚 ${esc(curriculumLabel(batch.curriculum))} · 🏫 ${esc(classLabel)} · 📖 ${esc(subjects)} · 👥 ${w.members.length} ${text('শিক্ষার্থী', 'learners')}</span><small>🕒 ${esc(batch.time ? scheduleTime(batch.time) : batch.schedule || text('সময়সূচি যোগ করা হয়নি', 'Schedule not added'))}${batch.note ? ` · 📝 ${esc(batch.note)}` : ''}</small></div><div class="batch-hero-actions"><button class="btn outline" data-batch-action="open-guide">📖 ${text('গাইড', 'Guide')}</button><button class="btn outline" data-batch-action="edit-batch">✏️ ${text('সম্পাদনা', 'Edit')}</button><button class="btn outline danger-lite" data-batch-action="delete-batch">🗑 ${text('ট্র্যাশে সরান', 'Trash')}</button></div></div></section><div class="batch-nav-lab" aria-label="${text('ট্যাব লেআউট প্রিভিউ', 'Tab layout preview')}"><span class="batch-nav-lab-label">🧪 ${text('ট্যাব ভিউ:', 'Tab view:')}</span><div class="batch-nav-lab-pills"><button type="button" class="mini-add ${navStyle === 'grid' ? 'active' : ''}" data-batch-action="set-nav-style" data-style="grid">⊞ ${text('সব ৫ ট্যাব দৃশ্যমান (নতুন)', 'All 5 Visible (New)')}</button><button type="button" class="mini-add ${navStyle === 'scroll' ? 'active' : ''}" data-batch-action="set-nav-style" data-style="scroll">↔ ${text('এক-সারি স্ক্রল', '1-Row Scroll')}</button></div></div><nav class="batch-tabs batch-tabs-${navStyle}" aria-label="${text('ব্যাচ কর্মক্ষেত্র', 'Batch workspace')}">${tabs.map(tb => `<button class="batch-tab tone-${tb.tone} ${activeTab === tb.key ? 'active' : ''}" data-batch-tab="${tb.key}"><span class="batch-tab-ico" aria-hidden="true">${tb.icon}</span><span class="batch-tab-txt">${navStyle === 'grid' ? tb.short : tb.label}</span>${tb.badge ? `<b class="batch-tab-badge">${esc(tb.badge)}</b>` : ''}</button>`).join('')}</nav><section id="batchPanel">${activeTab === 'sheet' ? sheetView(batch, w, routine, month) : activeTab === 'students' ? studentsView(batch, w, month) : activeTab === 'fees' ? feesView(batch, w, month) : activeTab === 'exams' ? examsView(batch, w, month) : summaryView(batch, w, month)}</section>`;
+  main.innerHTML = `<section class="batch-hero"><button class="text-button batch-back-btn" data-batch-action="back">← ${text('ব্যাচে ফিরুন', 'Back to batches')}</button><div class="batch-hero-row"><div><p>▦ ${text('ব্যাচ কর্মক্ষেত্র', 'Batch workspace')}</p><h1>${esc(batch.name)}</h1><span>📚 ${esc(curriculumLabel(batch.curriculum))} · 🏫 ${esc(classLabel)} · 📖 ${esc(subjects)} · 👥 ${w.members.length} ${text('শিক্ষার্থী', 'learners')}</span><small>🕒 ${esc(batch.time ? scheduleTime(batch.time) : batch.schedule || text('সময়সূচি যোগ করা হয়নি', 'Schedule not added'))}${batch.note ? ` · 📝 ${esc(batch.note)}` : ''}</small></div><div class="batch-hero-actions"><button class="btn outline" data-batch-action="open-guide">📖 ${text('গাইড', 'Guide')}</button><button class="btn outline" data-batch-action="edit-batch">✏️ ${text('সম্পাদনা', 'Edit')}</button><button class="btn outline danger-lite" data-batch-action="delete-batch">🗑 ${text('ট্র্যাশে সরান', 'Trash')}</button></div></div></section><nav class="batch-tabs batch-tabs-grid" aria-label="${text('ব্যাচ কর্মক্ষেত্র', 'Batch workspace')}">${tabs.map(tb => `<button class="batch-tab tone-${tb.tone} ${activeTab === tb.key ? 'active' : ''}" data-batch-tab="${tb.key}"><span class="batch-tab-ico" aria-hidden="true">${tb.icon}</span><span class="batch-tab-txt">${tb.short}</span>${tb.badge ? `<b class="batch-tab-badge">${esc(tb.badge)}</b>` : ''}</button>`).join('')}</nav><section id="batchPanel">${activeTab === 'sheet' ? sheetView(batch, w, routine, month) : activeTab === 'students' ? studentsView(batch, w, month) : activeTab === 'fees' ? feesView(batch, w, month) : activeTab === 'exams' ? examsView(batch, w, month) : summaryView(batch, w, month)}</section>`;
   window.SPTAppGuide?.scheduleAutoTour?.('batch-workspace', 560);
 };
 
@@ -583,7 +576,7 @@ const memberRow = (w, month, m, serial) => {
   const att = computeMemberAttendanceStats(month.attendance, m.id, month.holidays);
   const attTone = !att.total ? 'is-none' : att.percent >= 75 ? 'is-good' : att.percent >= 50 ? 'is-mid' : 'is-low';
   const feeTone = fee.status === 'paid' ? 'is-good' : fee.status === 'partial' ? 'is-mid' : fee.status === 'due' ? 'is-low' : 'is-none';
-  return `<article class="member-row"><span class="member-no">${String(serial).padStart(2, '0')}</span><div><strong>${esc(m.name)}</strong><div class="member-badges-row"><span class="member-type">${m.source === 'full' ? `🎓 ${text('পূর্ণ', 'Full')}` : `📋 ${text('শুধু ব্যাচে', 'Batch only')}`}</span><span class="member-chip ${attTone}">✋ ${att.total ? `${att.present}/${att.total} (${att.percent}%)` : text('হাজিরা নেই', 'No att')}</span><span class="member-chip ${feeTone}">💳 ${feeText(fee.status)}</span>${att.consecutiveAbsences >= 2 ? `<span class="member-chip is-warn">⚠️ ${text(`টানা ${att.consecutiveAbsences} অনুপস্থিত`, `${att.consecutiveAbsences} missed in a row`)}</span>` : ''}</div></div><div class="member-actions">${m.source === 'full' ? `<button class="mini-add btn-member-open" data-batch-action="open-student-next" data-student="${esc(m.studentId)}">📖 ${text('খুলুন →', 'Open →')}</button><span class="web-compare-only" style="display:inline-flex;gap:4px"><button class="mini-add" data-batch-action="open-student" data-student="${esc(m.studentId)}">📄 ${text('পুরোনো', 'Classic')}</button><button class="mini-add" data-batch-action="compare-student" data-student="${esc(m.studentId)}">⚖️ ${text('তুলনা', 'Compare')}</button></span>` : ''}<button class="mini-add danger-lite" data-batch-action="remove-member" data-member="${esc(m.id)}">🗑 ${text('সরান', 'Remove')}</button></div></article>`;
+  return `<article class="member-row"><span class="member-no">${String(serial).padStart(2, '0')}</span><div><strong>${esc(m.name)}</strong><div class="member-badges-row"><span class="member-type">${m.source === 'full' ? `🎓 ${text('পূর্ণ', 'Full')}` : `📋 ${text('শুধু ব্যাচে', 'Batch only')}`}</span><span class="member-chip ${attTone}">✋ ${att.total ? `${att.present}/${att.total} (${att.percent}%)` : text('হাজিরা নেই', 'No att')}</span><span class="member-chip ${feeTone}">💳 ${feeText(fee.status)}</span>${att.consecutiveAbsences >= 2 ? `<span class="member-chip is-warn">⚠️ ${text(`টানা ${att.consecutiveAbsences} অনুপস্থিত`, `${att.consecutiveAbsences} missed in a row`)}</span>` : ''}</div></div><div class="member-actions">${m.source === 'full' ? `<button class="mini-add btn-member-open" data-batch-action="open-student-next" data-student="${esc(m.studentId)}">📖 ${text('খুলুন →', 'Open →')}</button>` : ''}<button class="mini-add danger-lite" data-batch-action="remove-member" data-member="${esc(m.id)}">🗑 ${text('সরান', 'Remove')}</button></div></article>`;
 };
 
 const renderFeeOverviewHtml = (month, records, totals) => {
@@ -939,7 +932,6 @@ const action = e => {
   if (act === 'close') { closeModal(); return true; }
   if (act === 'open-guide') { window.SPTAppGuide?.openGuideModal?.({ context: 'dashboard', initialCat: 'batches' }); return true; }
   if (act === 'back') { renderBatchList(); return true; }
-  if (act === 'set-nav-style') { setNavStyle(b.dataset.style); renderWorkspace(); return true; }
   if (act === 'prev-month' || act === 'next-month') {
     flushPendingInputs();
     commit(batch => {
@@ -1486,17 +1478,14 @@ const action = e => {
     }
     return true;
   }
-  if (act === 'open-student' || act === 'open-student-next' || act === 'compare-student') {
+  if (act === 'open-student-next') {
     flushPendingInputs();
     const state = getState(), student = state.students.find(item => item.id === b.dataset.student);
     if (!student) return toast(text('শিক্ষার্থীর ব্যক্তিগত তথ্য পাওয়া যায়নি।', 'Learner details not found.'), 'error');
-    if (act === 'open-student' && window.SPTDashboard?.openWorkspace) { window.SPTDashboard.openWorkspace(student.id); return true; }
-    if (act === 'open-student-next' && window.SPTDashboard?.openWorkspaceNext) { window.SPTDashboard.openWorkspaceNext(student.id); return true; }
-    if (act === 'compare-student' && window.SPTDashboard?.openCompare) { window.SPTDashboard.openCompare(student.id); return true; }
-    const targetPath = act === 'open-student-next' ? 'student-workspace-next/index.html' : act === 'compare-student' ? 'compare.html' : 'student-workspace/index.html';
-    const url = new URL(targetPath, location.href);
+    if (window.SPTDashboard?.openWorkspaceNext) { window.SPTDashboard.openWorkspaceNext(student.id); return true; }
+    const url = new URL('student-workspace-next/index.html', location.href);
     const backUrl = new URL('index.html', location.href).href;
-    [['student', student.id], ['name', student.name], ['grade', student.grade || '1'], ['curriculum', student.curriculum || 'madrasa'], ['school', student.school || 'বিদ্যালয়ের তথ্য যোগ করুন'], ['teacher', student.teacherName || state.profile?.name || 'শিক্ষক'], ['back', backUrl]].forEach(([key, value]) => url.searchParams.set(key, value));
+    [['student', student.id], ['name', student.name], ['grade', student.grade || '1'], ['curriculum', student.curriculum || 'madrasa'], ['group', student.group || ''], ['school', student.school || 'বিদ্যালয়ের তথ্য যোগ করুন'], ['teacher', student.teacherName || state.profile?.name || 'শিক্ষক'], ['back', backUrl]].forEach(([key, value]) => url.searchParams.set(key, value));
     location.href = url.href;
     return true;
   }

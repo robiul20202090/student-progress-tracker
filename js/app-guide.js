@@ -70,11 +70,11 @@ export const GUIDE_SECTIONS = [
     id: 'three-dot-menu',
     cat: 'dashboard',
     tourId: 'dash-overview',
-    titleBn: '৩. উপরের ৩-ডট (⋮) মেনু ও তুলনা মোড',
+    titleBn: '৩. উপরের ৩-ডট (⋮) মেনু ও সেটিংস',
     titleEn: '3. Top-Right Menu (⋮), Theme & Layout Settings',
     summaryBn: 'ড্যাশবোর্ডের ডান কোণে ⋮ বোতামে পাবেন: রঙ ও থিম (টিল / ইন্ডিগো · ডার্ক / লাইট), ব্যাকআপ JSON, ডেটা লাইব্রেরি, ৩০-দিনের ট্র্যাশ, অ্যাপ আপডেট যাচাই, সমস্যা রিপোর্ট ও এই পূর্ণ গাইড।',
     summaryEn: 'The top-right ⋮ menu houses Teal/Indigo themes, Full JSON Backup/Restore, Relational Data Library, 30-day Trash recovery, App Update check, Bug Report, and this Full Guide.',
-    exampleBn: 'পুরোনো শিক্ষার্থীর ডেটা মুছে ফেললে ট্র্যাশ (🗑) থেকে ৩০ দিনের মধ্যে সব রিপোর্টসহ ফিরিয়ে আনা যায়। আর নতুন ও পুরোনো কর্মক্ষেত্র পাশাপাশি দেখতে "⚖ পুরোনো বনাম নতুন তুলনা" ব্যবহার করুন।',
+    exampleBn: 'মুছে ফেলা শিক্ষার্থীর ডেটা ট্র্যাশ (🗑) থেকে ৩০ দিনের মধ্যে সব রিপোর্টসহ ফিরিয়ে আনা যায়। আর সাপ্তাহিক রিপোর্টের টুলবার/ফুটার স্টাইল পছন্দ করতে "⚙ সেটিংস ও লেআউট" ব্যবহার করুন।',
     exampleEn: 'Example: Accidentally deleted a student? Open Trash (🗑) in ⋮ to restore everything within 30 days. Use Settings (⚙) to pick your favorite Weekly Toolbar (A/B/C) & Footer (1/2/3).',
     bestBn: 'সপ্তাহে অন্তত একবার ⋮ → ব্যাকআপ ও ডেটা থেকে JSON ব্যাকআপ ডাউনলোড করে রাখলে ফোন নষ্ট হলেও কোনো তথ্য হারাবে না।'
     ,bestEn: 'Download a JSON backup weekly from ⋮ -> Backup & Data so zero student records are ever lost.'
@@ -228,8 +228,8 @@ export const TOUR_SCENES = {
         titleEn: 'Open Student Workspace',
         bodyBn: 'এই বাটনে চাপ দিলে শিক্ষার্থীর সাপ্তাহিক পড়া, বই-ভিত্তিক চেকলিস্ট, অগ্রগতি ও পরীক্ষার পূর্ণ কর্মক্ষেত্র খুলবে।',
         bodyEn: 'Opens the dedicated Weekly Report, Checklist, Progress, and Exam workspace for this learner.',
-        tipBn: 'কোনো কিছু পরীক্ষা করতে চাইলে পাশের "⚖️ তুলনা" দিয়ে পুরোনো ভিউয়ের সাথে মেলাতে পারেন।',
-        tipEn: 'Compare new vs classic workspaces side-by-side when needed.'
+        tipBn: 'টিপ: সাপ্তাহিক রিপোর্ট ও চেকলিস্টের ভিউ চাইলে কর্মক্ষেত্রের ভেতর থেকেই বদলাতে পারবেন।',
+        tipEn: 'Tip: You can switch between card and compact table weekly views inside the workspace.'
       }
     ]
   },

@@ -2,8 +2,8 @@
   "dataVersion": "2026-10-r1",
   "normalise": {
     "1": {
-      "tables": 19,
-      "changedLines": 245
+      "tables": 15,
+      "changedLines": 171
     }
   },
   "counts": [
@@ -63,9 +63,7 @@
       "headingGroups": 0,
       "mergedHeadingRows": 0,
       "extras": 2,
-      "bookNotes": [
-        "নোট: ২৩ নম্বর সারির বিষয়বস্তুটি স্ক্রিনশটে ছোট/অস্পষ্ট হওয়ায় দৃশ্যমান লেখার ভিত্তিতে লেখা হয়েছে।"
-      ],
+      "bookNotes": [],
       "structure": "ক্রমিক → অধ্যায়/পরিচ্ছেদ/পাঠ → বিষয়বস্তু → পৃষ্ঠা",
       "structureLevelsFromLine": 3
     },
@@ -87,7 +85,7 @@
     {
       "class": 1,
       "book": "arabic",
-      "bookTitle": "আদদুররসূল আরাবিয়্যাহ",
+      "bookTitle": "আদদুরূসুল আরাবিয়্যাহ",
       "tableRows": 28,
       "nodes": 30,
       "leaves": 28,
@@ -163,9 +161,9 @@
       "class": 2,
       "book": "aqidah-fiqh",
       "bookTitle": "আকাইদ ও ফিকহ",
-      "tableRows": 31,
-      "nodes": 38,
-      "leaves": 31,
+      "tableRows": 30,
+      "nodes": 37,
+      "leaves": 30,
       "maxDepth": 2,
       "headingGroups": 7,
       "mergedHeadingRows": 0,
@@ -177,7 +175,7 @@
     {
       "class": 2,
       "book": "arabic",
-      "bookTitle": "আদদুররুসুল আরাবিয়্যাহ",
+      "bookTitle": "আদদুরূসুল আরাবিয়্যাহ",
       "tableRows": 20,
       "nodes": 22,
       "leaves": 20,
@@ -269,29 +267,29 @@
     {
       "class": 3,
       "book": "quran-tajweed",
-      "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
-      "tableRows": 37,
-      "nodes": 40,
-      "leaves": 37,
-      "maxDepth": 2,
-      "headingGroups": 3,
+      "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+      "tableRows": 47,
+      "nodes": 47,
+      "leaves": 42,
+      "maxDepth": 3,
+      "headingGroups": 0,
       "mergedHeadingRows": 0,
-      "extras": 0,
+      "extras": 2,
       "bookNotes": [],
-      "structure": "পরিচ্ছেদ → পাঠ/বিষয় → পৃষ্ঠা",
-      "structureLevelsFromLine": 2
+      "structure": "ক্রমিক → অধ্যায়/পরিচ্ছেদ/পাঠ → বিষয়বস্তু → পৃষ্ঠা",
+      "structureLevelsFromLine": 3
     },
     {
       "class": 3,
       "book": "aqidah-fiqh",
       "bookTitle": "আকাইদ ও ফিকহ",
-      "tableRows": 30,
-      "nodes": 38,
-      "leaves": 30,
+      "tableRows": 31,
+      "nodes": 39,
+      "leaves": 31,
       "maxDepth": 3,
       "headingGroups": 8,
       "mergedHeadingRows": 0,
-      "extras": 0,
+      "extras": 1,
       "bookNotes": [],
       "structure": "বিষয়ক্ষেত্র → পাঠ → বিষয় → পৃষ্ঠা",
       "structureLevelsFromLine": 2
@@ -300,13 +298,13 @@
       "class": 3,
       "book": "arabic",
       "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ",
-      "tableRows": 20,
-      "nodes": 22,
-      "leaves": 20,
+      "tableRows": 21,
+      "nodes": 23,
+      "leaves": 21,
       "maxDepth": 2,
       "headingGroups": 2,
       "mergedHeadingRows": 0,
-      "extras": 0,
+      "extras": 1,
       "bookNotes": [],
       "structure": "শিক্ষাবর্ষ/সেমিস্টার → درس (পাঠ) → বিষয় → পৃষ্ঠা",
       "structureLevelsFromLine": 2
@@ -540,16 +538,16 @@
       "class": 5,
       "book": "arabic",
       "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ ওয়াল কাওয়াইদ",
-      "tableRows": 36,
-      "nodes": 38,
-      "leaves": 36,
-      "maxDepth": 2,
-      "headingGroups": 2,
+      "tableRows": 39,
+      "nodes": 44,
+      "leaves": 39,
+      "maxDepth": 3,
+      "headingGroups": 5,
       "mergedHeadingRows": 0,
-      "extras": 0,
+      "extras": 1,
       "bookNotes": [],
-      "structure": "الدرس → الموضوع → الصفحة; قواعد اللغة العربية → الدرس → الموضوع → الصفحة",
-      "structureLevelsFromLine": 2
+      "structure": "বিভাগ → الباب → الدرس → الموضوع → الصفحة",
+      "structureLevelsFromLine": 3
     }
   ]
 }

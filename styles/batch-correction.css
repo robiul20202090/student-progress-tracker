@@ -1,21 +1,15 @@
-/* Batch workspace overhaul: icon+color 5-tab grid/scroll switcher, collapsed week accordions, holiday/extra tags, 1-tap fee pills, MFS, and Class Test (CT) cards. */
+/* Batch workspace overhaul: icon+color 5-tab grid, collapsed week accordions, holiday/extra tags, 1-tap fee pills, MFS, and Class Test (CT) cards. */
 .batch-routine-controls{grid-column:1/-1;display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:11px;border:1px solid color-mix(in srgb,var(--teal) 24%,var(--line));border-radius:12px;background:var(--accent-soft)}
 .batch-routine-controls label{display:grid;gap:4px;color:var(--muted);font-weight:700;font-size:12px}
 .batch-routine-controls select{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--surface);color:var(--ink)}
 .batch-hero-actions{display:flex;gap:7px;flex-wrap:wrap}
 
-/* Testing Phase Layout Switcher */
-.batch-nav-lab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:7px 10px;border:1px dashed color-mix(in srgb,var(--teal) 35%,var(--line));border-radius:12px;background:var(--paper)}
-.batch-nav-lab-label{font-size:12px;font-weight:700;color:var(--teal)}
-.batch-nav-lab-pills{display:flex;flex-wrap:wrap;gap:6px}
-.batch-nav-lab-pills .mini-add.active,.fee-filter-pills .mini-add.active,.exam-pick-chip.active,.exam-abs-btn.active,.holiday-toggle-btn.active{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.fee-filter-pills .mini-add.active,.exam-pick-chip.active,.exam-abs-btn.active,.holiday-toggle-btn.active{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
 
-/* 5-Tab Bar: Grid (All Visible Default) + Scroll (Classic Pill Strip) */
+/* 5-Tab Bar: All Visible Responsive Grid */
 .batch-tabs{padding:7px;border-radius:16px;margin:0 0 16px}
 .batch-tabs-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.batch-tabs-scroll{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin}
 .batch-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:11px;padding:10px 10px;font-weight:700;font-size:13px;line-height:1.2;min-width:0;position:relative;transition:transform .12s ease,background-color .15s ease}
-.batch-tabs-scroll .batch-tab{flex:0 0 auto;min-width:max-content;padding:10px 13px}
 .batch-tab-ico{font-size:15px;line-height:1;flex:0 0 auto}
 .batch-tab-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .batch-tab-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--teal) 14%,var(--surface));color:var(--teal)}
@@ -162,8 +156,6 @@
 @media print{
   body.batch-print-complete .batch-routine-controls,
   body.batch-print-blank .batch-routine-controls,
-  body.batch-print-complete .batch-nav-lab,
-  body.batch-print-blank .batch-nav-lab,
   body.batch-print-complete .batch-today-focus,
   body.batch-print-blank .batch-today-focus,
   body.batch-print-complete .holiday-toggle-btn,

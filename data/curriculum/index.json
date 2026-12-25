@@ -45,7 +45,7 @@
         {
           "id": "ibtedayee-c1-arabic",
           "subjectKey": "arabic",
-          "bookTitle": "আদদুররসূল আরাবিয়্যাহ",
+          "bookTitle": "আদদুরূসুল আরাবিয়্যাহ",
           "maxDepth": 2,
           "leaves": 28
         }
@@ -88,12 +88,12 @@
           "subjectKey": "aqidah-fiqh",
           "bookTitle": "আকাইদ ও ফিকহ",
           "maxDepth": 2,
-          "leaves": 31
+          "leaves": 30
         },
         {
           "id": "ibtedayee-c2-arabic",
           "subjectKey": "arabic",
-          "bookTitle": "আদদুররুসুল আরাবিয়্যাহ",
+          "bookTitle": "আদদুরূসুল আরাবিয়্যাহ",
           "maxDepth": 2,
           "leaves": 20
         }
@@ -141,23 +141,23 @@
         {
           "id": "ibtedayee-c3-quran-tajweed",
           "subjectKey": "quran-tajweed",
-          "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
-          "maxDepth": 2,
-          "leaves": 37
+          "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+          "maxDepth": 3,
+          "leaves": 42
         },
         {
           "id": "ibtedayee-c3-aqidah-fiqh",
           "subjectKey": "aqidah-fiqh",
           "bookTitle": "আকাইদ ও ফিকহ",
           "maxDepth": 3,
-          "leaves": 30
+          "leaves": 31
         },
         {
           "id": "ibtedayee-c3-arabic",
           "subjectKey": "arabic",
           "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ",
           "maxDepth": 2,
-          "leaves": 20
+          "leaves": 21
         }
       ]
     },
@@ -280,8 +280,8 @@
           "id": "ibtedayee-c5-arabic",
           "subjectKey": "arabic",
           "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ ওয়াল কাওয়াইদ",
-          "maxDepth": 2,
-          "leaves": 36
+          "maxDepth": 3,
+          "leaves": 39
         }
       ]
     }
@@ -338,7 +338,7 @@
             {
               "id": "ibtedayee-c1-arabic",
               "subjectKey": "arabic",
-              "bookTitle": "আদদুররসূল আরাবিয়্যাহ",
+              "bookTitle": "আদদুরূসুল আরাবিয়্যাহ",
               "maxDepth": 2,
               "leaves": 28
             }
@@ -381,12 +381,12 @@
               "subjectKey": "aqidah-fiqh",
               "bookTitle": "আকাইদ ও ফিকহ",
               "maxDepth": 2,
-              "leaves": 31
+              "leaves": 30
             },
             {
               "id": "ibtedayee-c2-arabic",
               "subjectKey": "arabic",
-              "bookTitle": "আদদুররুসুল আরাবিয়্যাহ",
+              "bookTitle": "আদদুরূসুল আরাবিয়্যাহ",
               "maxDepth": 2,
               "leaves": 20
             }
@@ -434,23 +434,23 @@
             {
               "id": "ibtedayee-c3-quran-tajweed",
               "subjectKey": "quran-tajweed",
-              "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
-              "maxDepth": 2,
-              "leaves": 37
+              "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+              "maxDepth": 3,
+              "leaves": 42
             },
             {
               "id": "ibtedayee-c3-aqidah-fiqh",
               "subjectKey": "aqidah-fiqh",
               "bookTitle": "আকাইদ ও ফিকহ",
               "maxDepth": 3,
-              "leaves": 30
+              "leaves": 31
             },
             {
               "id": "ibtedayee-c3-arabic",
               "subjectKey": "arabic",
               "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ",
               "maxDepth": 2,
-              "leaves": 20
+              "leaves": 21
             }
           ]
         },
@@ -573,8 +573,8 @@
               "id": "ibtedayee-c5-arabic",
               "subjectKey": "arabic",
               "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ ওয়াল কাওয়াইদ",
-              "maxDepth": 2,
-              "leaves": 36
+              "maxDepth": 3,
+              "leaves": 39
             }
           ]
         }

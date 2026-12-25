@@ -95,10 +95,6 @@ function initGoogleAuthBridge() {
       await FirebaseAuthentication.signOut();
     }
   };
-  try {
-    const nativeKey = String(globalThis.SPTAndroidBridge?.getGoogleApiKey?.() || '').trim();
-    if (nativeKey) globalThis.SPTNativeFirebaseApiKey = nativeKey;
-  } catch { /* ignore bridge lookup failure */ }
 }
 
 function initNotificationAndWidgetBridge() {

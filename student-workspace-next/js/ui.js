@@ -11,7 +11,7 @@ import { createExamPanel } from './exam-panel.js?v=stage2-4';
 import { downloadOfflineGuardianHtml } from '../../js/guardian-report-html.js';
 import { openAppSettingsModal } from '../../js/app-settings.js';
 import { openGuideModal, runSpotlightTour, scheduleAutoTour } from '../../js/app-guide.js?v=v1';
-import { getCapabilities, saveExportFile } from '../../js/platform-adapter.js';
+import { saveExportFile } from '../../js/platform-adapter.js';
 import { CurriculumDB, getGroupOptionsForClass, normalizeCurriculum, normalizeGroup } from '../../js/curriculum-db.js';
 import {
   applyThemeAndPalette,
@@ -163,13 +163,8 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
   root.replaceChildren();
   const theme = getTheme();
   const palette = getPalette();
-  const caps = getCapabilities();
   const initial = [...(identity.name.trim() || '?')][0];
   const cloudSlot = h('div', { id: 'wsCloudSlot', class: 'ws-cloud-slot' });
-  const compareLinks = caps.isNativeApp ? [] : [
-    h('a', { class: 'chip web-compare-only', href: '../compare.html' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('পুরোনো ও নতুন একসাথে তুলনা করুন', 'Compare old & new side by side'), text: bi('⚖️ তুলনা', '⚖️ Compare') }),
-    h('a', { class: 'chip web-compare-only', href: '../student-workspace/index.html' + location.search, style: { fontSize: '11px', textDecoration: 'none', padding: '4px 10px', display: 'inline-flex', alignItems: 'center' }, title: bi('ক্লাসিক React ওয়ার্কস্পেসে যান', 'Open Classic React workspace'), text: bi('🔙 পুরোনো', '🔙 Classic') })
-  ];
   const paletteToggle = h('div', { class: 'ws-palette', role: 'group', 'aria-label': bi('রঙের থিম', 'Color palette') },
     h('button', { type: 'button', class: palette === 'warm-teal' ? 'on' : '', onclick: () => { setPalette('warm-teal'); renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }); }, text: bi('টিল', 'Teal') }),
     h('button', { type: 'button', class: palette === 'cool-indigo' ? 'on' : '', onclick: () => { setPalette('cool-indigo'); renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }); }, text: bi('ইন্ডিগো', 'Indigo') }));
@@ -179,7 +174,6 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
       h('span', { class: 'autosave', id: 'autosave', role: 'status', 'aria-live': 'polite' }),
       cloudSlot,
       h('div', { class: 'controls' },
-        ...compareLinks,
         paletteToggle,
         h('button', {
           class: 'chip',

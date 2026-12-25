@@ -884,266 +884,393 @@
     {
       "id": "ibtedayee-c3-quran-tajweed",
       "subjectKey": "quran-tajweed",
-      "bookTitle": "কুরআন মাজিদ ও তাজবিদ",
-      "structure": "পরিচ্ছেদ → পাঠ/বিষয় → পৃষ্ঠা",
-      "maxDepth": 2,
+      "bookTitle": "কুরআন মাজিদ ও তাজভিদ",
+      "structure": "ক্রমিক → অধ্যায়/পরিচ্ছেদ/পাঠ → বিষয়বস্তু → পৃষ্ঠা",
+      "maxDepth": 3,
       "nodes": [
         {
-          "id": "ibtedayee-c3-quran-tajweed-s1",
-          "kind": "পরিচ্ছেদ",
-          "number": "প্রথম পরিচ্ছেদ",
-          "title": "প্রথম পরিচ্ছেদ",
-          "page": null,
+          "id": "ibtedayee-c3-quran-tajweed-ch1",
+          "kind": "অধ্যায়",
+          "number": "প্রথম অধ্যায়",
+          "title": "কুরআন মাজিদ পঠন শিক্ষা",
+          "page": "১",
           "children": [
             {
-              "id": "ibtedayee-c3-quran-tajweed-s1-n1",
-              "number": "১",
+              "id": "ibtedayee-c3-quran-tajweed-ch1-s1",
+              "kind": "পরিচ্ছেদ",
+              "number": "১ম পরিচ্ছেদ",
+              "seq": "১",
+              "title": "কুরআন মাজিদ পঠন শিক্ষা",
+              "page": "১",
+              "children": [
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s1-l1",
+                  "kind": "পাঠ",
+                  "number": "১ম পাঠ",
+                  "seq": "২",
+                  "title": "নুন সাকিন ও তানভিনের চার প্রকারের বিশুদ্ধ উচ্চারণ",
+                  "page": "১"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s1-l2",
+                  "kind": "পাঠ",
+                  "number": "২য় পাঠ",
+                  "seq": "৩",
+                  "title": "বিভিন্ন প্রকার মাদ্দযুক্ত শব্দের বিশুদ্ধ উচ্চারণ",
+                  "page": "৪"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s1-l3",
+                  "kind": "পাঠ",
+                  "number": "৩য় পাঠ",
+                  "seq": "৪",
+                  "title": "কুরআন মাজিদের ছোট ছোট আয়াত বা আয়াতের অংশ",
+                  "page": "৭"
+                }
+              ]
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch1-s2",
+              "kind": "পরিচ্ছেদ",
+              "number": "২য় পরিচ্ছেদ",
+              "seq": "৫",
+              "title": "নাজেরা পঠন",
+              "page": "১০",
+              "children": [
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l1",
+                  "kind": "পাঠ",
+                  "number": "১ম পাঠ",
+                  "seq": "৬",
+                  "title": "সূরাতুল বুরুজ",
+                  "page": "১০"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l2",
+                  "kind": "পাঠ",
+                  "number": "২য় পাঠ",
+                  "seq": "৭",
+                  "title": "সূরাতুত তারিক",
+                  "page": "১২"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l3",
+                  "kind": "পাঠ",
+                  "number": "৩য় পাঠ",
+                  "seq": "৮",
+                  "title": "সূরাতুল আ’লা",
+                  "page": "১৩"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l4",
+                  "kind": "পাঠ",
+                  "number": "৪র্থ পাঠ",
+                  "seq": "৯",
+                  "title": "সূরাতুল গাশিয়াহ",
+                  "page": "১৪"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l5",
+                  "kind": "পাঠ",
+                  "number": "৫ম পাঠ",
+                  "seq": "১০",
+                  "title": "সূরাতুল ফজর",
+                  "page": "১৬"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l6",
+                  "kind": "পাঠ",
+                  "number": "৬ষ্ঠ পাঠ",
+                  "seq": "১১",
+                  "title": "সূরাতুল বালাদ",
+                  "page": "১৮"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l7",
+                  "kind": "পাঠ",
+                  "number": "৭ম পাঠ",
+                  "seq": "১২",
+                  "title": "সূরাতুশ শামস",
+                  "page": "১৯"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l8",
+                  "kind": "পাঠ",
+                  "number": "৮ম পাঠ",
+                  "seq": "১৩",
+                  "title": "সূরাতুল লাইল",
+                  "page": "২০"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l9",
+                  "kind": "পাঠ",
+                  "number": "৯ম পাঠ",
+                  "seq": "১৪",
+                  "title": "সূরাতুদ দুহা",
+                  "page": "২১"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l10",
+                  "kind": "পাঠ",
+                  "number": "১০ম পাঠ",
+                  "seq": "১৫",
+                  "title": "সূরাতুল ইনশিরাহ",
+                  "page": "২২"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l11",
+                  "kind": "পাঠ",
+                  "number": "১১তম পাঠ",
+                  "seq": "১৬",
+                  "title": "সূরাতুত তীন",
+                  "page": "২৩"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l12",
+                  "kind": "পাঠ",
+                  "number": "১২তম পাঠ",
+                  "seq": "১৭",
+                  "title": "সূরাতুল আলাক",
+                  "page": "২৩"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l13",
+                  "kind": "পাঠ",
+                  "number": "১৩তম পাঠ",
+                  "seq": "১৮",
+                  "title": "সূরাতুল কদর",
+                  "page": "২৫"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l14",
+                  "kind": "পাঠ",
+                  "number": "১৪তম পাঠ",
+                  "seq": "১৯",
+                  "title": "সূরাতুল বাইয়্যিনাহ",
+                  "page": "২৫"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l15",
+                  "kind": "পাঠ",
+                  "number": "১৫তম পাঠ",
+                  "seq": "২০",
+                  "title": "সূরাতুয যিলযাল",
+                  "page": "২৭"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l16",
+                  "kind": "পাঠ",
+                  "number": "১৬তম পাঠ",
+                  "seq": "২১",
+                  "title": "সূরাতুল আদিয়াত",
+                  "page": "২৭"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l17",
+                  "kind": "পাঠ",
+                  "number": "১৭তম পাঠ",
+                  "seq": "২২",
+                  "title": "সূরাতুল কারিয়াহ",
+                  "page": "২৮"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l18",
+                  "kind": "পাঠ",
+                  "number": "১৮তম পাঠ",
+                  "seq": "২৩",
+                  "title": "সূরাতুত তাকাসুর",
+                  "page": "২৯"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l19",
+                  "kind": "পাঠ",
+                  "number": "১৯তম পাঠ",
+                  "seq": "২৪",
+                  "title": "সূরাতুল আসর",
+                  "page": "২৯"
+                },
+                {
+                  "id": "ibtedayee-c3-quran-tajweed-ch1-s2-l20",
+                  "kind": "পাঠ",
+                  "number": "২০তম পাঠ",
+                  "seq": "২৫",
+                  "title": "সূরাতুল হুমাযাহ",
+                  "page": "৩০"
+                }
+              ]
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch1-s3",
+              "kind": "পরিচ্ছেদ",
+              "number": "৩য় পরিচ্ছেদ",
+              "seq": "২৬",
               "title": "কুরআন মাজিদ পরিচিতি",
-              "page": "১"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s1-n2",
-              "number": "২",
-              "title": "নুন সাকিন ও তানভীনের চার প্রকারের বিধান",
-              "page": "৩"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s1-n3",
-              "number": "৩",
-              "title": "বিভিন্ন কলাম/মাখরাজ সম্পর্কিত বিধান",
-              "page": "৫",
-              "flags": [
-                "uncertain"
-              ],
-              "flagNote": "uncertain"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s1-n4",
-              "number": "৪",
-              "title": "কুরআন মাজিদের ছোট ছোট আয়াত বা আয়াতের অংশ",
-              "page": "৭"
+              "page": "৩১"
             }
           ]
         },
         {
-          "id": "ibtedayee-c3-quran-tajweed-s2",
-          "kind": "পরিচ্ছেদ",
-          "number": "দ্বিতীয় পরিচ্ছেদ",
-          "title": "দ্বিতীয় পরিচ্ছেদ",
-          "page": null,
+          "id": "ibtedayee-c3-quran-tajweed-ch2",
+          "kind": "অধ্যায়",
+          "number": "দ্বিতীয় অধ্যায়",
+          "title": "হিফজ ও লেখা",
+          "page": "৩৩",
           "children": [
             {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n1",
-              "number": "১",
-              "title": "নাজেরা পাঠ",
-              "page": "১০"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n2",
-              "number": "২",
-              "title": "সূরাতুল বুরুজ",
-              "page": "১০"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n3",
-              "number": "৩",
-              "title": "সূরাতুল তারিক",
-              "page": "১২"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n4",
-              "number": "৪",
-              "title": "সূরাতুল আ’লা",
-              "page": "১৩"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n5",
-              "number": "৫",
-              "title": "সূরাতুল গাশিয়াহ",
-              "page": "১৪"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n6",
-              "number": "৬",
-              "title": "সূরাতুল ফজর",
-              "page": "১৬"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n7",
-              "number": "৭",
-              "title": "সূরাতুল বালাদ",
-              "page": "১৮"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n8",
-              "number": "৮",
-              "title": "সূরাতুশ শামস",
-              "page": "১৯"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n9",
-              "number": "৯",
-              "title": "সূরাতুল লাইল",
-              "page": "২০"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n10",
-              "number": "১০",
-              "title": "সূরাতুদ দুহা",
-              "page": "২১"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n11",
-              "number": "১১",
-              "title": "সূরাতুল ইনশিরাহ",
-              "page": "২২"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n12",
-              "number": "১২",
-              "title": "সূরাতুত তীন",
-              "page": "২৩"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n13",
-              "number": "১৩",
-              "title": "সূরাতুল আলাক",
-              "page": "২৩"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n14",
-              "number": "১৪",
-              "title": "সূরাতুল কদর",
-              "page": "২৪"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n15",
-              "number": "১৫",
-              "title": "সূরাতুল বাইয়্যিনাহ",
-              "page": "২৫"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n16",
-              "number": "১৬",
-              "title": "সূরাতুয যিলযাল",
-              "page": "২৭"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n17",
-              "number": "১৭",
-              "title": "সূরাতুল আদিয়াত",
-              "page": "২৭"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n18",
-              "number": "১৮",
-              "title": "সূরাতুল কারিয়াহ",
-              "page": "২৮"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n19",
-              "number": "১৯",
-              "title": "সূরাতুত তাকাসুর",
-              "page": "২৯"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n20",
-              "number": "২০",
-              "title": "সূরাতুল আসর",
-              "page": "২৯"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n21",
-              "number": "২১",
-              "title": "সূরাতুল হুমাযাহ",
-              "page": "৩০"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n22",
-              "number": "২২",
-              "title": "সূরাতুল ফীল",
-              "page": "৩১"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n23",
-              "number": "২৩",
-              "title": "সূরাতুল কুরাইশ",
-              "page": "৩১"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n24",
-              "number": "২৪",
-              "title": "সূরাতুল মাউন",
-              "page": "৩২"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n25",
-              "number": "২৫",
-              "title": "সূরাতুল কাওসার",
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l1",
+              "kind": "পাঠ",
+              "number": "১ম পাঠ",
+              "seq": "২৭",
+              "title": "সূরাতুল ফাতিহা",
               "page": "৩৩"
             },
             {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n26",
-              "number": "২৬",
-              "title": "সূরাতুল কাফিরুন",
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l2",
+              "kind": "পাঠ",
+              "number": "২য় পাঠ",
+              "seq": "২৮",
+              "title": "সূরাতুল ফিল",
               "page": "৩৪"
             },
             {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n27",
-              "number": "২৭",
-              "title": "সূরাতুন নাসর",
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l3",
+              "kind": "পাঠ",
+              "number": "৩য় পাঠ",
+              "seq": "২৯",
+              "title": "সূরাতু কুরাইশ",
+              "page": "৩৪"
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l4",
+              "kind": "পাঠ",
+              "number": "৪র্থ পাঠ",
+              "seq": "৩০",
+              "title": "সূরাতুল মাউন",
               "page": "৩৫"
             },
             {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n28",
-              "number": "২৮",
-              "title": "সূরাতুল লাহাব",
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l5",
+              "kind": "পাঠ",
+              "number": "৫ম পাঠ",
+              "seq": "৩১",
+              "title": "সূরাতুল কাওছার",
+              "page": "৩৫"
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l6",
+              "kind": "পাঠ",
+              "number": "৬ষ্ঠ পাঠ",
+              "seq": "৩২",
+              "title": "সূরাতুল কাফিরুন",
               "page": "৩৬"
             },
             {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n29",
-              "number": "২৯",
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l7",
+              "kind": "পাঠ",
+              "number": "৭ম পাঠ",
+              "seq": "৩৩",
+              "title": "সূরাতুন নাসর",
+              "page": "৩৬"
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l8",
+              "kind": "পাঠ",
+              "number": "৮ম পাঠ",
+              "seq": "৩৪",
+              "title": "সূরাতুল লাহাব",
+              "page": "৩৭"
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l9",
+              "kind": "পাঠ",
+              "number": "৯ম পাঠ",
+              "seq": "৩৫",
               "title": "সূরাতুল ইখলাস",
               "page": "৩৭"
             },
             {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n30",
-              "number": "৩০",
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l10",
+              "kind": "পাঠ",
+              "number": "১০ম পাঠ",
+              "seq": "৩৬",
               "title": "সূরাতুল ফালাক",
               "page": "৩৮"
             },
             {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n31",
-              "number": "৩১",
+              "id": "ibtedayee-c3-quran-tajweed-ch2-l11",
+              "kind": "পাঠ",
+              "number": "১১তম পাঠ",
+              "seq": "৩৭",
               "title": "সূরাতুন নাস",
               "page": "৩৮"
-            },
-            {
-              "id": "ibtedayee-c3-quran-tajweed-s2-n32",
-              "number": "৩২",
-              "title": "কুরআন মাজিদ পরিচিতি",
-              "page": "৩১",
-              "flags": [
-                "uncertain",
-                "page-order"
-              ],
-              "flagNote": "uncertain placement/title"
             }
           ]
         },
         {
-          "id": "ibtedayee-c3-quran-tajweed-s3",
-          "kind": "পরিচ্ছেদ",
-          "number": "তৃতীয় পরিচ্ছেদ",
-          "title": "তৃতীয় পরিচ্ছেদ",
-          "page": null,
+          "id": "ibtedayee-c3-quran-tajweed-ch3",
+          "kind": "অধ্যায়",
+          "number": "তৃতীয় অধ্যায়",
+          "title": "তাজভিদ",
+          "page": "৪১",
           "children": [
             {
-              "id": "ibtedayee-c3-quran-tajweed-s3-n1",
-              "number": "১",
-              "title": "কুরআন মাজিদ পরিচিতি",
-              "page": "৩১"
+              "id": "ibtedayee-c3-quran-tajweed-ch3-l1",
+              "kind": "পাঠ",
+              "number": "১ম পাঠ",
+              "seq": "৩৮",
+              "title": "মাখরাজ",
+              "page": "৪১"
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch3-l2",
+              "kind": "পাঠ",
+              "number": "২য় পাঠ",
+              "seq": "৩৯",
+              "title": "মাদ্দের বিবরণ",
+              "page": "৪৫"
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch3-l3",
+              "kind": "পাঠ",
+              "number": "৩য় পাঠ",
+              "seq": "৪১",
+              "title": "নুন সাকিন ও তানভিন",
+              "page": "৪৯"
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch3-l4",
+              "kind": "পাঠ",
+              "number": "৪র্থ পাঠ",
+              "seq": "৪২",
+              "title": "মিম সাকিন",
+              "page": "৫৫"
+            },
+            {
+              "id": "ibtedayee-c3-quran-tajweed-ch3-l5",
+              "kind": "পাঠ",
+              "number": "৫ম পাঠ",
+              "seq": "৪৩",
+              "title": "ওয়াজিব গুন্নাহ",
+              "page": "৫৮"
             }
+          ]
+        },
+        {
+          "id": "ibtedayee-c3-quran-tajweed-p4",
+          "seq": "৪৪",
+          "title": "নমুনা প্রশ্ন",
+          "page": "৫৯",
+          "flags": [
+            "unclassified-kind"
+          ]
+        },
+        {
+          "id": "ibtedayee-c3-quran-tajweed-p5",
+          "seq": "৪৫",
+          "title": "শিক্ষক নির্দেশিকা",
+          "page": "৬০",
+          "flags": [
+            "unclassified-kind"
           ]
         }
       ]
@@ -1171,66 +1298,36 @@
                   "kind": "পাঠ",
                   "number": "পাঠ-১",
                   "title": "আকাইদ",
-                  "page": "১",
-                  "flags": [
-                    "duplicate-number",
-                    "needs-photo-check"
-                  ]
-                },
-                {
-                  "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l1-b",
-                  "kind": "পাঠ",
-                  "number": "পাঠ-১",
-                  "title": "তাওহিদ",
-                  "page": "২",
-                  "flags": [
-                    "duplicate-number",
-                    "needs-photo-check"
-                  ]
+                  "page": "১"
                 },
                 {
                   "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l2",
                   "kind": "পাঠ",
                   "number": "পাঠ-২",
-                  "title": "কালিমা তাইয়্যিবা",
-                  "page": "২",
-                  "flags": [
-                    "duplicate-number",
-                    "needs-photo-check"
-                  ]
+                  "title": "তাওহিদ",
+                  "page": "২"
                 },
                 {
-                  "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l2-b",
-                  "kind": "পাঠ",
-                  "number": "পাঠ-২",
-                  "title": "শাহাদাত",
-                  "page": "৩",
-                  "flags": [
-                    "duplicate-number",
-                    "needs-photo-check"
-                  ]
+                  "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-p3",
+                  "title": "কালিমা তাইয়্যিবাহ",
+                  "page": "২"
+                },
+                {
+                  "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-p4",
+                  "title": "শাহাদাহ",
+                  "page": "৩"
                 },
                 {
                   "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l3",
                   "kind": "পাঠ",
                   "number": "পাঠ-৩",
                   "title": "ঈমান",
-                  "page": "৪",
-                  "flags": [
-                    "duplicate-number",
-                    "needs-photo-check"
-                  ]
+                  "page": "৪"
                 },
                 {
-                  "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l3-b",
-                  "kind": "পাঠ",
-                  "number": "পাঠ-৩",
-                  "title": "আকাইদুল ঈমান",
-                  "page": "৪",
-                  "flags": [
-                    "duplicate-number",
-                    "needs-photo-check"
-                  ]
+                  "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-p6",
+                  "title": "আরকানুল ঈমান",
+                  "page": "৪"
                 },
                 {
                   "id": "ibtedayee-c3-aqidah-fiqh-p1-g1-l4",
@@ -1251,7 +1348,7 @@
                   "id": "ibtedayee-c3-aqidah-fiqh-p1-g2-l1",
                   "kind": "পাঠ",
                   "number": "পাঠ-১",
-                  "title": "নবী ও রাসুল",
+                  "title": "নবি ও রসুল",
                   "page": "৮"
                 },
                 {
@@ -1358,7 +1455,7 @@
                   "id": "ibtedayee-c3-aqidah-fiqh-p2-g4-l5",
                   "kind": "পাঠ",
                   "number": "পাঠ-৫",
-                  "title": "আজান",
+                  "title": "তাশাহ্হুদ",
                   "page": "২৩"
                 },
                 {
@@ -1368,7 +1465,7 @@
                 },
                 {
                   "id": "ibtedayee-c3-aqidah-fiqh-p2-g4-p7",
-                  "title": "দোয়া মাসুরা",
+                  "title": "দোআ মাছুরা",
                   "page": "২৪"
                 },
                 {
@@ -1389,7 +1486,7 @@
                   "kind": "পাঠ",
                   "number": "পাঠ-১",
                   "title": "আখলাকে হাসানাহ",
-                  "page": "২৫"
+                  "page": "২৬"
                 },
                 {
                   "id": "ibtedayee-c3-aqidah-fiqh-p2-g5-l2",
@@ -1409,7 +1506,7 @@
                   "id": "ibtedayee-c3-aqidah-fiqh-p2-g5-l4",
                   "kind": "পাঠ",
                   "number": "পাঠ-৪",
-                  "title": "পরনিন্দা-পরিহার",
+                  "title": "পরিষ্কার-পরিচ্ছন্নতা",
                   "page": "২৯"
                 },
                 {
@@ -1431,18 +1528,26 @@
                   "id": "ibtedayee-c3-aqidah-fiqh-p2-g6-l1",
                   "kind": "পাঠ",
                   "number": "পাঠ-১",
-                  "title": "মসজিদে প্রবেশের দোয়া",
-                  "page": "৩০"
+                  "title": "মাসনুন দোআর পরিচয়",
+                  "page": "৩১"
                 },
                 {
                   "id": "ibtedayee-c3-aqidah-fiqh-p2-g6-l2",
                   "kind": "পাঠ",
                   "number": "পাঠ-২",
-                  "title": "কয়েকটি দৈনন্দিন দোয়া",
+                  "title": "কয়েকটি মাসনুন দোআ",
                   "page": "৩১"
                 }
               ]
             }
+          ]
+        },
+        {
+          "id": "ibtedayee-c3-aqidah-fiqh-p3",
+          "title": "শিক্ষক নির্দেশিকা",
+          "page": "৩৫",
+          "flags": [
+            "unclassified-kind"
           ]
         }
       ]
@@ -1465,71 +1570,71 @@
               "id": "ibtedayee-c3-arabic-p1-p1",
               "kind": "الدرس",
               "number": "الدرس الأول",
-              "title": "هذا و ذلك",
-              "page": "٥"
+              "title": "هٰذَا وَ ذٰلِكَ",
+              "page": "৩"
             },
             {
               "id": "ibtedayee-c3-arabic-p1-p2",
               "kind": "الدرس",
               "number": "الدرس الثاني",
-              "title": "بيتي",
-              "page": "٦"
+              "title": "بَيْتِيْ",
+              "page": "৯"
             },
             {
               "id": "ibtedayee-c3-arabic-p1-p3",
               "kind": "الدرس",
               "number": "الدرس الثالث",
-              "title": "التعارف",
-              "page": "١٠"
+              "title": "التَّعَارُفُ",
+              "page": "১৩"
             },
             {
               "id": "ibtedayee-c3-arabic-p1-p4",
               "kind": "الدرس",
               "number": "الدرس الرابع",
-              "title": "حب الرسول ﷺ",
-              "page": "١٩"
+              "title": "حُبُّ الرَّسُوْلِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -",
+              "page": "১৯"
             },
             {
               "id": "ibtedayee-c3-arabic-p1-p5",
               "kind": "الدرس",
               "number": "الدرس الخامس",
-              "title": "أنا آكل وأشرب",
-              "page": "٢٠"
+              "title": "الْمَأْكُوْلَاتُ وَالْمَشْرُوْبَاتُ",
+              "page": "২০"
             },
             {
               "id": "ibtedayee-c3-arabic-p1-p6",
               "kind": "الدرس",
               "number": "الدرس السادس",
-              "title": "الشهور الهجرية",
-              "page": "٢٥"
+              "title": "الشُّهُوْرُ الْإِنْكِلِيْزِيَّةُ",
+              "page": "২৩"
             },
             {
               "id": "ibtedayee-c3-arabic-p1-p7",
               "kind": "الدرس",
               "number": "الدرس السابع",
-              "title": "أسماء الإشارة",
-              "page": "٢٥"
+              "title": "أَسْمَاءُ الْإِشَارَةِ",
+              "page": "২৫"
             },
             {
               "id": "ibtedayee-c3-arabic-p1-p8",
               "kind": "الدرس",
               "number": "الدرس الثامن",
-              "title": "العدد من ١–٢٥",
-              "page": "٥١"
+              "title": "الْعَدَدُ مِنْ ١–٢٥",
+              "page": "৩১"
             },
             {
               "id": "ibtedayee-c3-arabic-p1-p9",
               "kind": "الدرس",
               "number": "الدرس التاسع",
-              "title": "الحوار بين المدرس والتلميذ",
-              "page": "٥٢"
+              "title": "الْحِوَارُ بَيْنَ الْمُدَرِّسِ وَالتِّلْمِيْذِ",
+              "page": "৩৫"
             },
             {
               "id": "ibtedayee-c3-arabic-p1-p10",
               "kind": "الدرس",
               "number": "الدرس العاشر",
-              "title": "كتاب الله",
-              "page": "٨٤"
+              "title": "كِتَابُ اللهِ",
+              "page": "৪১"
             }
           ]
         },
@@ -1544,85 +1649,80 @@
               "id": "ibtedayee-c3-arabic-p2-p1",
               "kind": "الدرس",
               "number": "الدرس الحادي عشر",
-              "title": "أسرتي",
-              "page": "٤٨",
-              "flags": [
-                "page-order"
-              ]
+              "title": "أُسْرَتِيْ",
+              "page": "৪৬"
             },
             {
               "id": "ibtedayee-c3-arabic-p2-p2",
               "kind": "الدرس",
               "number": "الدرس الثاني عشر",
-              "title": "مدرستي",
-              "page": "٥١"
+              "title": "مَدْرَسَتِيْ",
+              "page": "৫১"
             },
             {
               "id": "ibtedayee-c3-arabic-p2-p3",
               "kind": "الدرس",
               "number": "الدرس الثالث عشر",
-              "title": "المواسم والأوقات",
-              "page": "٥٥"
+              "title": "الْمَوَاسِمُ وَالْأَوْقَاتُ",
+              "page": "৫৫"
             },
             {
               "id": "ibtedayee-c3-arabic-p2-p4",
               "kind": "الدرس",
               "number": "الدرس الرابع عشر",
-              "title": "وطن جميل",
-              "page": "٥٩"
+              "title": "وَطَنٌ جَمِيْلٌ",
+              "page": "৫৯"
             },
             {
               "id": "ibtedayee-c3-arabic-p2-p5",
               "kind": "الدرس",
               "number": "الدرس الخامس عشر",
-              "title": "بلادي",
-              "page": "٦٥"
+              "title": "بِلَادِيْ",
+              "page": "৬০"
             },
             {
               "id": "ibtedayee-c3-arabic-p2-p6",
               "kind": "الدرس",
               "number": "الدرس السادس عشر",
-              "title": "العدد من ٢٦–٥٠",
-              "page": "٦٦"
+              "title": "الْعَدَدُ مِنْ ٢٦–٥٠",
+              "page": "৬৬"
             },
             {
               "id": "ibtedayee-c3-arabic-p2-p7",
               "kind": "الدرس",
               "number": "الدرس السابع عشر",
-              "title": "مسجد بيت",
-              "page": "٦٧"
+              "title": "مَسْجِدُ بَيْتِ الْمُكَرَّمِ",
+              "page": "৬৮"
             },
             {
               "id": "ibtedayee-c3-arabic-p2-p8",
               "kind": "الدرس",
               "number": "الدرس الثامن عشر",
-              "title": "الإسلام والثقافة",
-              "page": "٩٥",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "الْإِسْلَامُ وَالنَّظَافَةُ",
+              "page": "৭৩"
             },
             {
               "id": "ibtedayee-c3-arabic-p2-p9",
               "kind": "الدرس",
               "number": "الدرس التاسع عشر",
-              "title": "في حديقة الحيوانات",
-              "page": "٩٣",
-              "flags": [
-                "page-order",
-                "needs-photo-check"
-              ]
+              "title": "فِيْ حَدِيْقَةِ الْحَيَوَانَاتِ",
+              "page": "৭৮"
             },
             {
               "id": "ibtedayee-c3-arabic-p2-p10",
               "kind": "الدرس",
               "number": "الدرس العشرون",
-              "title": "المفردات الهامة",
-              "page": "٩٤",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "الْمُفْرَدَاتُ الْهَامَّةُ",
+              "page": "৮৪"
             }
+          ]
+        },
+        {
+          "id": "ibtedayee-c3-arabic-p3",
+          "title": "শিক্ষক নির্দেশিকা",
+          "page": "৮৬",
+          "flags": [
+            "unclassified-kind"
           ]
         }
       ]

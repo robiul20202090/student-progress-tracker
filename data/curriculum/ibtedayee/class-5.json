@@ -677,14 +677,14 @@
           "id": "ibtedayee-c5-quran-tajweed-ch2",
           "kind": "অধ্যায়",
           "number": "২য় অধ্যায়",
-          "title": "হিফজ ও দোয়া",
+          "title": "হিফজ ও লেখা",
           "page": null,
           "children": [
             {
               "id": "ibtedayee-c5-quran-tajweed-ch2-l1",
               "kind": "পাঠ",
               "number": "১ম পাঠ",
-              "title": "কুরআন মাজিদ হিফজ করা ও শেখার গুরুত্ব এবং ফজিলত",
+              "title": "কুরআন মাজিদ হিফজ করা ও লেখার গুরুত্ব এবং ফজিলত",
               "page": "৫৬"
             },
             {
@@ -821,7 +821,7 @@
               "id": "ibtedayee-c5-quran-tajweed-ch4-l6",
               "kind": "পাঠ",
               "number": "৬ষ্ঠ পাঠ",
-              "title": "ওয়াকফের প্রকার",
+              "title": "ওয়াজিব গুন্নাহ",
               "page": "৮৩"
             },
             {
@@ -849,7 +849,7 @@
               "id": "ibtedayee-c5-quran-tajweed-ch4-l10",
               "kind": "পাঠ",
               "number": "১০ম পাঠ",
-              "title": "কুরআনুল কারীমের বিবরণ",
+              "title": "কুলকুলার বিবরণ",
               "page": "৮৭"
             }
           ]
@@ -935,21 +935,21 @@
             },
             {
               "id": "ibtedayee-c5-aqidah-fiqh-p1-p2",
-              "title": "নবী-রাসূল, কিতাব, ফেরেশতা, আখেরাত, তাকদির, আলি ও কালামাত",
+              "title": "নবি-রসুল, কিতাব, ফেরেশতা, আখেরাত, তাকদির, অলি ও কারামাত",
               "page": null,
               "children": [
                 {
                   "id": "ibtedayee-c5-aqidah-fiqh-p1-p2-l1",
                   "kind": "পাঠ",
                   "number": "পাঠ-১",
-                  "title": "নবী ও রাসূলের পরিচয়",
+                  "title": "নবি ও রাসুলের পরিচয়",
                   "page": "১৪"
                 },
                 {
                   "id": "ibtedayee-c5-aqidah-fiqh-p1-p2-l2",
                   "kind": "পাঠ",
                   "number": "পাঠ-২",
-                  "title": "খাতামুন নবিয়্যীন ও মুরসালীন",
+                  "title": "খাতমে নবুওয়াত ও মু'জিযাহ",
                   "page": "১৬"
                 },
                 {
@@ -984,7 +984,7 @@
                   "id": "ibtedayee-c5-aqidah-fiqh-p1-p2-l7",
                   "kind": "পাঠ",
                   "number": "পাঠ-৭",
-                  "title": "আলি ও কালামাত",
+                  "title": "অলি ও কারামাত",
                   "page": "২৪"
                 }
               ]
@@ -1019,7 +1019,7 @@
                   "id": "ibtedayee-c5-aqidah-fiqh-p2-p1-l3",
                   "kind": "পাঠ",
                   "number": "পাঠ-৩",
-                  "title": "হারাম, হালাল, মাকরূহ ও মুবাহ",
+                  "title": "হালাল, হারাম, মাকরূহ ও মুবাহ",
                   "page": "৩২"
                 },
                 {
@@ -1054,7 +1054,7 @@
                   "id": "ibtedayee-c5-aqidah-fiqh-p2-p1-l8",
                   "kind": "পাঠ",
                   "number": "পাঠ-৮",
-                  "title": "নাপাকাসাত",
+                  "title": "নাজাসাত",
                   "page": "৩৯"
                 },
                 {
@@ -1194,7 +1194,7 @@
                   "id": "ibtedayee-c5-aqidah-fiqh-p3-p1-l1",
                   "kind": "পাঠ",
                   "number": "পাঠ-১",
-                  "title": "আখলাকে হামানাহ",
+                  "title": "আখলাকে হাসানাহ",
                   "page": "৬৬"
                 },
                 {
@@ -1292,7 +1292,7 @@
                   "id": "ibtedayee-c5-aqidah-fiqh-p3-p2-l6",
                   "kind": "পাঠ",
                   "number": "পাঠ-৬",
-                  "title": "মাসনুন ইস্তিগফার",
+                  "title": "সায়্যিদুল ইস্তিগফার",
                   "page": "৮১"
                 }
               ]
@@ -1313,8 +1313,8 @@
       "id": "ibtedayee-c5-arabic",
       "subjectKey": "arabic",
       "bookTitle": "আদ্দুরূসুল আরাবিয়্যাহ ওয়াল কাওয়াইদ",
-      "structure": "الدرس → الموضوع → الصفحة; قواعد اللغة العربية → الدرس → الموضوع → الصفحة",
-      "maxDepth": 2,
+      "structure": "বিভাগ → الباب → الدرس → الموضوع → الصفحة",
+      "maxDepth": 3,
       "nodes": [
         {
           "id": "ibtedayee-c5-arabic-p1",
@@ -1325,106 +1325,106 @@
               "id": "ibtedayee-c5-arabic-p1-p1",
               "kind": "الدرس",
               "number": "الدرس الأول",
-              "title": "الله خالقي",
-              "page": "٥"
+              "title": "اللَّهُ خَالِقِيْ",
+              "page": "৩"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p2",
               "kind": "الدرس",
               "number": "الدرس الثاني",
-              "title": "بني الإسلام على خمس",
-              "page": "١٠"
+              "title": "بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ",
+              "page": "৯"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p3",
               "kind": "الدرس",
               "number": "الدرس الثالث",
-              "title": "الجواز في المكتبة",
-              "page": "١٥"
+              "title": "الْحِوَارُ فِي الْمَكْتَبَةِ",
+              "page": "১৩"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p4",
               "kind": "الدرس",
               "number": "الدرس الرابع",
-              "title": "ما أجمل الكمبيوتر",
-              "page": "٢٠"
+              "title": "مَا أَجْمَلَ الْكَمْبِيُوْتَرَ",
+              "page": "২০"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p5",
               "kind": "الدرس",
               "number": "الدرس الخامس",
-              "title": "جدي وجدتي",
-              "page": "٢٥"
+              "title": "جَدِّيْ وَ جَدَّتِيْ",
+              "page": "২৬"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p6",
               "kind": "الدرس",
               "number": "الدرس السادس",
-              "title": "الخير بين القط والكلب",
-              "page": "٣١"
+              "title": "الْحِوَارُ بَيْنَ الطَّالِبِ وَالْبَائِعِ",
+              "page": "৩১"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p7",
               "kind": "الدرس",
               "number": "الدرس السابع",
-              "title": "المغردات الهامة",
-              "page": "٣٧"
+              "title": "الْمُفْرَدَاتُ الْهَامَّةُ",
+              "page": "৩৭"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p8",
               "kind": "الدرس",
               "number": "الدرس الثامن",
-              "title": "رضا الرب وسخطه",
-              "page": "٤٣"
+              "title": "رِضَا الرَّبِّ وَسَخَطُهُ",
+              "page": "৪১"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p9",
               "kind": "الدرس",
               "number": "الدرس التاسع",
-              "title": "اقرأ أقرأ",
-              "page": "٤٨"
+              "title": "اِقْرَأْ اِقْرَأْ",
+              "page": "৪৮"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p10",
               "kind": "الدرس",
               "number": "الدرس العاشر",
-              "title": "حديقة الحيوانات",
-              "page": "٥٠"
+              "title": "حَدِيْقَةُ الْحَيَوَانَاتِ",
+              "page": "৫৩"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p11",
               "kind": "الدرس",
               "number": "الدرس الحادي عشر",
-              "title": "مصعب بن عمير رضي الله عنه",
-              "page": "٥٥"
+              "title": "مُصْعَبُ بْنُ عُمَيْرٍ رض",
+              "page": "৫৯"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p12",
               "kind": "الدرس",
               "number": "الدرس الثاني عشر",
-              "title": "خير الأصحاب",
-              "page": "٦٠"
+              "title": "خَيْرُ الْأَصْحَابِ",
+              "page": "৬৬"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p13",
               "kind": "الدرس",
               "number": "الدرس الثالث عشر",
-              "title": "حقوق الجار",
-              "page": "٦٥"
+              "title": "حُقُوْقُ الْجَارِ",
+              "page": "৭০"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p14",
               "kind": "الدرس",
               "number": "الدرس الرابع عشر",
-              "title": "المسجد الأقصى",
-              "page": "٧٠"
+              "title": "الْمَسْجِدُ الْأَقْصٰى",
+              "page": "৭৭"
             },
             {
               "id": "ibtedayee-c5-arabic-p1-p15",
               "kind": "الدرس",
               "number": "الدرس الخامس عشر",
-              "title": "السابقة الذاهبة",
-              "page": "٧٥"
+              "title": "الْمُسَابَقَةُ الثَّقَافِيَّةُ",
+              "page": "৮২"
             }
           ]
         },
@@ -1435,154 +1435,200 @@
           "children": [
             {
               "id": "ibtedayee-c5-arabic-p2-p1",
-              "kind": "الدرس",
-              "number": "الدرس الأول",
-              "title": "قواعد اللغة العربية",
-              "page": "٨٥"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p2",
-              "kind": "الدرس",
-              "number": "الدرس الثاني",
-              "title": "الاسم و أقسامه",
-              "page": "٩٠"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p3",
-              "kind": "الدرس",
-              "number": "الدرس الثالث",
-              "title": "الضمائر",
-              "page": "٩٥"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p4",
-              "kind": "الدرس",
-              "number": "الدرس الرابع",
-              "title": "التنوين والصفة",
-              "page": "١٠٠"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p5",
-              "kind": "الدرس",
-              "number": "الدرس الخامس",
-              "title": "أدوات الاستفهام",
-              "page": "١٠٥"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p6",
-              "kind": "الدرس",
-              "number": "الدرس السادس",
-              "title": "أسماء الإشارة",
-              "page": "١١٠"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p7",
-              "kind": "الدرس",
-              "number": "الدرس السابع",
-              "title": "المركب والجملة",
-              "page": "١١٥"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p8",
-              "kind": "الدرس",
-              "number": "الدرس الثامن",
-              "title": "النعت والخبر",
-              "page": "١٢٠"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p9",
-              "kind": "الدرس",
-              "number": "الدرس التاسع",
-              "title": "الفعل الماضي وتصريفه",
-              "page": "١٢٥"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p10",
-              "kind": "الدرس",
-              "number": "الدرس العاشر",
-              "title": "الفعل المضارع وتصريفه",
-              "page": "١٣٠"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p11",
-              "kind": "الدرس",
-              "number": "الدرس الحادي عشر",
-              "title": "الفعل المضارع المنصوب بلن ومجموعة من...",
-              "page": "١٣٥",
-              "flags": [
-                "truncated"
+              "kind": "الباب",
+              "number": "الباب الأول",
+              "title": "عِلْمُ الصَّرْفِ",
+              "page": null,
+              "children": [
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p1",
+                  "kind": "الدرس",
+                  "number": "الدرس الأول",
+                  "title": "الْكَلِمَةُ وَأَقْسَامُهَا",
+                  "page": "৯২"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p2",
+                  "kind": "الدرس",
+                  "number": "الدرس الثاني",
+                  "title": "الزَّمَانُ وَأَقْسَامُهُ",
+                  "page": "৯৪"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p3",
+                  "kind": "الدرس",
+                  "number": "الدرس الثالث",
+                  "title": "الْفِعْلُ وَأَقْسَامُهُ",
+                  "page": "৯৬"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p4",
+                  "kind": "الدرس",
+                  "number": "الدرس الرابع",
+                  "title": "الصِّيْغَةُ وَمَا يَتَعَلَّقُ بِهَا",
+                  "page": "৯৯"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p5",
+                  "kind": "الدرس",
+                  "number": "الدرس الخامس",
+                  "title": "الْفِعْلُ الْمَاضِيْ وَأَقْسَامُهُ",
+                  "page": "১০৪"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p6",
+                  "kind": "الدرس",
+                  "number": "الدرس السادس",
+                  "title": "الْفِعْلُ الْمُضَارِعُ",
+                  "page": "১১৮"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p7",
+                  "kind": "الدرس",
+                  "number": "الدرس السابع",
+                  "title": "الْمُضَارِعُ الْمَنْفِيُّ الْمُؤَكَّدُ بِلَنْ وَالْمَجْحُوْدُ بِلَمْ",
+                  "page": "১২৬"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p8",
+                  "kind": "الدرس",
+                  "number": "الدرس الثامن",
+                  "title": "فِعْلُ الْأَمْرِ وَالنَّهْيِ",
+                  "page": "১৩১"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p9",
+                  "kind": "الدرس",
+                  "number": "الدرس التاسع",
+                  "title": "الْأَسْمَاءُ الْمُشْتَقَّةُ",
+                  "page": "১৩৮"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p1-p10",
+                  "kind": "الدرس",
+                  "number": "الدرس العاشر",
+                  "title": "أَبْوَابُ الْفِعْلِ",
+                  "page": "১৪৯"
+                }
               ]
             },
             {
-              "id": "ibtedayee-c5-arabic-p2-p12",
-              "kind": "الدرس",
-              "number": "الدرس الثاني عشر",
-              "title": "فعل الأمر والنهي",
-              "page": "١٤٠"
+              "id": "ibtedayee-c5-arabic-p2-p2",
+              "kind": "الباب",
+              "number": "الباب الثاني",
+              "title": "عِلْمُ النَّحْوِ",
+              "page": null,
+              "children": [
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p1",
+                  "kind": "الدرس",
+                  "number": "الدرس الأول",
+                  "title": "الْاِسْمُ وَأَقْسَامُهُ",
+                  "page": "১৭২"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p2",
+                  "kind": "الدرس",
+                  "number": "الدرس الثاني",
+                  "title": "الْمُضَافُ وَالْمُضَافُ إِلَيْهِ",
+                  "page": "১৭৮"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p3",
+                  "kind": "الدرس",
+                  "number": "الدرس الثالث",
+                  "title": "الضَّمَائِرُ",
+                  "page": "১৮০"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p4",
+                  "kind": "الدرس",
+                  "number": "الدرس الرابع",
+                  "title": "الْمَوْصُوْفُ وَالصِّفَةُ",
+                  "page": "১৮৪"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p5",
+                  "kind": "الدرس",
+                  "number": "الدرس الخامس",
+                  "title": "أَدَوَاتُ الْاِسْتِفْهَامِ",
+                  "page": "১৮৬"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p6",
+                  "kind": "الدرس",
+                  "number": "الدرس السادس",
+                  "title": "أَسْمَاءُ الْإِشَارَةِ",
+                  "page": "১৮৮"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p7",
+                  "kind": "الدرس",
+                  "number": "الدرس السابع",
+                  "title": "الْمُرَكَّبُ وَالْجُمْلَةُ",
+                  "page": "১৯১"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p8",
+                  "kind": "الدرس",
+                  "number": "الدرس الثامن",
+                  "title": "الْمُبْتَدَأُ وَالْخَبَرُ",
+                  "page": "১৯৪"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p9",
+                  "kind": "الدرس",
+                  "number": "الدرس التاسع",
+                  "title": "الْفَاعِلُ وَ نَائِبُ الْفَاعِلِ",
+                  "page": "১৯৬"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p2-p10",
+                  "kind": "الدرس",
+                  "number": "الدرس العاشر",
+                  "title": "الْمَفْعُوْلُ",
+                  "page": "২০০"
+                }
+              ]
             },
             {
-              "id": "ibtedayee-c5-arabic-p2-p13",
-              "kind": "الدرس",
-              "number": "الدرس الثالث عشر",
-              "title": "الأسماء المشتقة",
-              "page": "١٤٥"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p14",
-              "kind": "الدرس",
-              "number": "الدرس الرابع عشر",
-              "title": "آيات الفعل",
-              "page": "١٥٠"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p15",
-              "kind": "الدرس",
-              "number": "الدرس الخامس عشر",
-              "title": "علم النحو",
-              "page": "١٥٥"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p16",
-              "kind": "الدرس",
-              "number": "الدرس السادس عشر",
-              "title": "الفاعل ونائب الفاعل",
-              "page": "١٦٠"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p17",
-              "kind": "الدرس",
-              "number": "الدرس السابع عشر",
-              "title": "المفعول",
-              "page": "١٦٥"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p18",
+              "id": "ibtedayee-c5-arabic-p2-p3",
               "kind": "الباب",
               "number": "الباب الثالث",
-              "title": "التوكيد والتبديل والإضافة",
-              "page": "١٧٠"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p19",
-              "kind": "الفصل",
-              "number": "الفصل الأول",
-              "title": "الترجمة",
-              "page": "١٧٥"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p20",
-              "kind": "الفصل",
-              "number": "الفصل الثاني",
-              "title": "رسالة ومراسلة",
-              "page": "١٨٤"
-            },
-            {
-              "id": "ibtedayee-c5-arabic-p2-p21",
-              "kind": "الفصل",
-              "number": "الفصل الثالث",
-              "title": "الإنشاء",
-              "page": "٢١٥"
+              "title": "التَّرْجَمَةُ وَالرَّسَائِلُ وَالْإِنْشَاءُ",
+              "page": null,
+              "children": [
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p3-p1",
+                  "kind": "الفصل",
+                  "number": "الفصل الأول",
+                  "title": "التَّرْجَمَةُ",
+                  "page": "২০৩"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p3-p2",
+                  "kind": "الفصل",
+                  "number": "الفصل الثاني",
+                  "title": "الرِّسَالَةُ وَالْعَرِيْضَةُ",
+                  "page": "২১১"
+                },
+                {
+                  "id": "ibtedayee-c5-arabic-p2-p3-p3",
+                  "kind": "الفصل",
+                  "number": "الفصل الثالث",
+                  "title": "الْإِنْشَاءُ",
+                  "page": "২১৬"
+                }
+              ]
             }
+          ]
+        },
+        {
+          "id": "ibtedayee-c5-arabic-p3",
+          "title": "শিক্ষক নির্দেশিকা",
+          "page": "২২১",
+          "flags": [
+            "unclassified-kind"
           ]
         }
       ]

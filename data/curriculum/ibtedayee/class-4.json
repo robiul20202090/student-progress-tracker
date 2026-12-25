@@ -719,7 +719,7 @@
           "id": "ibtedayee-c4-quran-tajweed-ch2",
           "kind": "অধ্যায়",
           "number": "২য় অধ্যায়",
-          "title": "হিফজ ও দোয়া",
+          "title": "হিফজ ও লেখা",
           "page": null,
           "children": [
             {
@@ -733,7 +733,7 @@
               "id": "ibtedayee-c4-quran-tajweed-ch2-l2",
               "kind": "পাঠ",
               "number": "২য় পাঠ",
-              "title": "সূরাতুল ফজর",
+              "title": "সূরাতুয যিলযাল",
               "page": "৩৮"
             },
             {
@@ -819,7 +819,7 @@
               "id": "ibtedayee-c4-quran-tajweed-ch3-l6",
               "kind": "পাঠ",
               "number": "৬ষ্ঠ পাঠ",
-              "title": "ওয়াকফে জায়েজ",
+              "title": "ওয়াজিব গুন্নাহ",
               "page": "৫৪"
             },
             {
@@ -833,7 +833,7 @@
               "id": "ibtedayee-c4-quran-tajweed-ch3-l8",
               "kind": "পাঠ",
               "number": "৮ম পাঠ",
-              "title": "আল্লাহ শব্দের (الله) পড়ার বিবরণ",
+              "title": "الله শব্দের লাম (ل) পড়ার বিবরণ",
               "page": "৫৫"
             },
             {
@@ -971,7 +971,7 @@
                   "id": "ibtedayee-c4-aqidah-fiqh-p1-p3-l3",
                   "kind": "পাঠ",
                   "number": "পাঠ-৩",
-                  "title": "কিয়ামান কাতিবীন ও মুনকার-নাকির",
+                  "title": "কিরামান কাতিবিন ও মুনকার-নাকির",
                   "page": "১৮"
                 },
                 {
@@ -1144,12 +1144,8 @@
                       "id": "ibtedayee-c4-aqidah-fiqh-p2-p4-p1-l1",
                       "kind": "পাঠ",
                       "number": "পাঠ-১",
-                      "title": "আখলাকে হামানাহ",
-                      "page": "৪৮",
-                      "flags": [
-                        "uncertain"
-                      ],
-                      "flagNote": "uncertain"
+                      "title": "আখলাকে হাসানাহ",
+                      "page": "৪৮"
                     },
                     {
                       "id": "ibtedayee-c4-aqidah-fiqh-p2-p4-p1-l2",
@@ -1239,7 +1235,7 @@
                       "id": "ibtedayee-c4-aqidah-fiqh-p2-p4-p2-l4",
                       "kind": "পাঠ",
                       "number": "পাঠ-৪",
-                      "title": "রাতের সময় ও ঘুম উঠলে যে দোয়া পড়তে হয়",
+                      "title": "রাগের সময় ও হাই উঠলে যে দোয়া পড়তে হয়",
                       "page": "৬১"
                     },
                     {
@@ -1290,74 +1286,50 @@
               "id": "ibtedayee-c4-arabic-p1-p1",
               "kind": "الدرس",
               "number": "الدرس الأول",
-              "title": "أَحِبُّ الله",
-              "page": "٥",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "أُحِبُّ اللَّهَ",
+              "page": "৩"
             },
             {
               "id": "ibtedayee-c4-arabic-p1-p2",
               "kind": "الدرس",
               "number": "الدرس الثاني",
-              "title": "الدُّعَاء",
-              "page": "٥٥",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "الدُّعَاءُ",
+              "page": "১১"
             },
             {
               "id": "ibtedayee-c4-arabic-p1-p3",
               "kind": "الدرس",
               "number": "الدرس الثالث",
-              "title": "الشُّمْسُ لا تَنَامُ",
-              "page": "٦٢",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "الشَّمْسُ لَا تَنَامُ",
+              "page": "১৬"
             },
             {
               "id": "ibtedayee-c4-arabic-p1-p4",
               "kind": "الدرس",
               "number": "الدرس الرابع",
-              "title": "آدَابُ الطَّعَام",
-              "page": "٢٦",
-              "flags": [
-                "page-order",
-                "needs-photo-check"
-              ]
+              "title": "آدَابُ الطَّعَامِ",
+              "page": "২৩"
             },
             {
               "id": "ibtedayee-c4-arabic-p1-p5",
               "kind": "الدرس",
               "number": "الدرس الخامس",
-              "title": "نِعْمَةُ الرَّسُولِ - صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ -",
-              "page": "٥١",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "نَعْتُ الرَّسُولِ - صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ -",
+              "page": "৩১"
             },
             {
               "id": "ibtedayee-c4-arabic-p1-p6",
               "kind": "الدرس",
               "number": "الدرس السادس",
-              "title": "هَوَايَةُ مَرْيَم",
-              "page": "٥٩",
-              "flags": [
-                "needs-photo-check"
-              ]
+              "title": "هِوَايَةُ مَرْيَمَ",
+              "page": "৩৯"
             },
             {
               "id": "ibtedayee-c4-arabic-p1-p7",
               "kind": "الدرس",
               "number": "الدرس السابع",
-              "title": "الأَلْفَاظُ الهَامَّة",
-              "page": "٦٨",
-              "flags": [
-                "uncertain",
-                "needs-photo-check"
-              ],
-              "flagNote": "uncertain"
+              "title": "الْأَلْفَاظُ الْهَامَّةُ",
+              "page": "৪৫"
             }
           ]
         },
@@ -1372,62 +1344,57 @@
               "id": "ibtedayee-c4-arabic-p2-p1",
               "kind": "الدرس",
               "number": "الدرس الثامن",
-              "title": "الوَلَدُ وَالجَمَل",
-              "page": "٨٢"
+              "title": "الْوَلَدُ وَالْحَقْلُ",
+              "page": "৪৯"
             },
             {
               "id": "ibtedayee-c4-arabic-p2-p2",
               "kind": "الدرس",
               "number": "الدرس التاسع",
-              "title": "الفَتَى النَّظِيف",
-              "page": "٨٥"
+              "title": "الْفَتَى النَّظِيفُ",
+              "page": "৫৬"
             },
             {
               "id": "ibtedayee-c4-arabic-p2-p3",
               "kind": "الدرس",
               "number": "الدرس العاشر",
-              "title": "وَطَنِي بَنْغْلَادِيش",
-              "page": "٨٧"
+              "title": "وَطَنِي بَنْغَلَادَيْشُ",
+              "page": "৬১"
             },
             {
               "id": "ibtedayee-c4-arabic-p2-p4",
               "kind": "الدرس",
               "number": "الدرس الحادي عشر",
-              "title": "زِيَارَةُ مَكَّةَ المُكَرَّمَة",
-              "page": "٨٨"
+              "title": "زِيَارَةُ مَكَّةَ الْمُكَرَّمَةِ",
+              "page": "৬৮"
             },
             {
               "id": "ibtedayee-c4-arabic-p2-p5",
               "kind": "الدرس",
               "number": "الدرس الثاني عشر",
               "title": "لِأَبِي وَأُمِّي",
-              "page": "٩٦"
+              "page": "৭৬"
             },
             {
               "id": "ibtedayee-c4-arabic-p2-p6",
               "kind": "الدرس",
               "number": "الدرس الثالث عشر",
-              "title": "التَّرْجَمَةُ لِلْمَدْرَسَة",
-              "page": "٩٥",
-              "flags": [
-                "uncertain",
-                "page-order"
-              ],
-              "flagNote": "uncertain"
+              "title": "الدَّرَّاجَةُ لِلْمَدْرَسَةِ",
+              "page": "৮০"
             },
             {
               "id": "ibtedayee-c4-arabic-p2-p7",
               "kind": "الدرس",
               "number": "الدرس الرابع عشر",
-              "title": "عِيدُ الأَضْحَى",
-              "page": "٩٦"
+              "title": "عِيدُ الْأَضْحَى",
+              "page": "৮৬"
             }
           ]
         },
         {
           "id": "ibtedayee-c4-arabic-p3",
           "title": "শিক্ষক নির্দেশিকা",
-          "page": "٩٨",
+          "page": "৯৪",
           "flags": [
             "unclassified-kind"
           ]

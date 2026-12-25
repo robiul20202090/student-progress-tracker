@@ -158,11 +158,7 @@ async function ensureFirebase() {
           import(FIREBASE_SDK_URLS.auth),
           import(FIREBASE_SDK_URLS.firestore)
         ]);
-        const isNativeAndroid = Boolean(globalThis.Capacitor?.isNativePlatform?.() && globalThis.SPTNativeFirebaseApiKey);
-        const firebaseConfig = isNativeAndroid
-          ? { ...FIREBASE_CONFIG, apiKey: globalThis.SPTNativeFirebaseApiKey }
-          : FIREBASE_CONFIG;
-        app = appMod.getApps?.().length ? appMod.getApps()[0] : appMod.initializeApp(firebaseConfig);
+        app = appMod.getApps?.().length ? appMod.getApps()[0] : appMod.initializeApp(FIREBASE_CONFIG);
         auth = authMod.getAuth(app);
         db = dbMod.getFirestore(app);
         fbAuth = authMod;
@@ -256,12 +252,14 @@ function syncNativeGuardianBridgeState() {
     const body = latestUnread
       ? `${latestUnread.studentName ? `${latestUnread.studentName} · ` : ''}${displayBuiltIn(latestUnread.day, lang)} · ${displayBuiltIn(latestUnread.subject, lang)}${latestUnread.note ? ` — ${latestUnread.note}` : ''}`
       : (rooms.length ? (en ? `${rooms.length} linked student${rooms.length > 1 ? 's' : ''} · No unread alerts` : `${rooms.length} জন শিক্ষার্থী সংযুক্ত · নতুন সতর্কতা নেই`) : (en ? 'Tap to open workspace' : 'কর্মক্ষেত্র খুলতে ট্যাপ করুন'));
+    const refreshToken = String(auth?.currentUser?.refreshToken || '').trim();
     globalThis.SPTNativeSyncGuardianState({
       projectId: FIREBASE_CONFIG.projectId,
       rooms,
       unreadCount: totalUnread,
       title,
       body,
+      refreshToken,
       updatedAt: Date.now()
     });
   } catch { /* ignore native bridge sync failure */ }
@@ -283,6 +281,7 @@ function saveGuardianCacheEntry(token, entryData) {
     cache[token] = { updatedAt: entryData.updatedAt || entryData.snapshot.updatedAt || Date.now(), snapshot: entryData.snapshot, inviteId: entryData.inviteId || '' };
     localStorage.setItem(GUARDIAN_CACHE_KEY, JSON.stringify(cache));
     syncNativeGuardianBridgeState();
+  shell.querySelectorAll('img[data-avatar-img]').forEach(img => img.addEventListener('error', () => img.remove()));
   } catch { /* ignore quota */ }
 }
 function readImportedReports() {
@@ -306,12 +305,20 @@ export function extractInviteIdFromInput(raw) {
   return /^[A-Za-z0-9_-]{4,64}$/.test(txt) ? txt : '';
 }
 
+async function ensureGuardianSession(sdk) {
+  await firstAuthPromise.catch(() => null);
+  if (sdk.auth.currentUser?.uid) return sdk.auth.currentUser;
+  const cred = await sdk.fbAuth.signInAnonymously(sdk.auth);
+  return cred.user;
+}
+
 async function markUpdateSeen(token, updateId) {
   const current = seenUpdates(token); if (current.includes(updateId)) return;
   saveSeen(token, [...current, updateId]);
   if (String(token || '').startsWith('offline-')) return;
   try {
     const sdk = await ensureFirebase();
+    await ensureGuardianSession(sdk);
     await sdk.fbDb.addDoc(sdk.fbDb.collection(sdk.db, 'guardianViews', token, 'items'), { openedAt: sdk.fbDb.serverTimestamp(), updateId });
   } catch (error) { console.error(error); }
 }
@@ -325,6 +332,7 @@ async function markAllUpdatesSeen(token, updateIds = []) {
   if (String(token || '').startsWith('offline-')) return;
   try {
     const sdk = await ensureFirebase();
+    await ensureGuardianSession(sdk);
     await Promise.all(adding.slice(0, 15).map(updateId =>
       sdk.fbDb.addDoc(sdk.fbDb.collection(sdk.db, 'guardianViews', token, 'items'), { openedAt: sdk.fbDb.serverTimestamp(), updateId })
     ));
@@ -337,6 +345,7 @@ async function loadDeviceAccess() {
   let onlineOk = false;
   try {
     const sdk = await ensureFirebase();
+    await ensureGuardianSession(sdk);
     onlineOk = true;
     for (const item of index) {
       try {
@@ -387,7 +396,7 @@ async function renderGuardianHub() {
     const student = record.snapshot?.student || {};
     const unseen = partitionGuardianUpdates(record.snapshot?.updates || [], seenUpdates(token), { maxReadAgeDays: 30, maxReadItems: 25 }).unread.length;
     const subs = Array.isArray(student.subjects) ? student.subjects : [];
-    return `<button class="guardian-child-card" data-open-child="${safe(token)}">${avatarUrl(student) ? `<img src="${safe(avatarUrl(student))}" alt="" onerror="this.remove()">` : '<div class="guardian-avatar-fallback">👤</div>'}<div><p>${safe([student.school, student.grade, student.group].filter(Boolean).join(' · '))}</p><h2>${safe(student.name || '—')}</h2><div class="guardian-subject-tags">${subs.slice(0, 3).map(subject => `<span>${safe(displayBuiltIn(subject, lang))}</span>`).join('')}${subs.length > 3 ? `<span>+${subs.length - 3}</span>` : ''}</div><small>${cachedOffline ? (en ? 'Offline cache · ' : 'অফলাইন ক্যাশ · ') : ''}${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || record.snapshot?.updatedAt, lang))}</small></div>${unseen ? `<b class="guardian-unread-badge">${unseen} ${t(lang, 'newUpdate')}</b>` : ''}</button>`;
+    return `<button class="guardian-child-card" data-open-child="${safe(token)}">${avatarUrl(student) ? `<img src="${safe(avatarUrl(student))}" alt="" data-avatar-img>` : '<div class="guardian-avatar-fallback">👤</div>'}<div><p>${safe([student.school, student.grade, student.group].filter(Boolean).join(' · '))}</p><h2>${safe(student.name || '—')}</h2><div class="guardian-subject-tags">${subs.slice(0, 3).map(subject => `<span>${safe(displayBuiltIn(subject, lang))}</span>`).join('')}${subs.length > 3 ? `<span>+${subs.length - 3}</span>` : ''}</div><small>${cachedOffline ? (en ? 'Offline cache · ' : 'অফলাইন ক্যাশ · ') : ''}${t(lang, 'latest')}: ${safe(dateText(record.updatedAt || record.snapshot?.updatedAt, lang))}</small></div>${unseen ? `<b class="guardian-unread-badge">${unseen} ${t(lang, 'newUpdate')}</b>` : ''}</button>`;
   }).join('');
   const offlineCards = imported.map(rep => {
     const student = rep.snapshot?.student || {};
@@ -420,6 +429,7 @@ async function renderGuardianHub() {
   </section>`;
 
   syncNativeGuardianBridgeState();
+  shell.querySelectorAll('img[data-avatar-img]').forEach(img => img.addEventListener('error', () => img.remove()));
   globalThis.SPTNativeRequestNotifyPermission?.();
   shell.querySelector('[data-pin-widget]')?.addEventListener('click', async () => {
     try {
@@ -539,10 +549,13 @@ function renderGuardianWorkspace(token, initialRecord, options = {}) {
   };
   draw();
   syncNativeGuardianBridgeState();
+  shell.querySelectorAll('img[data-avatar-img]').forEach(img => img.addEventListener('error', () => img.remove()));
   if (!previewMode) globalThis.SPTNativeRequestNotifyPermission?.();
 
   if (!previewMode && !options.offlineImported && token && !String(token).startsWith('offline-') && navigator.onLine) {
-    ensureFirebase().then(sdk => {
+    ensureFirebase().then(async sdk => {
+      if (!document.body.contains(shell)) return;
+      await ensureGuardianSession(sdk);
       if (!document.body.contains(shell)) return;
       stopGuardianLive = sdk.fbDb.onSnapshot(sdk.fbDb.doc(sdk.db, 'guardianAccess', token), snap => {
         if (!snap.exists()) return;
@@ -594,7 +607,7 @@ async function createOrGetRoom(studentId) {
   if (st.room?.inviteId) return roomUrl(st.room.inviteId);
   const newInviteId = randomId('i');
   const code = String(Math.floor(1e5 + Math.random() * 9e5));
-  await sdk.fbDb.setDoc(sdk.fbDb.doc(sdk.db, 'guardianInvites', newInviteId), { ownerUid: user.uid, studentId, active: true, createdAt: sdk.fbDb.serverTimestamp(), code });
+  await sdk.fbDb.setDoc(sdk.fbDb.doc(sdk.db, 'guardianInvites', newInviteId), { ownerUid: user.uid, studentId, active: true, createdAt: sdk.fbDb.serverTimestamp() });
   st.room = { inviteId: newInviteId, code, active: true, createdAt: Date.now() };
   dash.setState(state);
   await push();
@@ -611,11 +624,14 @@ async function guardianPortal(inviteId) {
     renderGuardianHub();
   });
   let sdk;
+  let guardianUser = null;
   try {
     sdk = await ensureFirebase();
+    guardianUser = await ensureGuardianSession(sdk);
   } catch (error) {
     console.error(error);
-    shell.innerHTML = `<section class="guardian-portal-card">${backHubBtn}<h1>${t(lang, 'room')}</h1><p class="guardian-warning">${en ? 'Please connect to the internet once to open the online guardian room.' : 'অনলাইন অভিভাবক রুম খুলতে একবার ইন্টারনেট সংযোগ চালু করুন।'}</p></section>`;
+    const anonBlocked = String(error?.code || '').includes('admin-restricted-operation') || String(error?.code || '').includes('operation-not-allowed');
+    shell.innerHTML = `<section class="guardian-portal-card">${backHubBtn}<h1>${t(lang, 'room')}</h1><p class="guardian-warning">${anonBlocked ? (en ? 'Anonymous guardian sign-in is not enabled in Firebase Console yet.' : 'Firebase Console-এ Anonymous অ্যাক্সেস এখনো চালু করা হয়নি।') : (en ? 'Please connect to the internet once to open the online guardian room.' : 'অনলাইন অভিভাবক রুম খুলতে একবার ইন্টারনেট সংযোগ চালু করুন।')}</p></section>`;
     wireBackHub();
     return;
   }
@@ -638,7 +654,7 @@ async function guardianPortal(inviteId) {
   const requestId = localStorage.getItem(requestKey);
   if (!requestId) {
     outlet.innerHTML = `<p>${lang === 'en' ? 'Request access to this read-only student workspace.' : 'এই শুধুমাত্র দেখার শিক্ষার্থী কর্মক্ষেত্রের অনুমতি চান।'}</p><p class="guardian-warning">${t(lang, 'help')}</p><label>${t(lang, 'name')}<input id="guardianName" maxlength="80" autocomplete="name"></label><label>${lang === 'en' ? 'Relationship (optional)' : 'সম্পর্ক (ঐচ্ছিক)'}<select id="guardianRelationship"><option value="">${lang === 'en' ? 'Not specified' : 'উল্লেখ নেই'}</option><option value="mother">${lang === 'en' ? 'Mother' : 'মা'}</option><option value="father">${lang === 'en' ? 'Father' : 'বাবা'}</option><option value="guardian">${lang === 'en' ? 'Guardian' : 'অভিভাবক'}</option><option value="other">${lang === 'en' ? 'Other' : 'অন্যান্য'}</option></select></label><button class="btn teal" id="guardianRequest">${t(lang, 'request')}</button>`;
-    outlet.querySelector('#guardianRequest').onclick = async () => { try { const guardianName = outlet.querySelector('#guardianName').value.trim(), relationship = outlet.querySelector('#guardianRelationship').value; if (!guardianName) return; const ref = await sdk.fbDb.addDoc(sdk.fbDb.collection(sdk.db, 'guardianRequests', inviteId, 'items'), { guardianName, relationship, state: 'pending', requestedAt: sdk.fbDb.serverTimestamp() }); localStorage.setItem(requestKey, ref.id); guardianPortal(inviteId); } catch (error) { console.error(error); alert(lang === 'en' ? 'Could not send request. Please try again.' : 'অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।'); } };
+    outlet.querySelector('#guardianRequest').onclick = async () => { try { const guardianName = outlet.querySelector('#guardianName').value.trim(), relationship = outlet.querySelector('#guardianRelationship').value; if (!guardianName) return; const activeUser = await ensureGuardianSession(sdk); const ref = await sdk.fbDb.addDoc(sdk.fbDb.collection(sdk.db, 'guardianRequests', inviteId, 'items'), { guardianName, relationship, requesterUid: activeUser.uid, state: 'pending', requestedAt: sdk.fbDb.serverTimestamp() }); localStorage.setItem(requestKey, ref.id); guardianPortal(inviteId); } catch (error) { console.error(error); alert(lang === 'en' ? 'Could not send request. Please try again.' : 'অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।'); } };
     return;
   }
   outlet.innerHTML = `<p class="guardian-warning">${t(lang, 'pending')}</p>`;
@@ -680,7 +696,11 @@ async function approveGuardianRequest(inviteId, requestId) {
     const inviteSnap = await sdk.fbDb.getDoc(sdk.fbDb.doc(sdk.db, 'guardianInvites', inviteId)), invite = inviteSnap.data();
     if (!invite || invite.ownerUid !== user.uid) return;
     const token = randomId('g'), batch = sdk.fbDb.writeBatch(sdk.db), requestRef = sdk.fbDb.doc(sdk.db, 'guardianRequests', inviteId, 'items', requestId);
-    batch.set(sdk.fbDb.doc(sdk.db, 'guardianAccess', token), { ownerUid: user.uid, studentId: invite.studentId, inviteId, requestId, snapshot: publicSnapshot(invite.studentId), createdAt: sdk.fbDb.serverTimestamp(), updatedAt: sdk.fbDb.serverTimestamp() });
+    const reqSnap = await sdk.fbDb.getDoc(requestRef);
+    const requesterUid = String(reqSnap.data()?.requesterUid || '').trim();
+    const accessDoc = { ownerUid: user.uid, studentId: invite.studentId, inviteId, requestId, snapshot: publicSnapshot(invite.studentId), createdAt: sdk.fbDb.serverTimestamp(), updatedAt: sdk.fbDb.serverTimestamp() };
+    if (requesterUid) accessDoc.guardianUid = requesterUid;
+    batch.set(sdk.fbDb.doc(sdk.db, 'guardianAccess', token), accessDoc);
     batch.update(requestRef, { state: 'approved', accessToken: token, approvedAt: sdk.fbDb.serverTimestamp() }); await batch.commit();
     toast(teacherLocale() === 'en' ? 'Guardian request approved.' : 'অভিভাবকের অনুরোধ অনুমোদন হয়েছে।');
     guardianManager();
@@ -1157,6 +1177,7 @@ async function signIn() {
       setStatus('wait', t(teacherLocale(), 'saving'));
       authStep = 'firebase-sdk';
       const sdk = await ensureFirebase();
+      if (sdk.auth.currentUser?.isAnonymous) await sdk.fbAuth.signOut(sdk.auth).catch(() => {});
       authStep = 'native-google';
       const res = await globalThis.SPTNativeGoogleAuth();
       authStep = 'token';
@@ -1179,6 +1200,7 @@ async function signIn() {
   }
   try {
     const sdk = await ensureFirebase();
+    if (sdk.auth.currentUser?.isAnonymous) await sdk.fbAuth.signOut(sdk.auth).catch(() => {});
     await sdk.fbAuth.signInWithPopup(sdk.auth, new sdk.fbAuth.GoogleAuthProvider());
   } catch (error) {
     console.error('Google sign-in failed', error);
@@ -1235,7 +1257,8 @@ if (previewStudentId) {
     const ok = previewGuardian(previewStudentId, previewBackUrl);
     if (!ok) {
       const shell = portalShell();
-      shell.innerHTML = '<section class="guardian-portal-card"><h1>প্রিভিউ তৈরি করা যায়নি</h1><p>প্রথমে শিক্ষার্থীর কর্মক্ষেত্র একবার খুলুন বা একটি সাপ্তাহিক/চেকলিস্ট তথ্য যোগ করুন।</p><p><button type="button" class="btn teal" onclick="history.back()">ফিরে যান</button></p></section>';
+      shell.innerHTML = '<section class="guardian-portal-card"><h1>প্রিভিউ তৈরি করা যায়নি</h1><p>প্রথমে শিক্ষার্থীর কর্মক্ষেত্র একবার খুলুন বা একটি সাপ্তাহিক/চেকলিস্ট তথ্য যোগ করুন।</p><p><button type="button" class="btn teal" data-preview-error-back>ফিরে যান</button></p></section>';
+      shell.querySelector('[data-preview-error-back]')?.addEventListener('click', () => history.back());
     }
   }, 50);
 } else if (inviteId) {
@@ -1252,11 +1275,13 @@ function bindAuthListener() {
   authBound = true;
   fbAuth.onAuthStateChanged(auth, next => {
     try {
-      user = next;
+      const teacherUser = (next && !next.isAnonymous) ? next : null;
+      user = teacherUser;
       if (!authSettledOnce) {
         authSettledOnce = true;
-        resolveFirstAuth?.(next);
+        resolveFirstAuth?.(teacherUser);
       }
+      if (next?.isAnonymous) syncNativeGuardianBridgeState();
       if (inviteId || previewStudentId) return;
       if (!user) {
         stopCloudListeners();
