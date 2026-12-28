@@ -4,6 +4,7 @@
  * Works completely offline without static external Firebase imports.
  */
 import { buildGuardianSnapshot } from './guardian-report-html.js';
+import { CUSTOM_REMARKS_KEY, normalizeRemarksState } from './quick-remarks.js';
 
 export const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyD7Qg8QLnIIhmSAyJUQUkDkgjvVH0nfXbo',
@@ -33,7 +34,8 @@ export const CLOUD_KEYS = {
   relationalForceMirror: 'scholastic-ledger.relational-db.force-mirror',
   workspaceChanged: 'spt-workspace-changed-v1',
   routinesV1: 'scholastic-ledger.teacher-routines.v1',
-  routinesV2: 'scholastic-ledger.teacher-routines-next.v2'
+  routinesV2: 'scholastic-ledger.teacher-routines-next.v2',
+  customRemarks: CUSTOM_REMARKS_KEY
 };
 
 export const workspaceKey = id => `scholastic-ledger.workspace.${id}.v1`;
@@ -167,6 +169,21 @@ export function mergeCloudAndLocalPayloads(local, remote) {
   const r2Local = extractRoutines(local.routinesNext) || [];
   const r2Merged = mergeByNewerId(r2Remote, r2Local);
 
+  const crRemote = remote.customRemarks ? normalizeRemarksState(remote.customRemarks) : null;
+  const crLocal = local.customRemarks ? normalizeRemarksState(local.customRemarks) : null;
+  let mergedCustomRemarks = null;
+  if (crRemote || crLocal) {
+    const newerHidden = (crLocal?.updatedAt || 0) >= (crRemote?.updatedAt || 0)
+      ? (crLocal?.hiddenDefaults || [])
+      : (crRemote?.hiddenDefaults || []);
+    mergedCustomRemarks = {
+      version: 1,
+      hiddenDefaults: [...new Set(newerHidden)],
+      custom: mergeByNewerId(crRemote?.custom || [], crLocal?.custom || []).slice(0, 30),
+      updatedAt: Math.max(crLocal?.updatedAt || 0, crRemote?.updatedAt || 0)
+    };
+  }
+
   return {
     format: 'student-progress-full-backup',
     version: 2,
@@ -179,7 +196,8 @@ export function mergeCloudAndLocalPayloads(local, remote) {
       ? { ...(remote.routinesNext && typeof remote.routinesNext === 'object' && !Array.isArray(remote.routinesNext) ? remote.routinesNext : {}), schemaVersion: 2, routines: r2Merged }
       : (local.routinesNext ?? remote.routinesNext ?? null),
     changedMarker: local.changedMarker || remote.changedMarker || null,
-    relationalDB: local.relationalDB || remote.relationalDB || null
+    relationalDB: local.relationalDB || remote.relationalDB || null,
+    ...(mergedCustomRemarks ? { customRemarks: mergedCustomRemarks } : {})
   };
 }
 
@@ -240,6 +258,7 @@ export function buildFullPayloadFromStorage() {
     }
   } catch { /* ignore */ }
 
+  const customRemarks = readJson(CLOUD_KEYS.customRemarks);
   return {
     format: 'student-progress-full-backup',
     version: 2,
@@ -250,7 +269,8 @@ export function buildFullPayloadFromStorage() {
     routines: readJson(CLOUD_KEYS.routinesV1),
     routinesNext: readJson(CLOUD_KEYS.routinesV2),
     changedMarker: readJson(CLOUD_KEYS.workspaceChanged),
-    relationalDB: readJson(CLOUD_KEYS.relationalDb)
+    relationalDB: readJson(CLOUD_KEYS.relationalDb),
+    ...(customRemarks ? { customRemarks } : {})
   };
 }
 
@@ -334,6 +354,10 @@ export function applyCloudPayloadToStorage(remote) {
     safeSet(CLOUD_KEYS.workspaceChanged, JSON.stringify(remote.changedMarker));
   } else {
     safeRemove(CLOUD_KEYS.workspaceChanged);
+  }
+
+  if (remote.customRemarks && typeof remote.customRemarks === 'object') {
+    safeSet(CLOUD_KEYS.customRemarks, JSON.stringify(normalizeRemarksState(remote.customRemarks)));
   }
 
   if (typeof globalThis.window?.SPTDashboard?.setState === 'function') {

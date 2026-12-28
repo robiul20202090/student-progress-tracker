@@ -35,7 +35,7 @@ import {
   saveCloudMetaCache,
   summarizePayload
 } from '../js/cloud-sync-core.js';
-import { saveExportFile } from '../js/platform-adapter.js';
+import { saveExportFile, safeLocalStorageSet, saveIdbRecord, loadIdbRecord } from '../js/platform-adapter.js';
 
 let app = null;
 let auth = null;
@@ -265,11 +265,11 @@ function syncNativeGuardianBridgeState() {
   } catch { /* ignore native bridge sync failure */ }
 }
 function accessIndex() { try { return JSON.parse(localStorage.getItem(ACCESS_INDEX_KEY) || '[]'); } catch { return []; } }
-function saveAccessIndex(items) { localStorage.setItem(ACCESS_INDEX_KEY, JSON.stringify(items)); syncNativeGuardianBridgeState(); }
+function saveAccessIndex(items) { safeLocalStorageSet(ACCESS_INDEX_KEY, JSON.stringify(items)); syncNativeGuardianBridgeState(); }
 function seenUpdates(token) { try { return JSON.parse(localStorage.getItem(`spt-guardian-seen-${token}`) || '[]'); } catch { return []; } }
-function saveSeen(token, updates) { localStorage.setItem(`spt-guardian-seen-${token}`, JSON.stringify([...new Set(updates)])); syncNativeGuardianBridgeState(); }
+function saveSeen(token, updates) { safeLocalStorageSet(`spt-guardian-seen-${token}`, JSON.stringify([...new Set(updates)])); syncNativeGuardianBridgeState(); }
 function portalLocale() { return localStorage.getItem(PORTAL_LANGUAGE_KEY) === 'en' ? 'en' : 'bn'; }
-function setPortalLocale(next) { localStorage.setItem(PORTAL_LANGUAGE_KEY, next); }
+function setPortalLocale(next) { safeLocalStorageSet(PORTAL_LANGUAGE_KEY, next); }
 
 function readGuardianCache() {
   try { return JSON.parse(localStorage.getItem(GUARDIAN_CACHE_KEY) || '{}') || {}; } catch { return {}; }
@@ -279,16 +279,15 @@ function saveGuardianCacheEntry(token, entryData) {
   try {
     const cache = readGuardianCache();
     cache[token] = { updatedAt: entryData.updatedAt || entryData.snapshot.updatedAt || Date.now(), snapshot: entryData.snapshot, inviteId: entryData.inviteId || '' };
-    localStorage.setItem(GUARDIAN_CACHE_KEY, JSON.stringify(cache));
+    safeLocalStorageSet(GUARDIAN_CACHE_KEY, JSON.stringify(cache));
     syncNativeGuardianBridgeState();
-  shell.querySelectorAll('img[data-avatar-img]').forEach(img => img.addEventListener('error', () => img.remove()));
   } catch { /* ignore quota */ }
 }
 function readImportedReports() {
   try { return JSON.parse(localStorage.getItem(GUARDIAN_OFFLINE_REPORTS_KEY) || '[]'); } catch { return []; }
 }
 function saveImportedReports(items) {
-  try { localStorage.setItem(GUARDIAN_OFFLINE_REPORTS_KEY, JSON.stringify(items.slice(0, 20))); } catch { /* ignore quota */ }
+  safeLocalStorageSet(GUARDIAN_OFFLINE_REPORTS_KEY, JSON.stringify(items.slice(0, 20)));
 }
 export function extractInviteIdFromInput(raw) {
   const txt = String(raw || '').trim();
@@ -927,18 +926,17 @@ function syncError(error) {
   return code === 'permission-denied' ? 'permission-denied' : code;
 }
 
-const markLocalDirty = () => localStorage.setItem(SYNC_DIRTY_KEY, '1');
+const markLocalDirty = () => safeLocalStorageSet(SYNC_DIRTY_KEY, '1');
 const clearLocalDirty = () => localStorage.removeItem(SYNC_DIRTY_KEY);
 const saveSilentSafetyBackup = (kind, payload) => {
   try {
     if (!payload) return;
-    localStorage.setItem('spt-sync-safety-backup-v1', JSON.stringify({
-      kind,
-      savedAt: Date.now(),
-      payload
-    }));
+    // Remove legacy localStorage duplicate so limited 5MB localStorage stays free for student/batch data.
+    try { localStorage.removeItem('spt-sync-safety-backup-v1'); } catch { /* ignore */ }
+    void saveIdbRecord('sync-safety-backup-v1', { kind, savedAt: Date.now(), payload });
   } catch { /* ignore quota */ }
 };
+export const loadLatestSafetyBackup = () => loadIdbRecord('sync-safety-backup-v1');
 const downloadCloudBackup = remote => {
   if (!remote) return false;
   saveExportFile(

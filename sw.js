@@ -1,10 +1,10 @@
-const CACHE_NAME = 'student-progress-offline-v67-v1.2.1';
+const CACHE_NAME = 'student-progress-offline-v69-v1.2.2';
 const ROOT = './';
 const APP_SHELL = [
   ROOT, './index.html', './data-explorer.html', './privacy.html', './manifest.json?v=mobile-final-2', './pwa-icon-192-v2.png', './pwa-icon-512-v2.png', './pwa-icon-maskable-512-v2.png',
   './styles/approved.css', './student-workspace-next/styles/curriculum-picker.css?v=stage2-2', './styles/phone-fixes.css?v=v34-3', './styles/app-guide.css?v=v1', './styles/app-modern.css?v=v43-batch-overhaul', './styles/batch-workspace.css?v=batch-production-16', './styles/batch-correction.css?v=9', './styles/avatar-correction.css?v=2', './styles/form-correction.css?v=1', './styles/online-guardian.css?v=v38-cal-settings', './styles/guardian-donut-fix.css?v=guardian-production-1', './styles/mobile-corrections.css?v=1', './styles/contact-footer.css?v=mobile-final-2', './styles/mobile-header-correction.css?v=cloud-status-icon-2',
   './scripts/entry-pwa.js?v=v38-cal-settings', './scripts/dashboard-v5.js?v=v41-guide', './scripts/backup-wire.js?v=5.1.0', './scripts/modal-close-fix.js?v=1', './scripts/batch-workspace.js?v=v43-batch-overhaul', './scripts/locale.js?v=v41-guide', './scripts/online-firebase.js?v=v42-sync-hotfix', './assets/avatars/catalog.js?v=avatar-catalog-3',
-  './js/platform-adapter.js', './js/theme-controller.js', './js/native-bridge.js', './js/app-support.js', './js/app-settings.js', './js/app-guide.js?v=v1', './js/calendar-utils.js', './js/batch-utils.js', './js/curriculum-db.js', './js/guardian-report-html.js', './js/cloud-sync-core.js', './js/data-explorer-page.js', './js/privacy-page.js', './data/curriculum/index.json',
+  './js/platform-adapter.js', './js/crash-guard.js', './js/theme-controller.js', './js/native-bridge.js', './js/app-support.js', './js/app-settings.js', './js/quick-remarks.js', './js/app-guide.js?v=v1', './js/calendar-utils.js', './js/batch-utils.js', './js/curriculum-db.js', './js/guardian-report-html.js', './js/cloud-sync-core.js', './js/data-explorer-page.js', './js/privacy-page.js', './data/curriculum/index.json',
   './assets/fonts/fonts.css',
   './student-workspace-next/index.html', './student-workspace-next/styles/tokens.css', './student-workspace-next/styles/tokens.css?v=stage2-3', './student-workspace-next/styles/shell.css?v=stage2-4', './student-workspace-next/styles/weekly-report.css?v=stage2-5', './student-workspace-next/styles/curriculum-picker.css?v=stage2-2', './student-workspace-next/styles/workspace-modules.css?v=stage2-4',
   './student-workspace-next/js/constants.js?v=stage1-1', './student-workspace-next/js/i18n.js?v=stage2-3', './student-workspace-next/js/logic.js?v=stage2-3', './student-workspace-next/js/model.js?v=stage2-4', './student-workspace-next/js/migration.js?v=stage2-4', './student-workspace-next/js/storage.js?v=stage2-4', './student-workspace-next/js/checklist-sync.js?v=stage2-4', './student-workspace-next/js/cloud-badge.js', './student-workspace-next/js/routine-modal.js?v=stage2-4', './student-workspace-next/js/curriculum-picker.js?v=stage2-4', './student-workspace-next/js/weekly-report.js?v=stage2-6', './student-workspace-next/js/checklist-panel.js?v=stage2-4',   './student-workspace-next/js/progress-panel.js?v=stage2-4', './student-workspace-next/js/exam-panel.js?v=stage2-4', './student-workspace-next/js/ui.js?v=stage2-7', './student-workspace-next/js/main.js?v=stage2-6',
@@ -30,19 +30,38 @@ self.addEventListener('activate', event => {
   }));
 });
 
-function networkFirstWithFallback(request, fallbackUrl = null) {
-  return fetch(request, { cache: 'no-store' }).then(response => {
-    if (response && response.ok) {
+const NETWORK_TIMEOUT_MS = 1800;
+
+async function fetchWithTimeout(request, timeoutMs = NETWORK_TIMEOUT_MS) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    return await fetch(request, controller ? { cache: 'no-store', signal: controller.signal } : { cache: 'no-store' });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function networkFirstWithFallback(request, fallbackUrl = null, timeoutMs = NETWORK_TIMEOUT_MS) {
+  try {
+    const response = await fetchWithTimeout(request, timeoutMs);
+    if (!response || response.status >= 500) throw new Error('upstream-error');
+    if (response.ok) {
       const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
     }
     return response;
-  }).catch(async () => {
+  } catch {
     const exact = await caches.match(request);
     if (exact) return exact;
-    if (fallbackUrl && request.mode === 'navigate') return caches.match(fallbackUrl);
-    return undefined;
-  });
+    const loose = await caches.match(request, { ignoreSearch: true });
+    if (loose) return loose;
+    if (fallbackUrl && request.mode === 'navigate') {
+      const navFallback = await caches.match(fallbackUrl);
+      if (navFallback) return navFallback;
+    }
+    return Response.error();
+  }
 }
 
 self.addEventListener('fetch', event => {

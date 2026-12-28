@@ -103,6 +103,150 @@ export function openIndexedDB(dbName, version, onUpgrade) {
   });
 }
 
+export function isQuotaExceededError(err) {
+  if (!err) return false;
+  if (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED') return true;
+  if (err.code === 22 || err.code === 1014) return true;
+  return /quota|storage.*full|exceeded/i.test(String(err.message || err));
+}
+
+export function safeLocalStorageSet(key, value, { evictKeys = ['spt-sync-safety-backup-v1'] } = {}) {
+  const text = typeof value === 'string' ? value : JSON.stringify(value);
+  MEMORY_FALLBACK.set(key, text);
+  if (typeof globalThis.localStorage === 'undefined') {
+    return { ok: false, recovered: false, quotaExceeded: false, error: 'localStorage unavailable' };
+  }
+  try {
+    globalThis.localStorage.setItem(key, text);
+    return { ok: true, recovered: false, quotaExceeded: false, error: null };
+  } catch (firstErr) {
+    const quota = isQuotaExceededError(firstErr);
+    if (quota && Array.isArray(evictKeys) && evictKeys.length) {
+      let freed = false;
+      for (const evictKey of evictKeys) {
+        if (!evictKey || evictKey === key) continue;
+        try {
+          if (globalThis.localStorage.getItem(evictKey) !== null) {
+            globalThis.localStorage.removeItem(evictKey);
+            freed = true;
+          }
+        } catch { /* ignore eviction errors */ }
+      }
+      if (freed) {
+        try {
+          globalThis.localStorage.setItem(key, text);
+          return { ok: true, recovered: true, quotaExceeded: false, error: null };
+        } catch (retryErr) {
+          return {
+            ok: false,
+            recovered: false,
+            quotaExceeded: isQuotaExceededError(retryErr),
+            error: String(retryErr?.message || retryErr)
+          };
+        }
+      }
+    }
+    return {
+      ok: false,
+      recovered: false,
+      quotaExceeded: quota,
+      error: String(firstErr?.message || firstErr)
+    };
+  }
+}
+
+export function measureLocalStorageUsage() {
+  const quotaApproxKB = 5120;
+  const breakdownBytes = { dashboard: 0, workspaces: 0, routines: 0, guardian: 0, cache: 0, other: 0 };
+  let totalBytes = 0;
+  let keyCount = 0;
+  let hasLegacySafetyCache = false;
+  try {
+    const ls = globalThis.localStorage;
+    if (ls) {
+      keyCount = ls.length;
+      for (let i = 0; i < ls.length; i++) {
+        const k = ls.key(i);
+        if (!k) continue;
+        const v = ls.getItem(k) || '';
+        const bytes = (k.length + v.length) * 2;
+        totalBytes += bytes;
+        if (k === 'spt-sync-safety-backup-v1') hasLegacySafetyCache = true;
+        if (k === 'spt-dashboard-v5-data' || k.startsWith('spt-merge-demo-data')) breakdownBytes.dashboard += bytes;
+        else if (k.startsWith('scholastic-ledger.workspace')) breakdownBytes.workspaces += bytes;
+        else if (k.startsWith('scholastic-ledger.teacher-routines') || k.startsWith('scholastic-ledger.relational-db')) breakdownBytes.routines += bytes;
+        else if (k.startsWith('spt-guardian-cache') || k.startsWith('spt-guardian-offline-reports')) breakdownBytes.cache += bytes;
+        else if (k.startsWith('spt-guardian')) breakdownBytes.guardian += bytes;
+        else if (k === 'spt-sync-safety-backup-v1') breakdownBytes.cache += bytes;
+        else breakdownBytes.other += bytes;
+      }
+    }
+  } catch { /* ignore inspection failure */ }
+  const totalKB = Math.round(totalBytes / 1024);
+  const pct = Math.min(100, Math.round((totalKB / quotaApproxKB) * 100));
+  const breakdownKB = Object.fromEntries(
+    Object.entries(breakdownBytes).map(([k, b]) => [k, Math.round(b / 1024)])
+  );
+  return { totalBytes, totalKB, quotaApproxKB, pct, breakdownKB, hasLegacySafetyCache, keyCount };
+}
+
+const SAFETY_DB_NAME = 'spt_safety_store_v1';
+const SAFETY_STORE_NAME = 'kv';
+
+function openSafetyStore() {
+  return openIndexedDB(SAFETY_DB_NAME, 1, db => {
+    if (!db.objectStoreNames.contains(SAFETY_STORE_NAME)) {
+      db.createObjectStore(SAFETY_STORE_NAME, { keyPath: 'key' });
+    }
+  });
+}
+
+export async function saveIdbRecord(recordKey, value) {
+  const db = await openSafetyStore();
+  if (!db) return false;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(SAFETY_STORE_NAME, 'readwrite');
+      tx.objectStore(SAFETY_STORE_NAME).put({ key: String(recordKey), savedAt: Date.now(), value });
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+export async function loadIdbRecord(recordKey) {
+  const db = await openSafetyStore();
+  if (!db) return null;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(SAFETY_STORE_NAME, 'readonly');
+      const req = tx.objectStore(SAFETY_STORE_NAME).get(String(recordKey));
+      req.onsuccess = () => resolve(req.result?.value ?? null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+export async function removeIdbRecord(recordKey) {
+  const db = await openSafetyStore();
+  if (!db) return false;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(SAFETY_STORE_NAME, 'readwrite');
+      tx.objectStore(SAFETY_STORE_NAME).delete(String(recordKey));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
 /**
  * Cross-platform file download / export helper.
  * Future Android Capacitor / Desktop wrappers can intercept via globalThis.SPTNativeExport.

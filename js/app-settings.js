@@ -4,6 +4,7 @@
  * variants in localStorage and renders an accessible Settings dialog from either Dashboard or Workspace.
  */
 import { getPalette, getThemeMode, setPalette, setThemeMode } from './theme-controller.js';
+import { bindQuickRemarksEvents, renderQuickRemarksSectionHtml } from './quick-remarks.js';
 
 export const SETTINGS_KEYS = {
   toolbarVariant: 'spt-ws-toolbar-variant-v1',
@@ -170,6 +171,8 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
           </div>
         </div>` : ''}
 
+        ${renderQuickRemarksSectionHtml(en ? 'en' : 'bn')}
+
         <p class="spt-setting-note">
           ${en
             ? 'All Toolbar and Footer layouts read and save the exact same student records, dates, and Guardian alerts—switching layouts never affects shared data.'
@@ -182,6 +185,12 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
         <button type="button" class="spt-btn-primary btn teal" data-close>${en ? 'Done' : 'সম্পন্ন'}</button>
       </footer>
     </section>`;
+    bindQuickRemarksEvents(body.querySelector('[data-remarks-manager]'), {
+      onChanged: () => {
+        renderModal();
+        onChanged?.(getWorkspaceLayoutPrefs());
+      }
+    });
   };
 
   renderModal();

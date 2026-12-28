@@ -15,6 +15,8 @@ import {
   feeMethodLabel,
   moneyValue as money
 } from '../js/batch-utils.js';
+import { safeLocalStorageSet } from '../js/platform-adapter.js';
+import { getActiveQuickRemarks, openQuickRemarksModal, textContainsPhrase, togglePhraseInText } from '../js/quick-remarks.js';
 
 const KEY = 'spt-dashboard-v5-data';
 const $ = (s, root = document) => root.querySelector(s);
@@ -79,6 +81,7 @@ let lastRawJson = null;
 let inputDebounceTimer = null;
 let feeFilter = 'all';
 let selectedExamId = null;
+let openRemarkRowKey = '';
 const expandedWeeksByMonth = new Map();
 const expandedFeeAdjust = new Set();
 
@@ -147,11 +150,16 @@ const copyTextMessage = async (msg, title = 'বার্তা') => {
 };
 
 const loadRaw = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+let lastBatchQuotaToastAt = 0;
 const save = (state, opts = {}) => {
   const serialized = JSON.stringify(state);
   lastRawJson = serialized;
   stateCache = state;
-  localStorage.setItem(KEY, serialized);
+  const writeRes = safeLocalStorageSet(KEY, serialized);
+  if (!writeRes.ok && writeRes.quotaExceeded && Date.now() - lastBatchQuotaToastAt > 9000) {
+    lastBatchQuotaToastAt = Date.now();
+    toast(text('ডিভাইস স্টোরেজ পূর্ণ! অনুগ্রহ করে ড্যাশবোর্ড থেকে ব্যাকআপ নিয়ে ক্যাশ/ট্র্যাশ খালি করুন।', 'Device storage is full! Please export a backup and clear cache/trash.'), 'error');
+  }
   window.SPTOnline?.queue?.();
   window.dispatchEvent(new CustomEvent('spt-dashboard-state-changed', { detail: { source: 'batch-workspace', keepView: !!opts.keepView } }));
 };
@@ -561,8 +569,14 @@ const weekBlock = (week, rows, month, batch, isOpen) => {
     const isExtra = (month.extraDates || []).includes(date);
     return `<section class="class-date ${isHoliday ? 'is-holiday-date' : ''}" data-class-date="${date}"><div class="class-date-head"><div><strong>${DAYS.find(day => day.js === new Date(`${date}T12:00:00`).getDay())?.label || ''} · ${bnDate(new Date(`${date}T12:00:00`))}</strong>${isExtra ? ` <span class="badge-extra-day">✨ ${text('অতিরিক্ত', 'Extra')}</span>` : ''}${isHoliday ? ` <span class="badge-holiday-day">🚫 ${text('ছুটি / বন্ধ', 'Holiday / Off')}</span>` : ''}</div><div class="class-date-actions">${!isHoliday ? `<button type="button" class="quick-att-all-btn" data-batch-action="quick-all-present" data-date="${date}" title="${text('১ ট্যাপে সবাই উপস্থিত সংরক্ষণ', 'Save everyone present in 1 tap')}">${text('✓ সবাই উপস্থিত', '✓ All Present')}</button><button class="attendance-summary ${sum ? 'saved' : ''}" data-batch-action="attendance" data-date="${date}">✋ ${sum ? `${sum.present} ${text('উপস্থিত', 'present')} · ${sum.absent} ${text('অনুপস্থিত', 'absent')} · ${sum.late} ${text('দেরি', 'late')}` : text('উপস্থিতি নিন', 'Record attendance')}</button>${sum && sum.absent > 0 ? `<button type="button" class="mini-add share-absent-chip" data-batch-action="copy-absent-alert" data-date="${date}" title="${text('অনুপস্থিত অভিভাবক বার্তা কপি', 'Copy absent parent alert')}">📲 ${text('অনুপস্থিত বার্তা', 'Absent alert')}</button>` : ''}` : ''}<button type="button" class="mini-add holiday-toggle-btn ${isHoliday ? 'active' : ''}" data-batch-action="toggle-holiday" data-date="${date}">${isHoliday ? `↩️ ${text('ক্লাস চালু', 'Restore day')}` : `🚫 ${text('ছুটি', 'Holiday')}`}</button></div></div>${isHoliday ? `<p class="holiday-note-banner">🚫 ${text('এই দিনটি ছুটি বা বন্ধ হিসেবে চিহ্নিত — উপস্থিতি হারে প্রভাব ফেলবে না।', 'Marked as Holiday / Off — excluded from attendance rate calculations.')}</p>` : `<div class="batch-row-table"><div class="batch-row-labels"><span>📖 ${text('বিষয়', 'Subject')}</span><span>📚 ${text('আজকের টপিক ও বই', 'Today’s topic & Book')}</span><span>✏️ ${text('গ্রুপ হোমওয়ার্ক', 'Group homework')}</span><span>➡️ ${text('পরের ক্লাস', 'Next class')}</span></div>${items.map(([key, row]) => {
       const done = isBatchTopicDone(w, row);
+      const remarksOpen = openRemarkRowKey === key;
       const subs = Array.isArray(row.subtopics) && row.subtopics.length ? `<div class="batch-subtopic-chips">${row.subtopics.map(st => `<span>${esc(st)}</span>`).join('')}</div>` : '';
-      return `<div class="batch-class-row"><strong>${esc(subjectText(row.subject))}${row.track === 'pattern' ? ' <small class="batch-pat-tag">🎯</small>' : ''}${row.isExtra ? ' <small class="badge-extra-row">✨</small>' : ''}</strong><div class="batch-topic-cell"><input data-row="${esc(key)}" data-field="topic" value="${esc(row.topic)}" placeholder="${text('টপিক লিখুন', 'Write topic')}"><div class="batch-topic-actions"><button type="button" class="mini-add" data-batch-action="pick-topic" data-row="${esc(key)}">${text('📚 বই/ধাঁচ', '📚 Book/Pat')}</button><button type="button" class="mini-add batch-done-btn ${done ? 'done' : ''}" data-batch-action="toggle-topic-done" data-row="${esc(key)}">${done ? text('✓ সম্পন্ন', '✓ Done') : text('☐ চলমান', '☐ Ongoing')}</button></div>${subs}</div><input data-row="${esc(key)}" data-field="homework" value="${esc(row.homework)}" placeholder="${text('হোমওয়ার্ক', 'Homework')}"><input data-row="${esc(key)}" data-field="nextTask" value="${esc(row.nextTask)}" placeholder="${text('পরের কাজ', 'Next task')}"></div>`;
+      const activeRemarks = remarksOpen ? getActiveQuickRemarks(langCode()) : [];
+      const remarkTray = remarksOpen ? `<div class="batch-row-remark-tray" data-remark-tray="${esc(key)}">${activeRemarks.map(r => {
+        const on = textContainsPhrase(row.homework || '', r.label, r.altLabel);
+        return `<button type="button" class="batch-remark-chip tone-${r.tone} ${on ? 'active' : ''}" data-batch-action="apply-row-remark" data-row="${esc(key)}" data-phrase="${esc(r.label)}" data-alt="${esc(r.altLabel || '')}">${on ? '✓ ' : (r.tone === 'pos' ? '+ ' : '• ')}${esc(r.label)}</button>`;
+      }).join('')}<button type="button" class="batch-remark-chip is-manage" data-batch-action="manage-quick-remarks">⚙ ${text('নিজস্ব ট্যাগ', 'Custom Tags')}</button></div>` : '';
+      return `<div class="batch-class-row"><strong>${esc(subjectText(row.subject))}${row.track === 'pattern' ? ' <small class="batch-pat-tag">🎯</small>' : ''}${row.isExtra ? ' <small class="badge-extra-row">✨</small>' : ''}</strong><div class="batch-topic-cell"><input data-row="${esc(key)}" data-field="topic" value="${esc(row.topic)}" placeholder="${text('টপিক লিখুন', 'Write topic')}"><div class="batch-topic-actions"><button type="button" class="mini-add" data-batch-action="pick-topic" data-row="${esc(key)}">${text('📚 বই/ধাঁচ', '📚 Book/Pat')}</button><button type="button" class="mini-add batch-done-btn ${done ? 'done' : ''}" data-batch-action="toggle-topic-done" data-row="${esc(key)}">${done ? text('✓ সম্পন্ন', '✓ Done') : text('☐ চলমান', '☐ Ongoing')}</button><button type="button" class="mini-add ${remarksOpen ? 'active' : ''}" data-batch-action="toggle-row-remarks" data-row="${esc(key)}">💬 ${text('ট্যাগ', 'Tags')}</button></div>${subs}</div><input data-row="${esc(key)}" data-field="homework" value="${esc(row.homework)}" placeholder="${text('হোমওয়ার্ক', 'Homework')}"><input data-row="${esc(key)}" data-field="nextTask" value="${esc(row.nextTask)}" placeholder="${text('পরের কাজ', 'Next task')}">${remarkTray}</div>`;
     }).join('')}</div>`}</section>`;
   }).join('');
 
@@ -1166,6 +1180,38 @@ const action = e => {
       else w.syllabusCompleted[sk] = { subject: r.subject, title: String(r.topic).trim(), track: r.track || 'book', nodeId: r.nodeId || null, patternId: r.patternId || null, completedAt: Date.now() };
     });
     renderWorkspace();
+    return true;
+  }
+
+  if (act === 'toggle-row-remarks') {
+    flushPendingInputs();
+    const rowKey = b.dataset.row || '';
+    openRemarkRowKey = openRemarkRowKey === rowKey ? '' : rowKey;
+    renderWorkspace();
+    return true;
+  }
+
+  if (act === 'apply-row-remark') {
+    flushPendingInputs();
+    const rowKey = b.dataset.row || '';
+    const phrase = b.dataset.phrase || '';
+    const alt = b.dataset.alt || '';
+    if (!rowKey || !phrase) return true;
+    commit(bt => {
+      const mm = makeMonth(bt, ensureWorkspace(bt).selectedMonth);
+      const target = mm.rows[rowKey];
+      if (!target) return;
+      target.homework = togglePhraseInText(target.homework || '', phrase, alt);
+    });
+    renderWorkspace();
+    return true;
+  }
+
+  if (act === 'manage-quick-remarks') {
+    openQuickRemarksModal({
+      lang: langCode(),
+      onChanged: () => renderWorkspace()
+    });
     return true;
   }
 

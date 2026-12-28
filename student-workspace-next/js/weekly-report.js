@@ -16,6 +16,7 @@ import { openRoutineEditor } from './routine-modal.js?v=stage2-4';
 import { isEntryCompletedInChecklist, syncWeeklyEntryToChecklist } from './checklist-sync.js?v=stage2-4';
 import { CurriculumDB, normalizeCurriculum, parseClassNo } from '../../js/curriculum-db.js';
 import { getFooterVariant, getToolbarVariant, openAppSettingsModal } from '../../js/app-settings.js';
+import { getActiveQuickRemarks, openQuickRemarksModal, textContainsPhrase, togglePhraseInText } from '../../js/quick-remarks.js';
 import {
   buildCalendarMonthCells,
   buildMonthWeekStarts,
@@ -88,16 +89,6 @@ const ICONS = {
   settings: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.72 0-1.25.4-1.51 1z"/></svg>',
   dots: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>'
 };
-
-const QUICK_COMMENT_PRESETS = [
-  { id: 'pos-good', tone: 'pos', bn: 'পড়া ভালো করেছে', en: 'Did well today' },
-  { id: 'pos-excellent', tone: 'pos', bn: 'অসাধারণ অগ্রগতি', en: 'Excellent progress' },
-  { id: 'pos-attentive', tone: 'pos', bn: 'ক্লাসে খুবই মনোযোগী', en: 'Very attentive in class' },
-  { id: 'pos-hw', tone: 'pos', bn: 'নিয়মিত হোমওয়ার্ক করছে', en: 'Consistent with homework' },
-  { id: 'neg-revision', tone: 'neg', bn: 'বাসায় পুনরালোচনা প্রয়োজন', en: 'Needs revision at home' },
-  { id: 'neg-hw-care', tone: 'neg', bn: 'হোমওয়ার্কে আরও যত্ন প্রয়োজন', en: 'Needs more care with homework' },
-  { id: 'neg-writing', tone: 'neg', bn: 'হাতের লেখা / উপস্থাপনা অনুশীলন দরকার', en: 'Practice neatness / handwriting' }
-];
 
 function showWsToast(msg, tone = 'ok') {
   let host = document.getElementById('wsToastHost');
@@ -1332,25 +1323,20 @@ export function createWeeklyReport({ store, identity, container }) {
     bar.className = 'ft-quick-tags no-print';
     const live = findLiveEntry(entryId);
     const currentText = String(live?.comment || '');
+    const lang = isEn() ? 'en' : 'bn';
+    const activeRemarks = getActiveQuickRemarks(lang);
 
-    QUICK_COMMENT_PRESETS.forEach(preset => {
-      const phrase = isEn() ? preset.en : preset.bn;
-      const otherPhrase = isEn() ? preset.bn : preset.en;
-      const active = currentText.includes(phrase) || currentText.includes(otherPhrase);
+    activeRemarks.forEach(preset => {
+      const phrase = preset.label;
+      const otherPhrase = preset.altLabel;
+      const active = textContainsPhrase(currentText, phrase, otherPhrase);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `ft-quick-chip tone-${preset.tone} ${active ? 'active' : ''}`;
       btn.textContent = `${active ? '✓ ' : (preset.tone === 'pos' ? '+ ' : '• ')}${phrase}`;
       btn.addEventListener('click', () => {
         const cur = findLiveEntry(entryId);
-        const parts = String(cur?.comment || '').split(/\s*[;·]\s*/).map(s => s.trim()).filter(Boolean);
-        const existsIdx = parts.findIndex(p => p === phrase || p === otherPhrase);
-        if (existsIdx >= 0) {
-          parts.splice(existsIdx, 1);
-        } else {
-          parts.push(phrase);
-        }
-        const next = parts.join(' · ');
+        const next = togglePhraseInText(cur?.comment || '', phrase, otherPhrase);
         updateEntry(entryId, ent => { ent.comment = next; }, { silent: true });
         if (commentInput) commentInput.value = next;
         logCommentBlur(entryId);
@@ -1358,6 +1344,19 @@ export function createWeeklyReport({ store, identity, container }) {
       });
       bar.appendChild(btn);
     });
+
+    const manageBtn = document.createElement('button');
+    manageBtn.type = 'button';
+    manageBtn.className = 'ft-quick-chip is-manage';
+    manageBtn.textContent = bi('⚙ কাস্টম ট্যাগ', '⚙ Custom Tags');
+    manageBtn.title = bi('নিজস্ব দ্রুত মন্তব্য ট্যাগ যোগ বা সম্পাদনা করুন', 'Add or edit custom quick-remark chips');
+    manageBtn.addEventListener('click', () => {
+      openQuickRemarksModal({
+        lang,
+        onChanged: () => onAfterToggle?.()
+      });
+    });
+    bar.appendChild(manageBtn);
     return bar;
   }
 
