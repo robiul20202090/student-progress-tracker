@@ -7,6 +7,7 @@
  */
 
 import { saveExportFile } from './platform-adapter.js';
+import { classifyScore, getEvalCriterionLabel, loadGradingConfig, normalizeGradingConfig, toneForPercent } from './grading-config.js';
 import {
   formatMonthName,
   formatShortDayDate,
@@ -73,12 +74,9 @@ export const scoreLabel = (score, lang) => {
   return `${numeric}/5 · ${words}`;
 };
 
-const examBandLabel = (percent, hasSubjects, lang) => {
+const examBandLabel = (percent, hasSubjects, lang, gradingCfg = null) => {
   if (!hasSubjects) return lang === 'en' ? 'No subjects' : 'বিষয় যোগ করা হয়নি';
-  if (percent >= 80) return lang === 'en' ? 'Very good' : 'খুব ভালো';
-  if (percent >= 60) return lang === 'en' ? 'Good' : 'ভালো';
-  if (percent >= 40) return lang === 'en' ? 'Room to improve' : 'উন্নতির সুযোগ আছে';
-  return lang === 'en' ? 'Needs more attention' : 'আরও মনোযোগ প্রয়োজন';
+  return classifyScore(percent, true, lang, normalizeGradingConfig(gradingCfg || loadGradingConfig())).label;
 };
 
 const extractRoutines = raw => (Array.isArray(raw) ? raw : Array.isArray(raw?.routines) ? raw.routines : null);
@@ -172,6 +170,7 @@ export function partitionGuardianUpdates(updates = [], seenIds = [], { maxReadAg
 
 export function buildGuardianSnapshot(studentId, backup = null) {
   const dash = backup?.dashboard || parseJsonSafe(DASHBOARD_KEY) || {};
+  const prof = dash.profile || {};
   const student = (dash.students || []).find(item => item.id === studentId);
   const v1 = backup?.workspaces?.[studentId] ?? parseJsonSafe(`${WORKSPACE_V1_PREFIX}${studentId}.v1`);
   const v2Rec = backup?.workspacesNext?.[studentId] ?? parseJsonSafe(`${WORKSPACE_V2_PREFIX}${studentId}.v2`);
@@ -222,6 +221,14 @@ export function buildGuardianSnapshot(studentId, backup = null) {
       subjects: student.subjects || [],
       avatarId: student.avatarId || ''
     },
+    profile: {
+      name: String(prof.name || '').trim(),
+      coachingName: String(prof.coachingName || '').trim(),
+      phone: String(prof.phone || '').trim(),
+      address: String(prof.address || '').trim(),
+      signatureLabel: String(prof.signatureLabel || '').trim()
+    },
+    grading: backup?.gradingRules ? normalizeGradingConfig(backup.gradingRules) : loadGradingConfig(),
     sourceVersion,
     workspace: {
       activeRoutineId: workspace.activeRoutineId || '',
@@ -445,20 +452,28 @@ export function parseOfflineGuardianHtml(htmlText) {
 export function renderExamsHtml(snapshot, lang, noDataLabel) {
   const exams = snapshot.workspace?.exams || [];
   if (!exams.length) return `<p class="guardian-empty">${guardianSafe(noDataLabel)}</p>`;
+  const gCfg = normalizeGradingConfig(snapshot.grading || loadGradingConfig());
+  const toneColors = {
+    green: 'var(--leaf, #328b5a)',
+    teal: 'var(--teal, #0f5b5a)',
+    amber: 'var(--amber, #d59a28)',
+    red: 'var(--red, #c94a43)',
+    muted: 'var(--muted, #5d6b68)'
+  };
   return exams.map((exam, idx) => {
     const subs = exam.subjects || [];
     const obtained = subs.reduce((s, x) => s + (Number(x.obtained) || 0), 0);
     const full = subs.reduce((s, x) => s + (Number(x.full) || 0), 0);
     const pct = full ? Math.round((obtained / full) * 100) : 0;
-    const toneColor = pct >= 80 ? 'var(--leaf, #328b5a)' : pct >= 60 ? 'var(--teal, #0f5b5a)' : pct >= 40 ? 'var(--amber, #d59a28)' : 'var(--red, #c94a43)';
-    const verdict = examBandLabel(pct, subs.length > 0 && full > 0, lang);
+    const toneColor = toneColors[full > 0 ? toneForPercent(pct, gCfg) : 'muted'];
+    const verdict = examBandLabel(pct, subs.length > 0 && full > 0, lang, gCfg);
     const scope = (exam.scopeNodes || []).length
       ? `<div class="guardian-exam-scope"><strong>${lang === 'en' ? 'Syllabus covered:' : 'পরীক্ষার সিলেবাস:'}</strong><div>${exam.scopeNodes.map(sn => `<span>${sn.track === 'pattern' ? '🎯' : '📖'} ${guardianSafe(displayBuiltIn(sn.subjectName, lang))}: ${guardianSafe(sn.title)}</span>`).join('')}</div></div>`
       : '';
     const bars = subs.length
       ? `<div class="guardian-exam-chart">${subs.map(s => {
           const sf = Number(s.full) || 0, so = Number(s.obtained) || 0, sp = sf ? Math.min(100, Math.round((so / sf) * 100)) : 0;
-          const sc = sp >= 80 ? 'var(--leaf, #328b5a)' : sp >= 60 ? 'var(--teal, #0f5b5a)' : sp >= 40 ? 'var(--amber, #d59a28)' : 'var(--red, #c94a43)';
+          const sc = toneColors[sf > 0 ? toneForPercent(sp, gCfg) : 'muted'];
           return `<div class="guardian-exam-bar-row"><span>${guardianSafe(displayBuiltIn(s.name, lang))}</span><div><i style="width:${sp}%;background:${sc}"></i></div><b>${sf ? `${sp}%` : '—'}</b></div>`;
         }).join('')}</div>`
       : '';
@@ -507,7 +522,11 @@ export function renderWeeklyHtml(snapshot, monthId, weekKey, lang, weekWord, noD
       return `<tr>${dayCell}<td>${guardianSafe(displayBuiltIn(entry.subject, lang))}</td><td>${trk}${guardianSafe(entry.topic || '—')}${subs}</td><td><span class="guardian-score tone-${Number(entry.academic) <= 1 ? 'red' : Number(entry.academic) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.academic, lang))}</span></td><td><span class="guardian-score tone-${Number(entry.homework) <= 1 ? 'red' : Number(entry.homework) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.homework, lang))}</span></td><td><span class="guardian-score tone-${Number(entry.attention) <= 1 ? 'red' : Number(entry.attention) <= 3 ? 'amber' : 'green'}">${guardianSafe(scoreLabel(entry.attention, lang))}</span></td></tr>`;
     }).join('');
   }).join('');
-  return `<section class="guardian-week-head"><div><p>${guardianSafe(formatMonthName(month || '', lang))} · ${guardianSafe(weekWord)} ${weekIndex + 1}${weekRange ? ` (${guardianSafe(weekRange)})` : ''}</p><h3>${lang === 'en' ? 'Saved weekly learning record' : 'সংরক্ষিত সাপ্তাহিক শেখার রেকর্ড'}</h3></div>${average === null ? '' : `<span class="guardian-score-summary">${scoreLabel(average, lang)}</span>`}</section><div class="guardian-table-scroll"><table class="guardian-week-table"><thead><tr><th>${lang === 'en' ? 'Day' : 'দিন'}</th><th>${lang === 'en' ? 'Subject' : 'বিষয়'}</th><th>${lang === 'en' ? 'Topic & Tags' : 'আজকের টপিক ও ধাঁচ'}</th><th>${lang === 'en' ? 'Academic' : 'একাডেমিক'}</th><th>${lang === 'en' ? 'Homework' : 'হোমওয়ার্ক'}</th><th>${lang === 'en' ? 'Attention' : 'মনোযোগ'}</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${guardianSafe(noDataLabel)}</td></tr>`}</tbody></table></div>`;
+  const gCfg = normalizeGradingConfig(snapshot.grading || loadGradingConfig());
+  const acHead = guardianSafe(getEvalCriterionLabel('academic', lang, false, gCfg));
+  const hwHead = guardianSafe(getEvalCriterionLabel('homework', lang, false, gCfg));
+  const atHead = guardianSafe(getEvalCriterionLabel('attention', lang, false, gCfg));
+  return `<section class="guardian-week-head"><div><p>${guardianSafe(formatMonthName(month || '', lang))} · ${guardianSafe(weekWord)} ${weekIndex + 1}${weekRange ? ` (${guardianSafe(weekRange)})` : ''}</p><h3>${lang === 'en' ? 'Saved weekly learning record' : 'সংরক্ষিত সাপ্তাহিক শেখার রেকর্ড'}</h3></div>${average === null ? '' : `<span class="guardian-score-summary">${scoreLabel(average, lang)}</span>`}</section><div class="guardian-table-scroll"><table class="guardian-week-table"><thead><tr><th>${lang === 'en' ? 'Day' : 'দিন'}</th><th>${lang === 'en' ? 'Subject' : 'বিষয়'}</th><th>${lang === 'en' ? 'Topic & Tags' : 'আজকের টপিক ও ধাঁচ'}</th><th>${acHead}</th><th>${hwHead}</th><th>${atHead}</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${guardianSafe(noDataLabel)}</td></tr>`}</tbody></table></div>`;
 }
 
 /**
@@ -634,10 +653,14 @@ function render() {
       const dShort = daysOrder.indexOf(dName) >= 0 ? fmtShortDate(dIso) : '';
       return group.map((e, idx) => '<tr>' + (idx === 0 ? '<td rowspan="' + group.length + '" style="vertical-align:middle;font-weight:700">' + esc(e.day) + (dShort ? '<br><small>' + esc(dShort) + '</small>' : '') + '</td>' : '') + '<td>' + esc(e.subject) + '</td><td>' + esc(e.topic || '—') + (e.subtopics || []).map(s => ' <span class="pill">' + esc(s) + '</span>').join('') + '</td><td>' + [esc(e.academic ?? '—'), esc(e.homework ?? '—'), esc(e.attention ?? '—')].join(' / ') + '</td></tr>').join('');
     }).join('');
+    const elab = SNAP.grading?.evalLabels || {};
+    const acLbl = (lang === 'en' ? elab.academic?.en : elab.academic?.bn) || 'A';
+    const hwLbl = (lang === 'en' ? elab.homework?.en : elab.homework?.bn) || 'H';
+    const atLbl = (lang === 'en' ? elab.attention?.en : elab.attention?.bn) || 'At';
     body = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
       '<select id="mSel">' + months.map(m => '<option value="' + esc(m.id) + '" ' + (m.id === month?.id ? 'selected' : '') + '>' + esc(fmtMonth(m)) + '</option>').join('') + '</select>' +
       '<select id="wSel">' + (month?.weeks || []).map((w, i) => '<option value="' + esc(w) + '" ' + (w === weekKey ? 'selected' : '') + '>' + L('সপ্তাহ ', 'Week ') + (lang === 'en' ? (i + 1) : toBn(i + 1)) + esc(fmtWeekRng(month, i)) + '</option>').join('') + '</select></div>' +
-      '<div class="scroll"><table><thead><tr><th>' + L('দিন', 'Day') + '</th><th>' + L('বিষয়', 'Subject') + '</th><th>' + L('পাঠ ও ধরন', 'Topic & Tags') + '</th><th>' + L('মূল্যায়ন', 'Scores (A/H/At)') + '</th></tr></thead><tbody>' +
+      '<div class="scroll"><table><thead><tr><th>' + L('দিন', 'Day') + '</th><th>' + L('বিষয়', 'Subject') + '</th><th>' + L('পাঠ ও ধরন', 'Topic & Tags') + '</th><th>' + L('মূল্যায়ন', 'Scores') + ' (' + esc(acLbl + '/' + hwLbl + '/' + atLbl) + ')</th></tr></thead><tbody>' +
       (rowsHtml || '<tr><td colspan="4">' + L('কোনো তথ্য নেই', 'No entries') + '</td></tr>') +
       '</tbody></table></div>';
   } else if (tab === 'routine') {
@@ -651,21 +674,31 @@ function render() {
         (tab === 'checklist' ? (s.topics || []).map(tp => '<div style="margin-top:6px;font-size:13px">' + (tp.done ? '✓ ' : '• ') + esc(tp.name) + '</div>').join('') : '') + '</div>';
     }).join('') || '<p class="muted">' + L('কোনো ডেটা নেই।', 'No data yet.') + '</p>';
   } else if (tab === 'exams') {
+    const gr = SNAP.grading || {};
+    const passMin = Number(gr.passMarkPct) || 33;
+    const midMin = Number(gr.midMin) || 60;
+    const highMin = Number(gr.highMin) || 80;
+    const bl = gr.bandLabels || {};
+    const verdict = p => p >= highMin ? (lang === 'en' ? (bl.highEn || 'Excellent') : (bl.highBn || 'অসাধারণ')) : p >= midMin ? (lang === 'en' ? (bl.midEn || 'Good') : (bl.midBn || 'ভালো')) : p >= passMin ? (lang === 'en' ? (bl.passEn || 'Pass') : (bl.passBn || 'উত্তীর্ণ')) : (lang === 'en' ? (bl.failEn || 'Needs Work') : (bl.failBn || 'আরও অনুশীলন দরকার'));
     body = (SNAP.workspace?.exams || []).map(ex => {
       const obt = (ex.subjects || []).reduce((a, s) => a + (Number(s.obtained) || 0), 0);
       const ful = (ex.subjects || []).reduce((a, s) => a + (Number(s.full) || 0), 0);
       const pct = ful ? Math.round((obt / ful) * 100) : 0;
-      return '<div class="box"><strong>' + esc(ex.title) + ' (' + esc(ex.date || '') + ') — ' + obt + '/' + (ful || '—') + ' (' + pct + '%)</strong><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      const vTxt = ful ? ' · ' + esc(verdict(pct)) : '';
+      return '<div class="box"><strong>' + esc(ex.title) + ' (' + esc(ex.date || '') + ') — ' + obt + '/' + (ful || '—') + ' (' + pct + '%' + vTxt + ')</strong><div class="bar"><i style="width:' + pct + '%"></i></div>' +
         (ex.subjects || []).map(s => '<div style="margin-top:4px;font-size:13px">' + esc(s.name) + ': ' + esc(s.obtained || '—') + '/' + esc(s.full || '—') + '</div>').join('') + '</div>';
     }).join('') || '<p class="muted">' + L('কোনো পরীক্ষা নেই।', 'No exams yet.') + '</p>';
   }
+  const pf = SNAP.profile || {};
+  const brandLine = [pf.coachingName || pf.name, pf.phone, pf.address].filter(Boolean).map(esc).join(' · ');
   const appEl = document.getElementById('app');
   appEl.innerHTML =
-    '<header class="head"><div><p class="kicker">' + L('অফলাইন অভিভাবক রিপোর্ট (শুধু দেখার জন্য)', 'Offline Guardian Report (View Only)') + '</p><h1>' + esc(st.name || '—') + '</h1><p class="muted">' + esc([st.school, st.grade].filter(Boolean).join(' · ')) + '</p></div><div><button class="tab" id="langBtn">' + (lang === 'bn' ? 'EN' : 'বাংলা') + '</button></div></header>' +
+    '<header class="head"><div><p class="kicker">' + L('অফলাইন অভিভাবক রিপোর্ট (শুধু দেখার জন্য)', 'Offline Guardian Report (View Only)') + '</p><h1>' + esc(st.name || '—') + '</h1>' + (brandLine ? '<p class="kicker" style="margin-top:2px">' + brandLine + '</p>' : '') + '<p class="muted">' + esc([st.school, st.grade].filter(Boolean).join(' · ')) + '</p></div><div><button class="tab" id="langBtn">' + (lang === 'bn' ? 'EN' : 'বাংলা') + '</button></div></header>' +
     '<div class="ro">' + L('এই কপিতে কোনো শিক্ষক নোট বা সম্পাদনা নিয়ন্ত্রণ নেই।', 'Read-only snapshot with no teacher notes or edit controls.') + '</div>' +
     scorecardHtml +
     (alerts ? '<h3>' + L('অভিভাবকের জন্য সতর্কতা', 'Guardian Alerts') + '</h3>' + alerts : '') +
-    '<nav class="tabs">' + [['weekly', L('সাপ্তাহিক রিপোর্ট', 'Weekly')], ['routine', L('রুটিন', 'Routine')], ['checklist', L('চেকলিস্ট', 'Checklist')], ['progress', L('অগ্রগতি', 'Progress')], ['exams', L('পরীক্ষা', 'Exams')]].map(([id, lb]) => '<button class="tab ' + (tab === id ? 'active' : '') + '" data-tab="' + id + '">' + lb + '</button>').join('') + '</nav>' + body;
+    '<nav class="tabs">' + [['weekly', L('সাপ্তাহিক রিপোর্ট', 'Weekly')], ['routine', L('রুটিন', 'Routine')], ['checklist', L('চেকলিস্ট', 'Checklist')], ['progress', L('অগ্রগতি', 'Progress')], ['exams', L('পরীক্ষা', 'Exams')]].map(([id, lb]) => '<button class="tab ' + (tab === id ? 'active' : '') + '" data-tab="' + id + '">' + lb + '</button>').join('') + '</nav>' + body +
+    (brandLine ? '<p class="muted" style="margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:12px">' + brandLine + '</p>' : '');
   appEl.querySelector('#langBtn').onclick = () => { lang = (lang === 'bn' ? 'en' : 'bn'); render(); };
   appEl.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; render(); }; });
   const mSel = appEl.querySelector('#mSel'); if (mSel) mSel.onchange = () => { monthId = mSel.value; weekKey = ''; render(); };

@@ -1433,3 +1433,63 @@ html[data-native-app="true"] .app-bottom-nav:not([hidden]) {
 @media print {
   .batch-row-remark-tray { display: none !important; }
 }
+
+/* Reading Font Scale & Overflow Guards across Dashboard / Batch */
+html[data-font-scale="sm"] body { font-size: 14.5px; }
+html[data-font-scale="md"] body { font-size: 16px; }
+html[data-font-scale="lg"] body { font-size: 18px; }
+@media print {
+  html[data-font-scale] body { font-size: 12px !important; }
+}
+html[data-font-scale="lg"] .launch-card h2,
+html[data-font-scale="lg"] .student-card h2,
+html[data-font-scale="lg"] .batch-card h2 {
+  font-size: 1.28em;
+}
+html[data-font-scale="lg"] .page-intro h1 {
+  font-size: clamp(24px, 5vw, 36px);
+}
+.student-card,
+.batch-card,
+.launch-card,
+.surface-panel,
+.header-brand,
+.header-brand > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.header-coaching-sub {
+  display: block !important;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--teal);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 185px;
+}
+.student-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.profile-branding-preview {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--teal) 35%, var(--line));
+  background: var(--accent-soft);
+}
+.profile-branding-preview strong {
+  display: block;
+  color: var(--teal);
+  font-size: 13.5px;
+}
+.profile-branding-preview small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}

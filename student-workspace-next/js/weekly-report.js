@@ -10,6 +10,8 @@
 import { DAYS, STATUS_TAGS } from './constants.js?v=stage1-1';
 import { bi, isEn, labelBuiltIn, num } from './i18n.js?v=stage2-3';
 import { ratingRail, ratingTone, scoreOf } from './logic.js?v=stage2-3';
+import { getEvalCriterionLabel, loadGradingConfig } from '../../js/grading-config.js';
+import { openWeeklyPrintModal } from './weekly-print.js';
 import { entriesFromRoutine, makeId, newWeekKeys } from './model.js?v=stage2-4';
 import { openCurriculumPicker } from './curriculum-picker.js?v=stage2-4';
 import { openRoutineEditor } from './routine-modal.js?v=stage2-4';
@@ -812,6 +814,18 @@ export function createWeeklyReport({ store, identity, container }) {
     }
 
     if (sectionFilter === 'all' || sectionFilter === 'print') {
+      const studioBtn = makeIconBtn('print', bi('🖨 প্রিন্ট স্টুডিও (½ A4)', '🖨 Print Studio (½ A4)'), 'wk-pop-btn');
+      studioBtn.addEventListener('click', () => {
+        closePopovers();
+        openWeeklyPrintModal({
+          store,
+          identity,
+          activeMonth,
+          activeWeekKey: getWeekKey(),
+          dayOrder: DAYS,
+          onToast: msg => showWsToast(msg)
+        });
+      });
       const row = document.createElement('div');
       row.className = 'wk-pop-pair';
       const bBlank = makeIconBtn('print', bi('ফাঁকা শিট', 'Blank'), 'wk-pop-btn');
@@ -819,7 +833,7 @@ export function createWeeklyReport({ store, identity, container }) {
       const bFull = makeIconBtn('print', bi('সম্পন্ন শিট', 'Filled'), 'wk-pop-btn');
       bFull.addEventListener('click', () => { closePopovers(); triggerPrint('complete'); });
       row.append(bBlank, bFull);
-      addSection(bi('প্রিন্ট / PDF', 'Print / PDF'), [row]);
+      addSection(bi('প্রিন্ট / PDF', 'Print / PDF'), [studioBtn, row]);
     }
 
     if (sectionFilter === 'all') {
@@ -844,6 +858,20 @@ export function createWeeklyReport({ store, identity, container }) {
     const weekStarts = resolveMonthWeekStarts(activeMonth);
     const activeRange = weekStarts?.[activeWeekIndex] ? formatWeekDateRange(weekStarts[activeWeekIndex], langCode) : '';
 
+    const makePrintStudioTrigger = (compact = false) => {
+      const btn = makeIconBtn('print', compact ? bi('প্রিন্ট', 'Print') : bi('প্রিন্ট / PDF', 'Print / PDF'), 'wk-print-studio-btn');
+      btn.dataset.action = 'open-weekly-print-studio';
+      btn.addEventListener('click', () => openWeeklyPrintModal({
+        store,
+        identity,
+        activeMonth,
+        activeWeekKey: getWeekKey(),
+        dayOrder: DAYS,
+        onToast: msg => showWsToast(msg)
+      }));
+      return btn;
+    };
+
     if (toolbarVariant === 'B') {
       // Option B: 1-Row Ultra-Compact + Picker Popovers
       const weekShort = isEn() ? `W${activeWeekIndex + 1}` : `${['১ম', '২য়', '৩য়', '৪র্থ', '৫ম'][activeWeekIndex] || activeWeekIndex + 1} সপ্তাহ`;
@@ -863,16 +891,13 @@ export function createWeeklyReport({ store, identity, container }) {
         render();
       });
 
-      const printPopBtn = makeIconBtn('print', '', 'btn-routine compact-ico-btn', bi('প্রিন্ট', 'Print'));
-      printPopBtn.addEventListener('click', e => { e.stopPropagation(); openActionPopoverMenu(printPopBtn, 'print'); });
-
       const rtPopBtn = makeIconBtn('sliders', '', 'btn-routine compact-ico-btn', bi('রুটিন ও অপশন', 'Routine & Options'));
       rtPopBtn.addEventListener('click', e => { e.stopPropagation(); openActionPopoverMenu(rtPopBtn, 'routine'); });
 
       const cfgBtn = makeIconBtn('settings', '', 'btn-routine compact-ico-btn', bi('সেটিংস ও লেআউট', 'Layout Settings'));
       cfgBtn.addEventListener('click', () => { closePopovers(); openLayoutSettings(); });
 
-      rightBtns.append(toggleViewBtn, printPopBtn, rtPopBtn, cfgBtn);
+      rightBtns.append(toggleViewBtn, rtPopBtn, cfgBtn, makePrintStudioTrigger(true));
       toolbar.append(periodBtn, rightBtns);
       return toolbar;
     }
@@ -897,6 +922,8 @@ export function createWeeklyReport({ store, identity, container }) {
       right1.append(buildViewSwitcher(), toggleDrawer, cfgBtn);
 
       row1.append(left1, right1);
+      const studioBtnC = makePrintStudioTrigger(true);
+      row1.append(studioBtnC);
       toolbar.append(row1, buildWeekTabs());
 
       if (optionCExpanded) {
@@ -956,13 +983,23 @@ export function createWeeklyReport({ store, identity, container }) {
     addMonthInline.addEventListener('click', createNewMonth);
     monthStep.append(prevM, buildMonthSelect(), nextM, addMonthInline);
 
+    const printStudioBtn = makeIconBtn('print', bi('প্রিন্ট / PDF', 'Print / PDF'), 'wk-print-studio-btn');
+    printStudioBtn.dataset.action = 'open-weekly-print-studio';
+    printStudioBtn.addEventListener('click', () => openWeeklyPrintModal({
+      store,
+      identity,
+      activeMonth,
+      activeWeekKey: getWeekKey(),
+      dayOrder: DAYS,
+      onToast: msg => showWsToast(msg)
+    }));
     const actionMenuBtn = makeIconBtn('dots', bi('অপশন ▾', 'Actions ▾'), 'btn-routine wk-menu-trigger');
     actionMenuBtn.addEventListener('click', e => {
       e.stopPropagation();
       openActionPopoverMenu(actionMenuBtn, 'all');
     });
 
-    topRow.append(monthStep, actionMenuBtn);
+    topRow.append(monthStep, printStudioBtn, actionMenuBtn);
     toolbar.append(topRow, buildWeekTabs());
     return toolbar;
   }
@@ -1181,10 +1218,11 @@ export function createWeeklyReport({ store, identity, container }) {
       });
       table.appendChild(rowTopic);
 
-      // Rows 4-6: Ratings (Academic, Homework, Attention)
-      table.appendChild(createRatingRow(dayEntries, 'academic', 'একা.', 'Acad.', () => updateScoreBadge(scoreBadge, dayEntries)));
-      table.appendChild(createRatingRow(dayEntries, 'homework', 'H.W', 'H.W', () => updateScoreBadge(scoreBadge, dayEntries)));
-      table.appendChild(createRatingRow(dayEntries, 'attention', 'মনো.', 'Atten.', () => updateScoreBadge(scoreBadge, dayEntries)));
+      // Rows 4-6: Ratings (Academic, Homework, Attention — customizable labels)
+      const gCfg = loadGradingConfig();
+      table.appendChild(createRatingRow(dayEntries, 'academic', getEvalCriterionLabel('academic', 'bn', true, gCfg), getEvalCriterionLabel('academic', 'en', true, gCfg), () => updateScoreBadge(scoreBadge, dayEntries)));
+      table.appendChild(createRatingRow(dayEntries, 'homework', getEvalCriterionLabel('homework', 'bn', true, gCfg), getEvalCriterionLabel('homework', 'en', true, gCfg), () => updateScoreBadge(scoreBadge, dayEntries)));
+      table.appendChild(createRatingRow(dayEntries, 'attention', getEvalCriterionLabel('attention', 'bn', true, gCfg), getEvalCriterionLabel('attention', 'en', true, gCfg), () => updateScoreBadge(scoreBadge, dayEntries)));
 
       scrollWrap.appendChild(table);
       dayCard.appendChild(scrollWrap);

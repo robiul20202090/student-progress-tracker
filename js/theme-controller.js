@@ -4,8 +4,31 @@
  */
 export const THEME_KEYS = {
   palette: 'spt-theme-palette-v1', // 'warm-teal' | 'cool-indigo'
-  mode: 'spt-theme-v1'             // 'auto' | 'light' | 'dark'
+  mode: 'spt-theme-v1',            // 'auto' | 'light' | 'dark'
+  fontScale: 'spt-font-scale-v1'   // 'sm' | 'md' | 'lg'
 };
+
+export function getFontScale() {
+  try {
+    const v = localStorage.getItem(THEME_KEYS.fontScale);
+    return v === 'sm' || v === 'lg' ? v : 'md';
+  } catch {
+    return 'md';
+  }
+}
+
+export function setFontScale(scale) {
+  const val = scale === 'sm' || scale === 'lg' ? scale : 'md';
+  try {
+    if (val === 'md') localStorage.removeItem(THEME_KEYS.fontScale);
+    else localStorage.setItem(THEME_KEYS.fontScale, val);
+  } catch { /* ignore */ }
+  applyThemeAndPalette();
+  window.dispatchEvent(new CustomEvent('spt-theme-changed', {
+    detail: { palette: getPalette(), mode: getThemeMode(), fontScale: val }
+  }));
+  return val;
+}
 
 export function getPalette() {
   try {
@@ -51,8 +74,10 @@ export function cycleThemeMode() {
 export function applyThemeAndPalette() {
   const palette = getPalette();
   const mode = getThemeMode();
+  const fontScale = getFontScale();
   const doc = document.documentElement;
   doc.setAttribute('data-palette', palette);
+  doc.setAttribute('data-font-scale', fontScale);
   if (mode === 'auto') doc.removeAttribute('data-theme');
   else doc.setAttribute('data-theme', mode);
 
@@ -77,6 +102,8 @@ globalThis.SPTTheme = {
   getThemeMode,
   setThemeMode,
   cycleThemeMode,
+  getFontScale,
+  setFontScale,
   applyThemeAndPalette
 };
 

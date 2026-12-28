@@ -12,6 +12,7 @@ import { examIsComplete, examLabelKey, examSubjectPercent, examTotals, tone } fr
 import { makeId } from './model.js?v=stage2-4';
 import { suggestStudentSubjects } from './checklist-sync.js?v=stage2-4';
 import { normalizeCurriculum, normalizeText, parseClassNo } from '../../js/curriculum-db.js';
+import { classifyScore, loadGradingConfig, toneForPercent } from '../../js/grading-config.js';
 
 export function createExamPanel({ store, identity, container }) {
   const studentCurriculum = normalizeCurriculum(identity.curriculum || 'madrasa');
@@ -167,8 +168,9 @@ export function createExamPanel({ store, identity, container }) {
         const statusPill = document.createElement('span');
         statusPill.className = `pill ${e.status === 'complete' ? 'status-green' : 'status-amber'}`;
         statusPill.textContent = e.status === 'complete' ? bi('সম্পন্ন', 'Complete') : bi('ড্রাফট', 'Draft');
+        const gTone = tot.full ? toneForPercent(tot.percent) : 'muted';
         const pctTag = document.createElement('b');
-        pctTag.className = `status-${tone(tot.percent)}`;
+        pctTag.className = `status-${gTone}`;
         pctTag.textContent = tot.full ? `${num(tot.percent)}%` : '—';
         right.append(statusPill, pctTag);
 
@@ -390,10 +392,13 @@ export function createExamPanel({ store, identity, container }) {
     marksWrap.className = 'exam-marks-wrap';
 
     const tot = examTotals(current);
+    const curLang = localStorage.getItem('spt-language-v1') === 'en' ? 'en' : 'bn';
+    const gCfg = loadGradingConfig();
+    const curCls = classifyScore(tot.percent, tot.full > 0, curLang, gCfg);
     const summaryCard = document.createElement('div');
     summaryCard.className = 'exam-summary-card';
     const sumRing = document.createElement('div');
-    sumRing.className = `ring tone-${tone(tot.percent)}`;
+    sumRing.className = `ring tone-${curCls.tone}`;
     sumRing.style.setProperty('--p', `${Math.max(0, Math.min(100, tot.percent))}%`);
     sumRing.style.setProperty('--size', '88px');
     sumRing.innerHTML = `<div class="ring-hole"><strong>${num(tot.percent)}%</strong></div>`;
@@ -403,23 +408,25 @@ export function createExamPanel({ store, identity, container }) {
     const lblTot = document.createElement('span'); lblTot.className = 'muted'; lblTot.textContent = bi('মোট প্রাপ্ত নম্বর', 'Total Obtained Marks');
     const valTot = document.createElement('strong'); valTot.textContent = `${num(tot.obtained)} / ${tot.full ? num(tot.full) : '—'}`;
     const verdict = document.createElement('b');
-    verdict.className = `status-${tone(tot.percent)}`;
-    verdict.textContent = t(examLabelKey(tot.percent, tot.full));
+    verdict.className = `status-${curCls.tone}`;
+    verdict.textContent = tot.full ? `${curCls.grade} · ${curCls.label} (${bi(`পাস ${num(curCls.passMarkPct)}%`, `Pass ${curCls.passMarkPct}%`)})` : curCls.label;
     const upd = document.createElement('small'); upd.className = 'muted'; upd.textContent = `${bi('আপডেট:', 'Updated:')} ${current.updatedAt || '—'}`;
     sumMeta.append(lblTot, valTot, verdict, upd);
 
     const refreshSummaryUI = () => {
       const liveExam = getExam() || current;
       const tNow = examTotals(liveExam);
-      sumRing.className = `ring tone-${tone(tNow.percent)}`;
+      const nextCfg = loadGradingConfig();
+      const nextCls = classifyScore(tNow.percent, tNow.full > 0, curLang, nextCfg);
+      sumRing.className = `ring tone-${nextCls.tone}`;
       sumRing.style.setProperty('--p', `${Math.max(0, Math.min(100, tNow.percent))}%`);
       sumRing.querySelector('strong').textContent = `${num(tNow.percent)}%`;
       valTot.textContent = `${num(tNow.obtained)} / ${tNow.full ? num(tNow.full) : '—'}`;
-      verdict.className = `status-${tone(tNow.percent)}`;
-      verdict.textContent = t(examLabelKey(tNow.percent, tNow.full));
+      verdict.className = `status-${nextCls.tone}`;
+      verdict.textContent = tNow.full ? `${nextCls.grade} · ${nextCls.label} (${bi(`পাস ${num(nextCls.passMarkPct)}%`, `Pass ${nextCls.passMarkPct}%`)})` : nextCls.label;
       const sidePct = [...aside.querySelectorAll('[data-exam-item-id]')].find(el => el.dataset.examItemId === current.id)?.querySelector('.exam-list-right b');
       if (sidePct) {
-        sidePct.className = `status-${tone(tNow.percent)}`;
+        sidePct.className = `status-${nextCls.tone}`;
         sidePct.textContent = tNow.full ? `${num(tNow.percent)}%` : '—';
       }
     };
@@ -441,9 +448,10 @@ export function createExamPanel({ store, identity, container }) {
         const nameCol = document.createElement('div');
         nameCol.className = 'exam-marks-name';
         const strong = document.createElement('strong'); strong.textContent = labelBuiltIn(sub.name);
+        const sCls = classifyScore(sp.percent, sp.hasFull, curLang, gCfg);
         const pctPill = document.createElement('span');
-        pctPill.className = `pill status-${tone(sp.percent)}`;
-        pctPill.textContent = sp.hasFull ? `${num(sp.percent)}%` : '—';
+        pctPill.className = `pill status-${sCls.tone}`;
+        pctPill.textContent = sp.hasFull ? `${num(sp.percent)}% · ${sCls.grade}` : '—';
         nameCol.append(strong, pctPill);
 
         const obtWrap = document.createElement('label');
@@ -500,8 +508,9 @@ export function createExamPanel({ store, identity, container }) {
             subjects: ex.subjects.map(item => item.id === sub.id ? { ...item, ...patchObj } : item)
           }), { silent: true });
           const nextStats = examSubjectPercent({ ...sub, obtained: obtIn.value, full: fullIn.value });
-          pctPill.className = `pill status-${tone(nextStats.percent)}`;
-          pctPill.textContent = nextStats.hasFull ? `${num(nextStats.percent)}%` : '—';
+          const nCls = classifyScore(nextStats.percent, nextStats.hasFull, curLang, loadGradingConfig());
+          pctPill.className = `pill status-${nCls.tone}`;
+          pctPill.textContent = nextStats.hasFull ? `${num(nextStats.percent)}% · ${nCls.grade}` : '—';
           errMsg.hidden = !nextStats.exceeds;
           refreshSummaryUI();
         };

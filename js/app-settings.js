@@ -3,8 +3,10 @@
  * Stores Workspace Toolbar ('A' default | 'B' | 'C') and Footer ('1' default | '2' | '3')
  * variants in localStorage and renders an accessible Settings dialog from either Dashboard or Workspace.
  */
-import { getPalette, getThemeMode, setPalette, setThemeMode } from './theme-controller.js';
+import { getFontScale, getPalette, getThemeMode, setFontScale, setPalette, setThemeMode } from './theme-controller.js';
 import { bindQuickRemarksEvents, renderQuickRemarksSectionHtml } from './quick-remarks.js';
+import { bindGradingSettingsEvents, loadGradingConfig, renderGradingSettingsSection } from './grading-config.js';
+import { bindTeacherPrefsSettingsEvents, COMMON_SUBJECT_CATALOG, loadTeacherPrefs, renderTeacherPrefsSettingsSection } from './teacher-prefs.js';
 
 export const SETTINGS_KEYS = {
   toolbarVariant: 'spt-ws-toolbar-variant-v1',
@@ -95,6 +97,9 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
     const ft = getFooterVariant();
     const pal = getPalette();
     const mode = getThemeMode();
+    const fontScale = getFontScale();
+    const tPrefs = loadTeacherPrefs();
+    const gCfg = loadGradingConfig();
 
     const tbChoices = [
       ['A', en ? 'Option A · Focus Bar ★' : 'অপশন A · ফোকাস বার ★', en ? 'Clean month stepper, week tabs, and Actions menu (Default)' : 'সহজ মাস পরিবর্তন, সপ্তাহ ট্যাব এবং অপশন মেনু (ডিফল্ট)'],
@@ -162,6 +167,18 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
           </div>
         </div>
 
+        <div class="spt-setting-group">
+          <div class="spt-setting-head">
+            <strong>${en ? 'Reading Font Size' : 'পড়ার ফন্টের আকার'}</strong>
+            <span>${en ? 'Default: Normal (16px)' : 'ডিফল্ট: স্বাভাবিক (১৬px)'}</span>
+          </div>
+          <div class="spt-seg-row">
+            <button type="button" class="spt-seg-btn ${fontScale === 'sm' ? 'active' : ''}" data-pref-font="sm">${en ? 'A- Compact' : 'A- ছোট'}</button>
+            <button type="button" class="spt-seg-btn ${fontScale === 'md' ? 'active' : ''}" data-pref-font="md">${en ? 'A Normal ★' : 'A স্বাভাবিক ★'}</button>
+            <button type="button" class="spt-seg-btn ${fontScale === 'lg' ? 'active' : ''}" data-pref-font="lg">${en ? 'A+ Large' : 'A+ বড়'}</button>
+          </div>
+        </div>
+
         ${typeof onLanguageChange === 'function' ? `
         <div class="spt-setting-group">
           <div class="spt-setting-head"><strong>${en ? 'App Language' : 'ভাষা নির্বাচন'}</strong></div>
@@ -170,6 +187,10 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
             <button type="button" class="spt-seg-btn ${en ? 'active' : ''}" data-pref-lang="en">English</button>
           </div>
         </div>` : ''}
+
+        ${renderTeacherPrefsSettingsSection(tPrefs, COMMON_SUBJECT_CATALOG, null, en)}
+
+        ${renderGradingSettingsSection(gCfg, en)}
 
         ${renderQuickRemarksSectionHtml(en ? 'en' : 'bn')}
 
@@ -190,6 +211,15 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
         renderModal();
         onChanged?.(getWorkspaceLayoutPrefs());
       }
+    });
+    bindTeacherPrefsSettingsEvents(body, {
+      renderModal,
+      onChanged: () => onChanged?.(getWorkspaceLayoutPrefs())
+    });
+    bindGradingSettingsEvents(body, {
+      en,
+      renderModal,
+      onChanged: () => onChanged?.(getWorkspaceLayoutPrefs())
     });
   };
 
@@ -232,6 +262,13 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
       onChanged?.(getWorkspaceLayoutPrefs());
       return;
     }
+    const fontBtn = e.target.closest('[data-pref-font]');
+    if (fontBtn) {
+      setFontScale(fontBtn.dataset.prefFont);
+      renderModal();
+      onChanged?.(getWorkspaceLayoutPrefs());
+      return;
+    }
     const langBtn = e.target.closest('[data-pref-lang]');
     if (langBtn && typeof onLanguageChange === 'function') {
       lang = langBtn.dataset.prefLang === 'en' ? 'en' : 'bn';
@@ -241,6 +278,7 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
     }
     if (e.target.closest('[data-pref-reset]')) {
       resetWorkspaceLayoutPrefs();
+      setFontScale('md');
       renderModal();
       onChanged?.(getWorkspaceLayoutPrefs());
     }

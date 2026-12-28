@@ -5,6 +5,9 @@
  */
 import { buildGuardianSnapshot } from './guardian-report-html.js';
 import { CUSTOM_REMARKS_KEY, normalizeRemarksState } from './quick-remarks.js';
+import { GRADING_CONFIG_KEY, normalizeGradingConfig } from './grading-config.js';
+import { normalizeTeacherPrefs, TEACHER_PREFS_KEY } from './teacher-prefs.js';
+import { SUMMARY_PREFS_KEY } from './summary-exporter.js';
 
 export const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyD7Qg8QLnIIhmSAyJUQUkDkgjvVH0nfXbo',
@@ -35,7 +38,10 @@ export const CLOUD_KEYS = {
   workspaceChanged: 'spt-workspace-changed-v1',
   routinesV1: 'scholastic-ledger.teacher-routines.v1',
   routinesV2: 'scholastic-ledger.teacher-routines-next.v2',
-  customRemarks: CUSTOM_REMARKS_KEY
+  customRemarks: CUSTOM_REMARKS_KEY,
+  teacherPrefs: TEACHER_PREFS_KEY,
+  gradingRules: GRADING_CONFIG_KEY,
+  summaryPrefs: SUMMARY_PREFS_KEY
 };
 
 export const workspaceKey = id => `scholastic-ledger.workspace.${id}.v1`;
@@ -100,7 +106,11 @@ export function normalizePayloadShape(payload) {
     workspacesNext: payload.workspacesNext || {},
     routines: payload.routines ?? null,
     routinesNext: payload.routinesNext ?? null,
-    relationalDB: payload.relationalDB ?? null
+    relationalDB: payload.relationalDB ?? null,
+    ...(payload.customRemarks ? { customRemarks: payload.customRemarks } : {}),
+    ...(payload.teacherPrefs ? { teacherPrefs: payload.teacherPrefs } : {}),
+    ...(payload.gradingRules ? { gradingRules: payload.gradingRules } : {}),
+    ...(payload.summaryPrefs ? { summaryPrefs: payload.summaryPrefs } : {})
   };
 }
 
@@ -141,12 +151,30 @@ export function mergeCloudAndLocalPayloads(local, remote) {
     return [...map.values()];
   };
 
+  const mergeProfiles = (locP = {}, remP = {}) => {
+    const locNamed = Boolean(locP?.name && locP.name !== 'Guest শিক্ষক');
+    const remNamed = Boolean(remP?.name && remP.name !== 'Guest শিক্ষক');
+    if (!locNamed && remNamed) return { ...locP, ...remP };
+    const primary = ts(remP) > ts(locP) && remNamed ? remP : locP;
+    const secondary = primary === remP ? locP : remP;
+    const pick = k => String(primary?.[k] || secondary?.[k] || '');
+    return {
+      ...(secondary || {}),
+      ...(primary || {}),
+      name: (primary?.name && primary.name !== 'Guest শিক্ষক') ? primary.name : (secondary?.name || primary?.name || 'Guest শিক্ষক'),
+      coachingName: pick('coachingName'),
+      phone: pick('phone'),
+      address: pick('address'),
+      signatureLabel: pick('signatureLabel'),
+      defaultFee: pick('defaultFee'),
+      updatedAt: Math.max(ts(locP), ts(remP))
+    };
+  };
+
   const mergedDash = {
     ...remote.dashboard,
     ...local.dashboard,
-    profile: (local.dashboard.profile?.name && local.dashboard.profile.name !== 'Guest শিক্ষক')
-      ? local.dashboard.profile
-      : (remote.dashboard.profile || local.dashboard.profile),
+    profile: mergeProfiles(local.dashboard.profile, remote.dashboard.profile),
     students: mergeByNewerId(remote.dashboard.students, local.dashboard.students),
     batches: mergeByNewerId(remote.dashboard.batches, local.dashboard.batches),
     requests: mergeByNewerId(remote.dashboard.requests, local.dashboard.requests),
@@ -171,6 +199,15 @@ export function mergeCloudAndLocalPayloads(local, remote) {
 
   const crRemote = remote.customRemarks ? normalizeRemarksState(remote.customRemarks) : null;
   const crLocal = local.customRemarks ? normalizeRemarksState(local.customRemarks) : null;
+  const pickNewerObj = (a, b, norm) => {
+    const na = a ? norm(a) : null, nb = b ? norm(b) : null;
+    if (!na) return nb;
+    if (!nb) return na;
+    return (Number(na.updatedAt) || 0) >= (Number(nb.updatedAt) || 0) ? na : nb;
+  };
+  const mergedTeacherPrefs = pickNewerObj(remote.teacherPrefs, local.teacherPrefs, normalizeTeacherPrefs);
+  const mergedGradingRules = pickNewerObj(remote.gradingRules, local.gradingRules, normalizeGradingConfig);
+  const mergedSummaryPrefs = pickNewerObj(remote.summaryPrefs, local.summaryPrefs, x => x);
   let mergedCustomRemarks = null;
   if (crRemote || crLocal) {
     const newerHidden = (crLocal?.updatedAt || 0) >= (crRemote?.updatedAt || 0)
@@ -197,7 +234,10 @@ export function mergeCloudAndLocalPayloads(local, remote) {
       : (local.routinesNext ?? remote.routinesNext ?? null),
     changedMarker: local.changedMarker || remote.changedMarker || null,
     relationalDB: local.relationalDB || remote.relationalDB || null,
-    ...(mergedCustomRemarks ? { customRemarks: mergedCustomRemarks } : {})
+    ...(mergedCustomRemarks ? { customRemarks: mergedCustomRemarks } : {}),
+    ...(mergedTeacherPrefs ? { teacherPrefs: mergedTeacherPrefs } : {}),
+    ...(mergedGradingRules ? { gradingRules: mergedGradingRules } : {}),
+    ...(mergedSummaryPrefs ? { summaryPrefs: mergedSummaryPrefs } : {})
   };
 }
 
@@ -259,6 +299,9 @@ export function buildFullPayloadFromStorage() {
   } catch { /* ignore */ }
 
   const customRemarks = readJson(CLOUD_KEYS.customRemarks);
+  const teacherPrefs = readJson(CLOUD_KEYS.teacherPrefs);
+  const gradingRules = readJson(CLOUD_KEYS.gradingRules);
+  const summaryPrefs = readJson(CLOUD_KEYS.summaryPrefs);
   return {
     format: 'student-progress-full-backup',
     version: 2,
@@ -270,7 +313,10 @@ export function buildFullPayloadFromStorage() {
     routinesNext: readJson(CLOUD_KEYS.routinesV2),
     changedMarker: readJson(CLOUD_KEYS.workspaceChanged),
     relationalDB: readJson(CLOUD_KEYS.relationalDb),
-    ...(customRemarks ? { customRemarks } : {})
+    ...(customRemarks ? { customRemarks } : {}),
+    ...(teacherPrefs ? { teacherPrefs } : {}),
+    ...(gradingRules ? { gradingRules } : {}),
+    ...(summaryPrefs ? { summaryPrefs } : {})
   };
 }
 
@@ -358,6 +404,15 @@ export function applyCloudPayloadToStorage(remote) {
 
   if (remote.customRemarks && typeof remote.customRemarks === 'object') {
     safeSet(CLOUD_KEYS.customRemarks, JSON.stringify(normalizeRemarksState(remote.customRemarks)));
+  }
+  if (remote.teacherPrefs && typeof remote.teacherPrefs === 'object') {
+    safeSet(CLOUD_KEYS.teacherPrefs, JSON.stringify(normalizeTeacherPrefs(remote.teacherPrefs)));
+  }
+  if (remote.gradingRules && typeof remote.gradingRules === 'object') {
+    safeSet(CLOUD_KEYS.gradingRules, JSON.stringify(normalizeGradingConfig(remote.gradingRules)));
+  }
+  if (remote.summaryPrefs && typeof remote.summaryPrefs === 'object') {
+    safeSet(CLOUD_KEYS.summaryPrefs, JSON.stringify(remote.summaryPrefs));
   }
 
   if (typeof globalThis.window?.SPTDashboard?.setState === 'function') {

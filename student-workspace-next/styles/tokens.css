@@ -181,3 +181,22 @@
   --test-bg: #3b171b;
   --test-ink: #fecaca;
 }
+
+/* Reading Font Scale (Option B): sm 14.5px | md 16px (default) | lg 18px */
+html[data-font-scale="sm"] {
+  --app-font-scale: 14.5px;
+  font-size: 14.5px;
+}
+html[data-font-scale="md"] {
+  --app-font-scale: 16px;
+  font-size: 16px;
+}
+html[data-font-scale="lg"] {
+  --app-font-scale: 18px;
+  font-size: 18px;
+}
+@media print {
+  html[data-font-scale] {
+    font-size: 12px;
+  }
+}

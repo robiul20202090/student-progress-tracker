@@ -34,5 +34,6 @@ if (!params.get('student')) {
     }
   });
   draw();
+  window.addEventListener('spt-grading-changed', () => draw());
   window.__sptNext = { store }; // handle for tests and diagnostics
 }
