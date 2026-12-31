@@ -5,6 +5,7 @@
  */
 
 const lastGlideRects = new Map();
+const observedGlideHosts = new WeakSet();
 
 export function isLiteMotion() {
   return typeof document !== 'undefined' && document.documentElement.getAttribute('data-motion') === 'lite';
@@ -140,6 +141,22 @@ export function syncTabGlideIndicator(container, activeSelector = '.active, .on,
   const cRect = container.getBoundingClientRect();
   const aRect = active.getBoundingClientRect();
   if (!cRect.width || !aRect.width) return;
+  container.dataset.glideActiveSel = activeSelector;
+  container.dataset.glideKey = key;
+  if (!observedGlideHosts.has(container) && typeof ResizeObserver === 'function') {
+    observedGlideHosts.add(container);
+    let lastW = cRect.width;
+    const ro = new ResizeObserver(() => {
+      if (!container.isConnected) { ro.disconnect(); return; }
+      const nextW = container.getBoundingClientRect().width;
+      if (Math.abs(nextW - lastW) > 2) {
+        lastW = nextW;
+        lastGlideRects.delete(container.dataset.glideKey || key);
+        syncTabGlideIndicator(container, container.dataset.glideActiveSel || activeSelector, container.dataset.glideKey || key);
+      }
+    });
+    ro.observe(container);
+  }
 
   const isCapsuleRow = container.classList.contains('tabs');
   const rawLeft = Math.round(aRect.left - cRect.left + container.scrollLeft);

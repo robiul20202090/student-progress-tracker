@@ -484,7 +484,7 @@ export function buildCompactWeekBoxHtml({
       : '';
 
     const bottomHtml = layout.fullBottom.length
-      ? `<div class="wp-full-bottom" style="${hasSplit ? `flex:${Math.max(0.85, bottomSlots).toFixed(2)} 1 0;` : 'flex:1 1 0;'}">
+      ? `<div class="wp-full-bottom" style="${hasSplit ? `flex:${Math.max(1.15, bottomSlots).toFixed(2)} 0 auto;min-height:${Math.round(bottomSlots * (perPage === 1 ? 11 : 7.5))}mm;` : 'flex:1 1 0;'}">
           ${renderOddFullBottomHtml(layout.fullBottom, { printMode, lang, gradingCfg, extraCols })}
         </div>`
       : (layout.totalDays === 0 ? `<div class="wp-empty-week">${en ? 'No scheduled days in this week' : 'এই সপ্তাহে কোনো ক্লাস নির্ধারিত নেই'}</div>` : '');
@@ -508,7 +508,8 @@ export function buildCompactWeekBoxHtml({
     `--wp-day-fs:${m.dayPt}pt`
   ].join(';');
 
-  return `<article class="wp-week-box wp-${wayId} ${isBw ? 'is-bw' : ''} ${m.perPage === 1 ? 'is-full-a4' : ''}" style="${styleVars}" data-week-box="${esc(weekItem.weekKey)}" data-way="${wayId}" data-bw="${isBw ? '1' : '0'}">
+  const isUltraDense = totalVerticalSlots >= 12.5;
+  return `<article class="wp-week-box wp-${wayId} ${isBw ? 'is-bw' : ''} ${m.perPage === 1 ? 'is-full-a4' : ''} ${isUltraDense ? 'is-ultra-dense' : ''}" style="${styleVars}" data-week-box="${esc(weekItem.weekKey)}" data-way="${wayId}" data-bw="${isBw ? '1' : '0'}">
     <header class="wp-box-head">
       <div class="wp-head-left">
         ${brandMeta ? `<span class="wp-brand-line">${esc(brandMeta)}</span>` : ''}

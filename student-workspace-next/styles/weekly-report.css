@@ -1888,6 +1888,10 @@ body.ws-print-blank .rating-bar-fill {
 .wp-week-box.is-bw.wp-way2 .wp-m-row { border: 0 !important; }
 .wp-week-box.is-bw .wp-nums.is-circled span { border-color: #000; color: #000; background: #fff; }
 .wp-week-box.is-bw .wp-fill-subs span { background: #fff; border-color: #000; color: #000; }
+.wp-week-box.is-ultra-dense .wp-day-bar { padding: 0.16mm 0.7mm; font-size: 7.4pt; }
+.wp-week-box.is-ultra-dense .wp-write-2rows.is-short { min-height: 2.8mm; }
+.wp-week-box.is-ultra-dense .wp-m-row { padding: 0.04mm 0.25mm; margin-bottom: 0.1mm; font-size: 5.7pt; }
+.wp-week-box.is-ultra-dense .wp-nums.is-circled span { width: 2.05mm; height: 2.05mm; font-size: 5.4pt; }
 
 .wp-android-exit-bar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 9999; display: flex; align-items: center;

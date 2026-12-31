@@ -20,6 +20,7 @@
     whenSptOnline(online => {
       if (!online.signIn) return;
       localStorage.setItem(MODE_KEY, 'online');
+      localStorage.removeItem('spt-guardian-last-invite-v1');
       removeGate();
       online.signIn();
       window.dispatchEvent(new Event('spt-render'));
@@ -152,6 +153,7 @@
       gate.querySelector('.entry-card').innerHTML = `<div class="entry-brand-wrap"><img class="entry-brand-icon" src="pwa-icon-192-v2.png" alt=""></div><p class="entry-kicker">অফলাইন শিক্ষক</p><h1>ডেটা আপনার ডিভাইসে থাকবে</h1><p class="entry-copy warning-copy">ইন্টারনেট ছাড়াই সব স্থানীয় কাজ করা যাবে। তবে ব্রাউজারের ডেটা মুছে গেলে বা ডিভাইস হারালে তথ্য হারাতে পারেন। নিয়মিত সম্পূর্ণ JSON ব্যাকআপ ডাউনলোড করে নিরাপদ স্থানে রাখুন।</p><button class="entry-confirm-offline" type="button">ঝুঁকি বুঝেছি — অফলাইনে চালিয়ে যান</button><button class="entry-close" type="button">ফিরে যান</button>`;
       gate.querySelector('.entry-confirm-offline').onclick = () => {
         localStorage.setItem(MODE_KEY, 'offline');
+        localStorage.removeItem('spt-guardian-last-invite-v1');
         document.querySelector('.guardian-portal')?.remove();
         removeGate();
         window.dispatchEvent(new Event('spt-render'));
@@ -161,6 +163,7 @@
     gate.querySelector('[data-entry="online"]').onclick = () => {
       gate.querySelector('.entry-card').innerHTML = `<div class="entry-brand-wrap"><img class="entry-brand-icon" src="pwa-icon-192-v2.png" alt=""></div><p class="entry-kicker">অনলাইন শিক্ষক</p><h1>Google দিয়ে সাইন-ইন করুন</h1><p class="entry-copy">আপনার স্থানীয় কাজ চলবে, আর ইন্টারনেট পেলে ক্লাউড ব্যাকআপ ও অনুমোদিত অভিভাবক রুম ব্যবহার করতে পারবেন।</p><button class="entry-confirm-online" type="button">Google দিয়ে সাইন-ইন</button><button class="entry-close" type="button">ফিরে যান</button>`;
       gate.querySelector('.entry-confirm-online').onclick = () => {
+        localStorage.removeItem('spt-guardian-last-invite-v1');
         document.querySelector('.guardian-portal')?.remove();
         openOnline();
       };

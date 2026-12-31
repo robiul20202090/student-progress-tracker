@@ -626,7 +626,6 @@ async function createOrGetRoom(studentId) {
 }
 async function guardianPortal(inviteId) {
   const shell = portalShell();
-  localStorage.setItem(GUARDIAN_LAST_INVITE_KEY, inviteId);
   const direct = accessIndex().find(item => item.inviteId === inviteId);
   const lang = portalLocale(), en = lang === 'en';
   const backHubBtn = `<button class="guardian-back" type="button" data-back-hub>← ${en ? 'Back to Guardian Hub' : 'অভিভাবক হাব-এ ফিরুন'}</button>`;
@@ -639,9 +638,11 @@ async function guardianPortal(inviteId) {
   try {
     sdk = await ensureFirebase();
     guardianUser = await ensureGuardianSession(sdk);
+    localStorage.setItem(GUARDIAN_LAST_INVITE_KEY, inviteId);
   } catch (error) {
     console.error(error);
     const anonBlocked = String(error?.code || '').includes('admin-restricted-operation') || String(error?.code || '').includes('operation-not-allowed');
+    if (anonBlocked) localStorage.removeItem(GUARDIAN_LAST_INVITE_KEY);
     shell.innerHTML = `<section class="guardian-portal-card">${backHubBtn}<h1>${t(lang, 'room')}</h1><p class="guardian-warning">${anonBlocked ? (en ? 'Anonymous guardian sign-in is not enabled in Firebase Console yet.' : 'Firebase Console-এ Anonymous অ্যাক্সেস এখনো চালু করা হয়নি।') : (en ? 'Please connect to the internet once to open the online guardian room.' : 'অনলাইন অভিভাবক রুম খুলতে একবার ইন্টারনেট সংযোগ চালু করুন।')}</p></section>`;
     wireBackHub();
     return;
@@ -1322,6 +1323,8 @@ const previewBackUrl = safeSameOriginUrl(urlParams.get('from') || '');
 
 const resumeGuardian = async () => {
   if (user || inviteId || previewStudentId) return;
+  const teacherMode = localStorage.getItem('spt-teacher-entry-mode-v1');
+  if (teacherMode === 'offline' || teacherMode === 'online') return;
   if (document.querySelector('.guardian-portal')) return;
   const rememberedInvite = localStorage.getItem(GUARDIAN_LAST_INVITE_KEY);
   if (rememberedInvite) return guardianPortal(rememberedInvite);
