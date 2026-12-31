@@ -3,7 +3,7 @@
  * Stores Workspace Toolbar ('A' default | 'B' | 'C') and Footer ('1' default | '2' | '3')
  * variants in localStorage and renders an accessible Settings dialog from either Dashboard or Workspace.
  */
-import { getFontScale, getPalette, getThemeMode, setFontScale, setPalette, setThemeMode } from './theme-controller.js';
+import { getFontScale, getMotionPreference, getPalette, getThemeMode, resolveMotionMode, setFontScale, setMotionPreference, setPalette, setThemeMode } from './theme-controller.js';
 import { bindQuickRemarksEvents, renderQuickRemarksSectionHtml } from './quick-remarks.js';
 import { bindGradingSettingsEvents, loadGradingConfig, renderGradingSettingsSection } from './grading-config.js';
 import { bindTeacherPrefsSettingsEvents, COMMON_SUBJECT_CATALOG, loadTeacherPrefs, renderTeacherPrefsSettingsSection } from './teacher-prefs.js';
@@ -98,6 +98,8 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
     const pal = getPalette();
     const mode = getThemeMode();
     const fontScale = getFontScale();
+    const motionPref = getMotionPreference();
+    const motionResolved = resolveMotionMode(motionPref);
     const tPrefs = loadTeacherPrefs();
     const gCfg = loadGradingConfig();
 
@@ -176,6 +178,20 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
             <button type="button" class="spt-seg-btn ${fontScale === 'sm' ? 'active' : ''}" data-pref-font="sm">${en ? 'A- Compact' : 'A- ছোট'}</button>
             <button type="button" class="spt-seg-btn ${fontScale === 'md' ? 'active' : ''}" data-pref-font="md">${en ? 'A Normal ★' : 'A স্বাভাবিক ★'}</button>
             <button type="button" class="spt-seg-btn ${fontScale === 'lg' ? 'active' : ''}" data-pref-font="lg">${en ? 'A+ Large' : 'A+ বড়'}</button>
+          </div>
+        </div>
+
+        <div class="spt-setting-group">
+          <div class="spt-setting-head">
+            <strong>${en ? 'Speed & UI Motion' : 'স্পিড ও ইউআই মোশন'}</strong>
+            <span>${en
+              ? (motionPref === 'auto' ? `Smart Auto (${motionResolved === 'lite' ? 'Lite active' : 'Rich active'})` : `Active: ${motionResolved === 'lite' ? 'Lite Zero-Lag' : 'Rich Motion'}`)
+              : `বর্তমানে: ${motionResolved === 'lite' ? 'লাইট জিরো-ল্যাগ' : 'রিচ মোশন'}`}</span>
+          </div>
+          <div class="spt-seg-row">
+            <button type="button" class="spt-seg-btn ${motionPref === 'auto' ? 'active' : ''}" data-pref-motion="auto">${en ? '⚡ Smart Auto ★' : '⚡ স্মার্ট অটো ★'}</button>
+            <button type="button" class="spt-seg-btn ${motionPref === 'rich' ? 'active' : ''}" data-pref-motion="rich">${en ? '✨ Rich Motion' : '✨ রিচ মোশন'}</button>
+            <button type="button" class="spt-seg-btn ${motionPref === 'lite' ? 'active' : ''}" data-pref-motion="lite">${en ? '🚀 Lite Zero-Lag' : '🚀 লাইট জিরো-ল্যাগ'}</button>
           </div>
         </div>
 
@@ -269,6 +285,13 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
       onChanged?.(getWorkspaceLayoutPrefs());
       return;
     }
+    const motBtn = e.target.closest('[data-pref-motion]');
+    if (motBtn) {
+      setMotionPreference(motBtn.dataset.prefMotion);
+      renderModal();
+      onChanged?.(getWorkspaceLayoutPrefs());
+      return;
+    }
     const langBtn = e.target.closest('[data-pref-lang]');
     if (langBtn && typeof onLanguageChange === 'function') {
       lang = langBtn.dataset.prefLang === 'en' ? 'en' : 'bn';
@@ -279,6 +302,7 @@ export function openAppSettingsModal({ lang, onChanged, onLanguageChange } = {})
     if (e.target.closest('[data-pref-reset]')) {
       resetWorkspaceLayoutPrefs();
       setFontScale('md');
+      setMotionPreference('auto');
       renderModal();
       onChanged?.(getWorkspaceLayoutPrefs());
     }

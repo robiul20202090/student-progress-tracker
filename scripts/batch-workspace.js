@@ -20,6 +20,7 @@ import { getActiveQuickRemarks, openQuickRemarksModal, textContainsPhrase, toggl
 import { classifyScore, loadGradingConfig } from '../js/grading-config.js';
 import { buildPrioritizedSubjectOptionsHtml, loadTeacherPrefs } from '../js/teacher-prefs.js';
 import { downloadBatchCsv, openGuardianSummaryComposer } from '../js/summary-exporter.js';
+import { syncTabGlideIndicator } from '../js/motion-utils.js?v=v1.4.2-phase2';
 
 const KEY = 'spt-dashboard-v5-data';
 const $ = (s, root = document) => root.querySelector(s);
@@ -525,6 +526,7 @@ const renderWorkspace = () => {
   const tabs = batchTabsConfig(w, month);
 
   main.innerHTML = `<section class="batch-hero"><button class="text-button batch-back-btn" data-batch-action="back">← ${text('ব্যাচে ফিরুন', 'Back to batches')}</button><div class="batch-hero-row"><div><p>▦ ${text('ব্যাচ কর্মক্ষেত্র', 'Batch workspace')}</p><h1>${esc(batch.name)}</h1><span>📚 ${esc(curriculumLabel(batch.curriculum))} · 🏫 ${esc(classLabel)} · 📖 ${esc(subjects)} · 👥 ${w.members.length} ${text('শিক্ষার্থী', 'learners')}</span><small>🕒 ${esc(batch.time ? scheduleTime(batch.time) : batch.schedule || text('সময়সূচি যোগ করা হয়নি', 'Schedule not added'))}${batch.note ? ` · 📝 ${esc(batch.note)}` : ''}</small></div><div class="batch-hero-actions"><button class="btn outline" data-batch-action="open-guide">📖 ${text('গাইড', 'Guide')}</button><button class="btn outline" data-batch-action="edit-batch">✏️ ${text('সম্পাদনা', 'Edit')}</button><button class="btn outline danger-lite" data-batch-action="delete-batch">🗑 ${text('ট্র্যাশে সরান', 'Trash')}</button></div></div></section><nav class="batch-tabs batch-tabs-grid" aria-label="${text('ব্যাচ কর্মক্ষেত্র', 'Batch workspace')}">${tabs.map(tb => `<button class="batch-tab tone-${tb.tone} ${activeTab === tb.key ? 'active' : ''}" data-batch-tab="${tb.key}"><span class="batch-tab-ico" aria-hidden="true">${tb.icon}</span><span class="batch-tab-txt">${tb.short}</span>${tb.badge ? `<b class="batch-tab-badge">${esc(tb.badge)}</b>` : ''}</button>`).join('')}</nav><section id="batchPanel">${activeTab === 'sheet' ? sheetView(batch, w, routine, month) : activeTab === 'students' ? studentsView(batch, w, month) : activeTab === 'fees' ? feesView(batch, w, month) : activeTab === 'exams' ? examsView(batch, w, month) : summaryView(batch, w, month)}</section>`;
+  requestAnimationFrame(() => syncTabGlideIndicator(main.querySelector('.batch-tabs'), '.batch-tab.active', 'batch-tabs'));
   window.SPTAppGuide?.scheduleAutoTour?.('batch-workspace', 560);
 };
 

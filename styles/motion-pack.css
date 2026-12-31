@@ -1,0 +1,232 @@
+/**
+ * Shared Motion Pack CSS:
+ * - Default/Rich Motion ([data-motion="rich"]): GPU-composited micro-interactions only.
+ * - Lite Zero-Lag ([data-motion="lite"]): zero blur, zero animations, fastest possible frames on low-RAM devices.
+ */
+
+/* ========== Lite Zero-Lag Mode & Accessibility ========== */
+html[data-motion="lite"] *,
+html[data-motion="lite"] *::before,
+html[data-motion="lite"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="lite"] .app-header,
+html[data-motion="lite"] .app-bottom-nav:not([hidden]),
+html[data-motion="lite"] .app-modal::backdrop,
+html[data-motion="lite"] .spt-shared-dialog::backdrop,
+html[data-motion="lite"] .ws-drawer-backdrop,
+html[data-motion="lite"] .ws-print-dialog::backdrop,
+html[data-motion="lite"] .wk-sheet-backdrop,
+html[data-motion="lite"] .spt-curriculum-backdrop,
+html[data-motion="lite"] .spt-modal-backdrop,
+html[data-motion="lite"] .spt-guide-modal-backdrop,
+html[data-motion="lite"] .teacher-entry-gate,
+html[data-motion="lite"] .startup-screen {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-motion="lite"] .app-header {
+  background: var(--paper) !important;
+}
+
+/* ========== 1. Search Expand ========== */
+.search-field,
+.spt-search-bar .spt-curriculum-search {
+  position: relative;
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, border-color .2s ease;
+}
+html[data-motion="rich"] .search-field:focus-within,
+html[data-motion="rich"] .spt-curriculum-search:focus {
+  transform: translateY(-1px) scale(1.012);
+  border-color: var(--teal) !important;
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--teal) 32%, transparent);
+  outline: none;
+}
+html[data-motion="rich"] .search-field input {
+  transition: padding-left .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ========== 2. Skeleton Handoff (async loads only) ========== */
+.spt-skeleton-stack {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 6px 2px;
+}
+.spt-skeleton-line {
+  height: 14px;
+  border-radius: 99px;
+  background: var(--paper-deep, #e4eeea);
+  overflow: hidden;
+  position: relative;
+}
+html[data-motion="rich"] .spt-skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface, #fff) 70%, transparent), transparent);
+  animation: sptSkeletonSweep 1.15s ease-in-out infinite;
+}
+@keyframes sptSkeletonSweep {
+  100% { transform: translateX(100%); }
+}
+html[data-motion="rich"] .spt-handoff-in {
+  animation: sptHandoffIn .24s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes sptHandoffIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== 3. Tab Pill Glide ========== */
+.spt-glide-host:not(.tabs) {
+  position: relative;
+}
+html .tabs.spt-glide-host {
+  position: sticky;
+  top: 0;
+}
+.spt-glide-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--teal);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  transition: transform .26s cubic-bezier(.22, 1, .36, 1), width .24s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+}
+html[data-motion="lite"] .spt-glide-bar { display: none !important; }
+html[data-motion="rich"] .nav-button,
+html[data-motion="rich"] .batch-tab,
+html[data-motion="rich"] .tabs .tab,
+html[data-motion="rich"] .wp-way-chip,
+html[data-motion="rich"] .spt-seg-btn {
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .18s cubic-bezier(.22, 1, .36, 1);
+}
+html[data-motion="rich"] .tabs .tab.on,
+html[data-motion="rich"] .wp-way-chip.active,
+html[data-motion="rich"] .spt-seg-btn.active {
+  animation: sptTabPop .24s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes sptTabPop {
+  0% { transform: scale(.96); }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* ========== 4. Toggle Squash + Checkmark Pop ========== */
+html[data-motion="rich"] .spt-toggle-squash,
+html[data-motion="rich"] .theme-chip,
+html[data-motion="rich"] .ws-tool-btn,
+html[data-motion="rich"] .ws-menu-trigger,
+html[data-motion="rich"] .att-pill,
+html[data-motion="rich"] .fee-pill,
+html[data-motion="rich"] .mini-pill,
+html[data-motion="rich"] .chk-mini-btn,
+html[data-motion="rich"] .wp-opt-btn,
+html[data-motion="rich"] .spt-pref-card {
+  transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .18s ease, border-color .18s ease;
+}
+html[data-motion="rich"] .spt-toggle-squash:active,
+html[data-motion="rich"] .theme-chip:active,
+html[data-motion="rich"] .ws-tool-btn:active,
+html[data-motion="rich"] .ws-menu-trigger:active,
+html[data-motion="rich"] .att-pill-btn:active,
+html[data-motion="rich"] .fee-pill:active,
+html[data-motion="rich"] .chk-mini-btn:active,
+html[data-motion="rich"] .chk-box-btn:active,
+html[data-motion="rich"] .chk-check:active,
+html[data-motion="rich"] .wp-opt-btn:active,
+html[data-motion="rich"] .spt-pref-card:active {
+  transform: scale(0.94);
+}
+html[data-motion="rich"] input[type="checkbox"]:checked,
+html[data-motion="rich"] .chk-box-btn.done,
+html[data-motion="rich"] .chk-check.done,
+html[data-motion="rich"] .spt-check-pop.is-checked {
+  animation: sptCheckPop .26s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes sptCheckPop {
+  0% { transform: scale(.82); }
+  55% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+/* ========== 5. Origin-Aware Menus, Popovers & Sheets ========== */
+html[data-motion="rich"] .header-overflow-menu:not([hidden]),
+html[data-motion="rich"] .cloud-action-menu:not([hidden]),
+html[data-motion="rich"] .wk-action-popover {
+  transform-origin: top right;
+  animation: sptOriginDrop .2s cubic-bezier(.22, 1, .36, 1);
+}
+html[data-motion="rich"] .ws-floating-pop.wk-bottom-sheet {
+  transform-origin: bottom center;
+  animation: sptOriginSheet .24s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes sptOriginDrop {
+  from { opacity: 0; transform: translateY(-6px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sptOriginSheet {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ========== 6. Button to Progress ========== */
+.spt-btn-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  opacity: .84;
+  cursor: wait !important;
+}
+.spt-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  display: inline-block;
+  flex: none;
+  animation: sptSpin .7s linear infinite;
+}
+html[data-motion="lite"] .spt-spin {
+  border-style: dotted;
+  animation: none !important;
+}
+@keyframes sptSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========== 7. Hold to Confirm ========== */
+.spt-hold-btn {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.spt-hold-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--red, #b94f45) 26%, transparent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+html[data-motion="rich"] .spt-hold-btn.is-holding::before {
+  transform: scaleX(1);
+  transition: transform var(--hold-ms, 700ms) linear;
+}
+.spt-hold-btn.is-hold-done {
+  transform: scale(0.97);
+}

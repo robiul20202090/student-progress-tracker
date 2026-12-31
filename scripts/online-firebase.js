@@ -23,18 +23,24 @@ import {
   FIREBASE_SDK_URLS,
   applyCloudPayloadToStorage,
   buildFullPayloadFromStorage,
+  cleanRedundantLocalCloudData,
   cloudIconSvgMarkup,
   cloudStatusCopy,
+  estimateCompressedPayloadStats,
   fingerprint,
   hasTeacherData,
   inferOfflineCloudKind,
+  measureCloudPayloadStats,
   mergeCloudAndLocalPayloads,
   pushTeacherAndGuardianSnapshots,
   readCloudMetaCache,
+  readCloudStorageStatsCache,
+  readTeacherCloudPayload,
   safeSameOriginUrl,
   saveCloudMetaCache,
   summarizePayload
-} from '../js/cloud-sync-core.js';
+} from '../js/cloud-sync-core.js?v=v1.4.2-phase1';
+import { setButtonLoading } from '../js/motion-utils.js?v=v1.4.2-phase2';
 import { saveExportFile, safeLocalStorageSet, saveIdbRecord, loadIdbRecord } from '../js/platform-adapter.js';
 
 let app = null;
@@ -796,10 +802,22 @@ async function guardianManager() {
   panel.className = 'surface-panel online-guardian-manager';
   panel.innerHTML = `<header><div><p>${en ? 'Online guardian permissions' : 'অনলাইন অভিভাবক অনুমতি'}</p><h2>${en ? `Rooms & Approved Devices (${rooms.length})` : `রুম ও অনুমোদিত ডিভাইস (${rooms.length})`}</h2></div></header>${chunks.join('')}`;
   target.querySelector('.dashboard-contact')?.before(panel);
-  target.querySelectorAll('[data-approve]').forEach(button => button.onclick = () => approveGuardianRequest(button.dataset.approve, button.dataset.request));
-  target.querySelectorAll('[data-reject]').forEach(button => button.onclick = () => rejectGuardianRequest(button.dataset.reject, button.dataset.request));
-  target.querySelectorAll('[data-revoke]').forEach(button => button.onclick = () => revokeGuardianAccess(button.dataset.revoke, button.dataset.request, button.dataset.token));
-  target.querySelectorAll('[data-end-room]').forEach(button => button.onclick = () => endGuardianRoom(button.dataset.endRoom, button.dataset.student));
+  target.querySelectorAll('[data-approve]').forEach(button => button.onclick = async () => {
+    setButtonLoading(button, true);
+    try { await approveGuardianRequest(button.dataset.approve, button.dataset.request); } finally { setButtonLoading(button, false); }
+  });
+  target.querySelectorAll('[data-reject]').forEach(button => button.onclick = async () => {
+    setButtonLoading(button, true);
+    try { await rejectGuardianRequest(button.dataset.reject, button.dataset.request); } finally { setButtonLoading(button, false); }
+  });
+  target.querySelectorAll('[data-revoke]').forEach(button => button.onclick = async () => {
+    setButtonLoading(button, true);
+    try { await revokeGuardianAccess(button.dataset.revoke, button.dataset.request, button.dataset.token); } finally { setButtonLoading(button, false); }
+  });
+  target.querySelectorAll('[data-end-room]').forEach(button => button.onclick = async () => {
+    setButtonLoading(button, true);
+    try { await endGuardianRoom(button.dataset.endRoom, button.dataset.student); } finally { setButtonLoading(button, false); }
+  });
 }
 
 function closeCloudPopover() {
@@ -853,17 +871,56 @@ function renderCloudControl() {
     menu.className = 'header-overflow-menu cloud-action-menu';
     const lastAt = Number(localStorage.getItem(LAST_CLOUD_SYNC_AT_KEY) || 0);
     const lastLine = lastAt ? dateText(lastAt, lang) : (en ? 'Not synced yet' : 'এখনও সিঙ্ক হয়নি');
+    const formatSize = bytes => {
+      const b = Math.max(0, Number(bytes) || 0);
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${Math.max(1, Math.round(b / 1024))} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    };
+    const currentPayload = full();
+    const sizeStats = measureCloudPayloadStats(currentPayload || {});
+    const cachedCloudStats = sizeStats.lastSyncedMeta || readCloudStorageStatsCache();
+    const cachedCompLabel = cachedCloudStats?.compressedBytes
+      ? `${formatSize(cachedCloudStats.compressedBytes)} (${cachedCloudStats.chunked ? `${cachedCloudStats.chunkCount} ${en ? 'chunks' : 'খণ্ড'}` : (en ? '1 doc' : '১ ডক')})`
+      : (currentPayload ? (en ? 'Calculating…' : 'হিসাব হচ্ছে…') : '0 B');
+    const cleanSubtitle = sizeStats.reclaimableBytes > 0
+      ? (en
+        ? `Free ~${formatSize(sizeStats.reclaimableBytes)} (${sizeStats.trashCount} trash, ${sizeStats.duplicateV1Count} duplicate v1)`
+        : `~${formatSize(sizeStats.reclaimableBytes)} খালি করুন (ট্র্যাশ ${sizeStats.trashCount}টি, ডুপ্লিকেট ${sizeStats.duplicateV1Count}টি)`)
+      : (en ? 'Clean expired cache & duplicate copies' : 'ডুপ্লিকেট ও অপ্রয়োজনীয় ক্যাশ পরিষ্কার রাখুন');
     menu.innerHTML = `
       <div class="cloud-menu-summary">
         <strong>${safe(copy.title)}</strong>
         <small>${safe(user?.email || cached.email || '')}</small>
         <small>${safe(en ? 'Last sync:' : 'শেষ সিঙ্ক:')} ${safe(lastLine)}</small>
+        <div class="cloud-size-box">
+          <div class="cloud-size-row"><span>${en ? 'Local raw data:' : 'মোট মূল ডেটা:'}</span><b>${safe(formatSize(sizeStats.rawBytes))}</b></div>
+          <div class="cloud-size-row"><span>${en ? 'Compressed cloud:' : 'সংকুচিত ক্লাউড:'}</span><b id="cloudCompressedSizeLabel">${safe(cachedCompLabel)}</b></div>
+          <div class="cloud-size-pills">
+            <span>${en ? 'Students' : 'শিক্ষার্থী'}: ${safe(formatSize(sizeStats.workspacesBytes))}</span>
+            <span>${en ? 'Trash' : 'ট্র্যাশ'}: ${safe(formatSize(sizeStats.trashBytes))}</span>
+            ${sizeStats.duplicateV1Bytes > 0 ? `<span>v1 ${en ? 'dup' : 'ডুপ্লিকেট'}: ${safe(formatSize(sizeStats.duplicateV1Bytes))}</span>` : ''}
+          </div>
+        </div>
       </div>
       <button type="button" class="overflow-menu-item" data-cloud-sync-now><span>↻</span><div><b>${en ? 'Sync now / Fetch saved data' : 'এখনই সিঙ্ক করুন / ডেটা আনুন'}</b><small>${en ? 'Check cloud & merge updates' : 'ক্লাউডের সংরক্ষিত ডেটা যাচাই করুন'}</small></div></button>
+      <button type="button" class="overflow-menu-item clean-action" data-cloud-clean><span>🧹</span><div><b>${en ? '1-Tap Clean Duplicate & Trash' : '১-ট্যাপ ডুপ্লিকেট ও ট্র্যাশ ক্লিন'}</b><small>${safe(cleanSubtitle)}</small></div></button>
+      <button type="button" class="overflow-menu-item" data-cloud-backup><span>📤</span><div><b>${en ? 'Export JSON Backup' : 'JSON ব্যাকআপ ডাউনলোড'}</b><small>${en ? 'Keep an offline copy on device' : 'ডিভাইসে সম্পূর্ণ অফলাইন কপি রাখুন'}</small></div></button>
       <button type="button" class="overflow-menu-item" data-cloud-signout><span>⎋</span><div><b>${en ? 'Sign out of cloud' : 'ক্লাউড থেকে লগ আউট'}</b><small>${en ? 'Keep local data on device' : 'স্থানীয় তথ্য এই ডিভাইসে থাকবে'}</small></div></button>
     `;
     const actionsBox = mount.closest('.header-actions') || mount.parentElement;
     actionsBox?.appendChild(menu);
+
+    if (currentPayload) {
+      estimateCompressedPayloadStats(currentPayload).then(est => {
+        const el = menu.querySelector('#cloudCompressedSizeLabel');
+        if (!el || !menu.isConnected) return;
+        const docText = est.estimatedDocs > 1
+          ? `${est.estimatedDocs} ${en ? 'chunks' : 'খণ্ড'}`
+          : (en ? '1 doc' : '১ ডক');
+        el.textContent = `${formatSize(est.compressedBytes)} · ${docText}`;
+      }).catch(() => {});
+    }
 
     menu.querySelector('[data-cloud-sync-now]').onclick = async () => {
       closeCloudPopover();
@@ -878,11 +935,42 @@ function renderCloudControl() {
       if (user) await syncOnLogin();
       else await signIn();
     };
+    menu.querySelector('[data-cloud-clean]').onclick = async () => {
+      const latestPayload = full();
+      const latestStats = measureCloudPayloadStats(latestPayload || {});
+      const hasTrash = latestStats.trashCount > 0;
+      const msg = hasTrash
+        ? (en
+          ? `Remove ${latestStats.duplicateV1Count} duplicate v1 copies, ${latestStats.orphanCount} orphan keys, and ${latestStats.trashCount} deleted Trash items (~${formatSize(latestStats.reclaimableBytes)})?\n\nActive student workspaces remain untouched.`
+          : `${latestStats.duplicateV1Count}টি ডুপ্লিকেট v1 কপি, ${latestStats.orphanCount}টি অনাথ কী এবং ট্র্যাশের ${latestStats.trashCount}টি মুছে ফেলা আইটেম (~${formatSize(latestStats.reclaimableBytes)}) পরিষ্কার করবেন?\n\nসক্রিয় শিক্ষার্থীদের কোনো তথ্য মুছবে না।`)
+        : (en
+          ? `Clean ${latestStats.duplicateV1Count} duplicate v1 copies, ${latestStats.orphanCount} orphan keys, and temporary caches?\n\nActive student workspaces remain untouched.`
+          : `${latestStats.duplicateV1Count}টি ডুপ্লিকেট v1 কপি, ${latestStats.orphanCount}টি অনাথ কী ও অস্থায়ী ক্যাশ পরিষ্কার করবেন?\n\nসক্রিয় শিক্ষার্থীদের কোনো তথ্য মুছবে না।`);
+      if (!confirm(msg)) return;
+      closeCloudPopover();
+      if (latestPayload) saveSilentSafetyBackup('before-cloud-clean', latestPayload);
+      const res = cleanRedundantLocalCloudData({ clearTrash: hasTrash });
+      toast(en
+        ? `Cleaned ${res.removedV1Count} duplicates, ${res.removedOrphanCount} orphans, ${res.removedTrashCount} trash (~${formatSize(res.freedBytes)} freed).`
+        : `পরিষ্কার সম্পন্ন: ডুপ্লিকেট ${res.removedV1Count}টি, অনাথ ${res.removedOrphanCount}টি, ট্র্যাশ ${res.removedTrashCount}টি (~${formatSize(res.freedBytes)} খালি)।`);
+      renderCloudControl();
+      if (user && navigator.onLine) {
+        setStatus('wait', t(teacherLocale(), 'saving'));
+        await push();
+      }
+    };
+    menu.querySelector('[data-cloud-backup]').onclick = () => {
+      closeCloudPopover();
+      if (!downloadLocalBackup()) {
+        toast(en ? 'No data available to export yet.' : 'ব্যাকআপ নেওয়ার মতো কোনো ডেটা পাওয়া যায়নি।', 'error');
+      }
+    };
     menu.querySelector('[data-cloud-signout]').onclick = async () => {
       closeCloudPopover();
       if (!confirm(en ? 'Do you want to log out from cloud sync?' : 'আপনি কি ক্লাউড সিঙ্ক থেকে লগ আউট করতে চান?')) return;
       stopCloudListeners();
       user = null;
+      lastKnownRemoteChunks = undefined;
       saveCloudMetaCache({ signedIn: false, email: '', uid: '', kind: 'offline' });
       try {
         await globalThis.SPTNativeGoogleSignOut?.().catch?.(() => {});
@@ -924,9 +1012,13 @@ function setStatus(kind, text = '', errorCode = '') {
   renderCloudControl();
   refreshGuardianRoomButtons();
 }
+let lastKnownRemoteChunks = undefined;
+
 function syncError(error) {
+  if (error?.chunkRulesNeeded) return 'chunk-rules-required';
   const raw = String(error?.code || '');
-  if (raw === 'payload-too-large' || /exceeds safe Firestore/i.test(String(error?.message || ''))) return 'payload-too-large';
+  if (raw === 'incomplete-chunks' || raw === 'unsupported-codec') return raw;
+  if (raw === 'payload-too-large' || /exceeds 200-chunk ceiling|exceeds safe Firestore/i.test(String(error?.message || ''))) return 'payload-too-large';
   const code = raw.replace(/^firestore\//, '');
   if (!navigator.onLine || code === 'unavailable') return 'unavailable';
   return code === 'permission-denied' ? 'permission-denied' : code;
@@ -1024,19 +1116,23 @@ async function push() {
   if (!payload) return;
   try {
     const sdk = await ensureFirebase();
-    await pushTeacherAndGuardianSnapshots({ sdk, uid: user.uid, payload });
+    const meta = await pushTeacherAndGuardianSnapshots({ sdk, uid: user.uid, payload, prevChunkCount: lastKnownRemoteChunks });
+    lastKnownRemoteChunks = Number(meta?.chunkCount || 0);
     setStatus('ok', t(teacherLocale(), 'synced'));
   } catch (error) {
     console.error(error);
+    lastKnownRemoteChunks = undefined;
     markLocalDirty();
     const code = syncError(error);
     setStatus('err', t(teacherLocale(), 'failed'), code);
     toast(
-      code === 'payload-too-large'
-        ? (teacherLocale() === 'en' ? 'Cloud backup exceeded ~1 MB limit. Export a JSON backup & clean Trash.' : 'ক্লাউড ব্যাকআপ ১ MB সীমা ছাড়িয়ে গেছে। JSON ব্যাকআপ নিয়ে ট্র্যাশ পরিষ্কার করুন।')
-        : code === 'permission-denied'
-          ? (teacherLocale() === 'en' ? 'Cloud permission was denied. Local data is still safe on this device.' : 'ক্লাউড অনুমতি পাওয়া যায়নি। স্থানীয় তথ্য এই ডিভাইসে নিরাপদে আছে।')
-          : (teacherLocale() === 'en' ? 'Cloud sync failed. Local data is still available.' : 'ক্লাউড সিঙ্ক হয়নি। স্থানীয় তথ্য ব্যবহার করা যাবে।'),
+      code === 'chunk-rules-required'
+        ? (teacherLocale() === 'en' ? 'Your dataset is very large and needs updated Firestore Rules for multi-chunk sync.' : 'বড় ডেটা একাধিক খণ্ডে ক্লাউডে পাঠাতে Firebase Console-এ নতুন Firestore Rules প্রকাশ করুন।')
+        : code === 'payload-too-large'
+          ? (teacherLocale() === 'en' ? 'Cloud backup exceeded max limit even after compression. Export JSON backup & clean Trash.' : 'সংকোচনের পরও ক্লাউড ডেটা সর্বোচ্চ সীমা ছাড়িয়েছে। JSON ব্যাকআপ নিয়ে ট্র্যাশ পরিষ্কার করুন।')
+          : code === 'permission-denied'
+            ? (teacherLocale() === 'en' ? 'Cloud permission was denied. Local data is still safe on this device.' : 'ক্লাউড অনুমতি পাওয়া যায়নি। স্থানীয় তথ্য এই ডিভাইসে নিরাপদে আছে।')
+            : (teacherLocale() === 'en' ? 'Cloud sync failed. Local data is still available.' : 'ক্লাউড সিঙ্ক হয়নি। স্থানীয় তথ্য ব্যবহার করা যাবে।'),
       'error'
     );
   }
@@ -1077,9 +1173,9 @@ async function syncOnLogin() {
     setStatus('wait', t(teacherLocale(), 'saving'));
     let conflictSkipped = false;
     try {
-      const remoteSnap = await sdk.fbDb.getDoc(reference);
+      const { payload: remote, chunkCount } = await readTeacherCloudPayload({ sdk, uid: user.uid });
+      lastKnownRemoteChunks = Number(chunkCount || 0);
       const local = full();
-      const remote = remoteSnap.exists() ? remoteSnap.data()?.payload : null;
       if (remote && hasTeacherData(remote) && local && hasTeacherData(local)) {
         const localFingerprint = fingerprint(local);
         const remoteFingerprint = fingerprint(remote);
@@ -1154,6 +1250,7 @@ async function syncOnLogin() {
       if (conflictSkipped) setStatus('err', t(teacherLocale(), 'failed'), 'conflict-skipped');
       else if (cloudState.kind !== 'err') setStatus('ok', t(teacherLocale(), 'synced'));
     } catch (error) {
+      lastKnownRemoteChunks = undefined;
       if (!user) return;
       console.error(error);
       const code = syncError(error);

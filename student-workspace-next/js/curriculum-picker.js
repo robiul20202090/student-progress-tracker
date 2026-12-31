@@ -11,6 +11,7 @@ import {
   normalizeText
 } from '../../js/curriculum-db.js';
 import { bi, isEn, labelBuiltIn, num } from './i18n.js?v=stage2-3';
+import { renderSkeletonLines, syncTabGlideIndicator } from '../../js/motion-utils.js?v=v1.4.2-phase2';
 
 const titleOf = node => node?.title || node?.name || node?.number || bi('নামহীন পাঠ', 'Untitled topic');
 
@@ -279,6 +280,7 @@ export async function openCurriculumPicker(options = {}) {
       b.onclick = () => { pickerTab = id; paintModeTabs(); renderList(); };
       modeTabs.appendChild(b);
     });
+    requestAnimationFrame(() => syncTabGlideIndicator(modeTabs, '.spt-picker-tab.active', 'picker-tabs'));
   };
   paintModeTabs();
 
@@ -393,11 +395,14 @@ export async function openCurriculumPicker(options = {}) {
     const curRow = CURRICULA_ROWS.find(c => c.id === currentCurriculum);
     const curLabelText = (isEn() ? curRow?.nameEn : curRow?.nameBn) || currentCurriculum;
     badgeBook.textContent = `${curLabelText} · ${bi('শ্রেণি', 'Class')} ${num(currentClass)} · ${bi('লোড হচ্ছে…', 'Loading…')}`;
+    topicsHost.classList.remove('spt-handoff-in');
+    topicsHost.innerHTML = renderSkeletonLines(4);
     currentLoaded = await CurriculumDB.loadClassEdition({
       curriculum: currentCurriculum,
       classNo: currentClass,
       group: currentClass >= 9 ? currentGroup : ''
     });
+    topicsHost.classList.add('spt-handoff-in');
 
     bookSelect.innerHTML = '';
     const books = currentLoaded.books || [];

@@ -18,7 +18,7 @@ import {
   readCloudMetaCache,
   safeHtml,
   saveCloudMetaCache
-} from '../../js/cloud-sync-core.js';
+} from '../../js/cloud-sync-core.js?v=v1.4.2-phase1';
 import { getLang } from './i18n.js?v=stage2-3';
 
 let sdk = null;
@@ -162,7 +162,14 @@ async function syncWorkspaceSnapshot({ interactive = false } = {}) {
       return false;
     } catch (err) {
       currentKind = 'err';
-      currentErr = String(err?.code || '').replace(/^firestore\//, '') || 'sync-failed';
+      if (err?.chunkRulesNeeded) {
+        currentErr = 'chunk-rules-required';
+      } else {
+        const rawCode = String(err?.code || '');
+        currentErr = (rawCode === 'payload-too-large' || rawCode === 'incomplete-chunks')
+          ? rawCode
+          : (rawCode.replace(/^firestore\//, '') || 'sync-failed');
+      }
       saveCloudMetaCache({ signedIn: true, email: currentUser.email || '', uid: currentUser.uid || '', kind: 'err', errorCode: currentErr });
       renderBadge();
       return false;

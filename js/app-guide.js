@@ -296,23 +296,13 @@ export const TOUR_SCENES = {
     labelEn: 'Weekly Report',
     steps: [
       {
-        selector: '#wsPackActionBtn',
-        titleBn: 'শ্রেণির বই প্যাক চালু ও আপডেট বাটন',
-        titleEn: 'Class Pack Activate & Update Button',
-        bodyBn: 'প্যাক চালু না থাকলে এখানে চাপলে শিক্ষার্থীর শ্রেণি ও গ্রুপের পাঠ্যবই এবং প্রশ্নের ধরন অফলাইনে সক্রিয় হয়। চালু হয়ে গেলে বাটনটি "🔄 সিলেবাস আপডেট খুঁজুন" হিসেবে কাজ করে।',
-        bodyEn: 'Activates this student’s offline class & stream books/patterns first; once activated, checks live GitHub data for 2027 textbook updates.',
-        tipBn: 'নতুন বই এলে পুরো অ্যাপ বদলাতে হবে না—শুধু এই বাটনে চাপ দিলেই চলবে।',
-        tipEn: 'No APK reinstall needed when new syllabus editions publish.'
-      },
-      {
-        selector: '#wsGuideBtn',
-        shape: 'circle',
-        titleBn: 'যেকোনো সময় পূর্ণ গাইড ও উদাহরণ',
-        titleEn: 'Open Full Guide Anytime',
-        bodyBn: 'কোন বাটনের কী কাজ, বাস্তব উদাহরণ ও অন্য ট্যাবের ট্যুর দেখতে যেকোনো সময় এই গাইড বাটনে চাপুন।',
-        bodyEn: 'Open the full scenario guide or replay walkthroughs for any screen anytime.',
-        tipBn: 'একটি ট্যুর দেখা শেষ হলে বারবার বিরক্ত করবে না—শুধু চাইলে এখান থেকে চালাতে পারবেন।',
-        tipEn: 'Completed tours won’t repeat automatically unless you launch them here.'
+        selector: '#wsDrawerToggle, #wsPackActionBtn',
+        titleBn: 'মেনু, ক্লাস প্যাক ও অভিভাবক টুলস',
+        titleEn: 'Tools Drawer, Class Pack & Guardian Share',
+        bodyBn: 'এই ☰ মেনুতে শিক্ষার্থীর বই প্যাক চালু/আপডেট, অভিভাবক প্রিভিউ/HTML শেয়ার, থিম, স্পিড ও সেটিংস সবকিছু গুছিয়ে রাখা আছে।',
+        bodyEn: 'Open ☰ Menu for Class Textbook Packs, Guardian Preview/HTML sharing, Theme, Speed mode, and App Settings cleanly tucked off the canvas.',
+        tipBn: 'নতুন বই এলে বা স্পিড (রিচ/লাইট) বদলাতে শুধু ☰ মেনু খুললেই চলবে।',
+        tipEn: 'Keeps your daily workspace clean while every tool remains 1 tap away.'
       },
       {
         selector: '.tabs',
@@ -322,15 +312,6 @@ export const TOUR_SCENES = {
         bodyEn: 'Weekly Report (daily tracking), Checklist (chapters & difficulty tags), Progress Charts, and Exam grading.',
         tipBn: 'প্রথমবার প্রতিটি ট্যাব খুললে সেটির সংক্ষিপ্ত নির্দেশনা একবার দেখাবে।',
         tipEn: 'Each tab shows its brief tour the very first time you open it.'
-      },
-      {
-        selector: '.ws-guardian-bar',
-        titleBn: 'অভিভাবক রিপোর্ট ও প্যাক বার',
-        titleEn: 'Guardian Share & Pack Bar',
-        bodyBn: 'অভিভাবকের ভিউ দেখতে, অফলাইনে WhatsApp-এ পাঠানোর HTML ফাইল নামাতে বা অনলাইন রুম লিংক কপি করতে এখানকার বাটন ব্যবহার করুন।',
-        bodyEn: 'Preview Guardian portal, export Offline HTML for WhatsApp, or copy Online Room links.',
-        tipBn: 'অফলাইন HTML ফাইলে আপনার ব্যক্তিগত সহজ/কঠিন ট্যাগ বা অ-শেয়ারকৃত মন্তব্য যায় না।',
-        tipEn: 'Offline HTML safely hides private teacher-only difficulty tags.'
       },
       {
         selector: '.wk-period-pill, .weekly-toolbar',
@@ -820,6 +801,7 @@ export function isTourBlocked() {
   if (typeof window !== 'undefined' && window.self !== window.top) return true;
   if (document.querySelector('#teacherEntryGate, .guardian-portal')) return true;
   if (document.querySelector('dialog[open]')) return true;
+  if (document.querySelector('#wsToolsDrawer:not([hidden]), .ws-floating-pop, .wk-sheet-backdrop')) return true;
   if (document.querySelector('[data-spt-guide-modal], [data-spt-curriculum-modal], [data-spt-routine-modal], [data-spt-settings-modal], [data-spt-feedback-modal]')) return true;
   if (document.querySelector('.spt-guide-popover')) return true;
   return false;

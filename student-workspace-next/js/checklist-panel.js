@@ -31,7 +31,7 @@ import {
   normalizeText,
   parseClassNo
 } from '../../js/curriculum-db.js';
-import { openGuideModal } from '../../js/app-guide.js?v=v1';
+import { openGuideModal } from '../../js/app-guide.js?v=v1.4.2-phase2';
 
 const clone = v => JSON.parse(JSON.stringify(v));
 

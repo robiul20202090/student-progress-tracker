@@ -11,9 +11,9 @@ import { DAYS, STATUS_TAGS } from './constants.js?v=stage1-1';
 import { bi, isEn, labelBuiltIn, num } from './i18n.js?v=stage2-3';
 import { ratingRail, ratingTone, scoreOf } from './logic.js?v=stage2-3';
 import { getEvalCriterionLabel, loadGradingConfig } from '../../js/grading-config.js';
-import { openWeeklyPrintModal } from './weekly-print.js';
+import { openWeeklyPrintModal } from './weekly-print.js?v=v1.4.2-phase2';
 import { entriesFromRoutine, makeId, newWeekKeys } from './model.js?v=stage2-4';
-import { openCurriculumPicker } from './curriculum-picker.js?v=stage2-4';
+import { openCurriculumPicker } from './curriculum-picker.js?v=v1.4.2-phase2';
 import { openRoutineEditor } from './routine-modal.js?v=stage2-4';
 import { isEntryCompletedInChecklist, syncWeeklyEntryToChecklist } from './checklist-sync.js?v=stage2-4';
 import { CurriculumDB, normalizeCurriculum, parseClassNo } from '../../js/curriculum-db.js';
@@ -121,6 +121,8 @@ function makeIconBtn(svgKey, label, cls = 'btn-routine', title = '') {
   return b;
 }
 
+let activeWeeklyPrefsListener = null;
+
 export function createWeeklyReport({ store, identity, container }) {
   CurriculumDB.init().catch(() => {});
 
@@ -135,15 +137,21 @@ export function createWeeklyReport({ store, identity, container }) {
   const studentClassNo = parseClassNo(identity.grade || 1);
   const studentGroup = identity.group || '';
 
+  if (activeWeeklyPrefsListener) {
+    globalThis.removeEventListener('spt-preferences-changed', activeWeeklyPrefsListener);
+    activeWeeklyPrefsListener = null;
+  }
   const onPrefsChanged = () => {
     if (!container.isConnected) {
       globalThis.removeEventListener('spt-preferences-changed', onPrefsChanged);
+      if (activeWeeklyPrefsListener === onPrefsChanged) activeWeeklyPrefsListener = null;
       return;
     }
     toolbarVariant = getToolbarVariant();
     footerVariant = getFooterVariant();
     render();
   };
+  activeWeeklyPrefsListener = onPrefsChanged;
   globalThis.addEventListener('spt-preferences-changed', onPrefsChanged);
 
   const getWeekKey = () => activeMonth?.weeks?.[activeWeekIndex] || activeMonth?.weeks?.[0];
@@ -177,31 +185,53 @@ export function createWeeklyReport({ store, identity, container }) {
   }
 
   let activeCloser = null;
+  let activeEscCloser = null;
   function closePopovers() {
-    document.querySelectorAll('.ws-floating-pop').forEach(p => p.remove());
+    document.querySelectorAll('.ws-floating-pop, .wk-sheet-backdrop').forEach(p => p.remove());
     if (activeCloser) {
       document.removeEventListener('click', activeCloser, true);
       activeCloser = null;
+    }
+    if (activeEscCloser) {
+      document.removeEventListener('keydown', activeEscCloser, true);
+      activeEscCloser = null;
     }
   }
 
   function placeFloatingPopover(pop, anchorEl) {
     closePopovers();
     pop.classList.add('ws-floating-pop');
-    document.body.appendChild(pop);
-    const rect = anchorEl.getBoundingClientRect();
-    const popRect = pop.getBoundingClientRect();
-    const left = Math.min(Math.max(8, rect.left), window.innerWidth - popRect.width - 8);
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const top = spaceBelow >= popRect.height + 10
-      ? rect.bottom + 6
-      : Math.max(8, rect.top - popRect.height - 6);
-    pop.style.left = `${left}px`;
-    pop.style.top = `${top}px`;
+    const useBottomSheet = pop.classList.contains('wk-action-popover') && window.innerWidth <= 720;
+
+    if (useBottomSheet) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'wk-sheet-backdrop';
+      backdrop.addEventListener('click', closePopovers);
+      const handle = document.createElement('div');
+      handle.className = 'wk-sheet-handle';
+      pop.prepend(handle);
+      pop.classList.add('wk-bottom-sheet');
+      document.body.append(backdrop, pop);
+    } else {
+      document.body.appendChild(pop);
+      const rect = anchorEl.getBoundingClientRect();
+      const popRect = pop.getBoundingClientRect();
+      const left = Math.min(Math.max(8, rect.left), window.innerWidth - popRect.width - 8);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const top = spaceBelow >= popRect.height + 10
+        ? rect.bottom + 6
+        : Math.max(8, rect.top - popRect.height - 6);
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    }
 
     activeCloser = ev => {
       if (!pop.contains(ev.target) && !anchorEl.contains(ev.target)) closePopovers();
     };
+    activeEscCloser = ev => {
+      if (ev.key === 'Escape') closePopovers();
+    };
+    document.addEventListener('keydown', activeEscCloser, true);
     setTimeout(() => { if (activeCloser) document.addEventListener('click', activeCloser, true); }, 0);
   }
 

@@ -188,10 +188,39 @@
   padding-top: 8px;
   border-top: 1px dashed var(--line);
 }
+.wk-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 245;
+  background: rgba(12, 32, 29, 0.36);
+  backdrop-filter: blur(2px);
+}
+.wk-action-popover.wk-bottom-sheet {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0));
+  top: auto;
+  width: auto;
+  max-height: 78vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  padding: 8px 14px 14px;
+  z-index: 250;
+}
+.wk-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line);
+  margin: 2px auto 6px;
+}
 .wk-action-popover {
   position: fixed;
   z-index: 250;
   width: min(290px, calc(100vw - 16px));
+  max-height: 76vh;
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1452,6 +1481,24 @@ body.ws-print-blank .rating-bar-fill {
   display: grid; gap: 8px; padding: 10px 12px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
 }
+.wp-modal-card.wp-preview-first { gap: 9px; padding: 12px 14px; }
+.wp-head-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.wp-btn-pri.compact { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+.wp-controls-compact {
+  display: grid; gap: 7px; padding: 8px 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.wp-way-rail {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px;
+  scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.wp-way-rail .wp-way-chip { flex: 0 0 auto; max-width: 148px; scroll-snap-align: start; }
+.wp-quick-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wp-quick-strip .wp-seg-group { flex: 0 1 auto; }
+.wp-more-drawer { border-top: 1px dashed var(--line); padding-top: 6px; }
+.wp-more-drawer summary { cursor: pointer; font-size: 11.5px; font-weight: 700; color: var(--teal); list-style: none; user-select: none; }
+.wp-more-drawer[open] .wp-ctrl-checks { margin-top: 6px; }
+.wp-preview-shell.is-hero .wp-preview-scroll { max-height: min(50vh, 430px); }
 .wp-ctrl-row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
 .wp-ctrl-group { display: grid; gap: 4px; }
 .wp-ctrl-group > label { font-size: 11px; font-weight: 700; color: var(--muted); }
@@ -1516,7 +1563,7 @@ body.ws-print-blank .rating-bar-fill {
   font: 700 13px var(--font-body); cursor: pointer;
 }
 .wp-btn-pri:disabled { opacity: 0.45; cursor: not-allowed; }
-.wp-empty-week { padding: 20px 14px; text-align: center; font: 700 13px var(--font-body); color: #334; }
+.wp-empty-week { padding: 20px 14px; text-align: center; font: 700 13px var(--font-body); color: var(--muted); }
 
 /* ========== Core Print Sheet Geometry (Block + Inner Flex, Zero Spillover, 2.5mm Strip) ========== */
 .ws-print-sheet-root {

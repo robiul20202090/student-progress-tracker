@@ -9,6 +9,7 @@ import { num, labelBuiltIn, getLang } from './i18n.js?v=stage2-3';
 import { getDayIsoForMonthWeek, resolveMonthWeekStarts, formatShortDayDate, formatMonthName } from '../../js/calendar-utils.js';
 import { getEvalCriterionLabel, loadGradingConfig } from '../../js/grading-config.js';
 import { concernLabels } from '../../js/guardian-report-html.js';
+import { isLiteMotion, setButtonLoading } from '../../js/motion-utils.js?v=v1.4.2-phase2';
 
 const DASHBOARD_STORAGE_KEY = 'spt-dashboard-v5-data';
 const PRINT_PREFS_KEY = 'spt-weekly-print-prefs-v2';
@@ -775,7 +776,15 @@ export function openWeeklyPrintModal({
     });
   };
 
+  let moreOptionsOpen = false;
+  let railScrollLeft = 0;
+
   const renderModal = () => {
+    const prevRail = dialogEl.querySelector('.wp-way-rail');
+    if (prevRail) railScrollLeft = prevRail.scrollLeft;
+    const prevDetails = dialogEl.querySelector('.wp-more-drawer');
+    if (prevDetails) moreOptionsOpen = prevDetails.open;
+
     persistPrefs();
     const weekItems = getWeekItems();
     const hasWeeks = weekItems.length > 0;
@@ -814,70 +823,68 @@ export function openWeeklyPrintModal({
       : '';
 
     const pageSummaryBadge = en
-      ? `Way ${curWayMeta.numEn}: ${curWayMeta.nameEn} · ${colorMode === 'bw' ? 'B&W Ink-Saver' : 'Color'} · ${perPage === 1 ? '1/Page' : 'Max 2/Page'}`
-      : `উপায় ${curWayMeta.numBn}: ${curWayMeta.nameBn} · ${colorMode === 'bw' ? 'সাদাকালো (B&W)' : 'রঙিন'} · ${perPage === 1 ? '১/পাতা' : '২/পাতা'}`;
+      ? `Way ${curWayMeta.numEn}: ${curWayMeta.nameEn} · ${colorMode === 'bw' ? 'B&W' : 'Color'} · ${perPage === 1 ? '1/Page' : '2/Page'}`
+      : `উপায় ${curWayMeta.numBn}: ${curWayMeta.nameBn} · ${colorMode === 'bw' ? 'সাদাকালো' : 'রঙিন'} · ${perPage === 1 ? '১/পাতা' : '২/পাতা'}`;
 
-    dialogEl.innerHTML = `<section class="wp-modal-card">
+    dialogEl.innerHTML = `<section class="wp-modal-card wp-preview-first">
       <header class="wp-modal-head">
         <div>
-          <p>🖨 ${en ? '10-Way Smart Print Studio' : '১০-ধরনের স্মার্ট সাপ্তাহিক প্রিন্ট স্টুডিও'}</p>
-          <h2>${en ? 'Even/Odd A4 & B&W Sheet Builder' : 'পছন্দমতো ফরম্যাট ও রঙিন/সাদাকালো প্রিন্ট'}</h2>
+          <p>🖨 ${en ? '10-Way Smart Print Studio' : '১০-ধরনের স্মার্ট প্রিন্ট স্টুডিও'}</p>
+          <h2>${esc(pageSummaryBadge)}</h2>
         </div>
-        <button type="button" class="wp-close-x" data-wp-close aria-label="${en ? 'Close' : 'বন্ধ'}">×</button>
+        <div class="wp-head-actions">
+          <button type="button" class="wp-btn-pri compact" id="wpTopPrintBtn" ${hasWeeks ? '' : 'disabled'}>🖨 ${en ? 'Print' : 'প্রিন্ট'}</button>
+          <button type="button" class="wp-close-x" data-wp-close aria-label="${en ? 'Close' : 'বন্ধ'}">×</button>
+        </div>
       </header>
-      <div class="wp-controls-grid">
-        <div class="wp-ctrl-group">
-          <label>${en ? 'Layout Style (10 Formats)' : 'লেআউট ফরম্যাট বেছে নিন (১০টি ধরন)'}</label>
-          <div class="wp-way-grid">${wayButtonsHtml}</div>
-        </div>
-        <div class="wp-ctrl-row2">
-          <div class="wp-ctrl-group">
-            <label>${en ? 'Print Color Mode' : 'প্রিন্টের রঙ'}</label>
-            <div class="wp-seg-group">
-              ${segBtn('wp-color', 'color', colorMode, en ? '🎨 Color' : '🎨 রঙিন')}
-              ${segBtn('wp-color', 'bw', colorMode, en ? '⬛ Black & White' : '⬛ সাদাকালো (B&W)')}
-            </div>
-          </div>
-          <div class="wp-ctrl-group">
-            <label>${en ? 'Sheet Type' : 'শিটের ধরন'}</label>
-            <div class="wp-seg-group">
-              ${segBtn('wp-mode', 'blank', printMode, en ? '✏️ Blank OMR' : '✏️ ফাঁকা (বৃত্ত)')}
-              ${segBtn('wp-mode', 'filled', printMode, en ? '📄 Filled Data' : '📄 সম্পন্ন তথ্য')}
-            </div>
-          </div>
-        </div>
-        <div class="wp-ctrl-row2">
-          <div class="wp-ctrl-group">
-            <label>${en ? 'Weeks Per A4 Page' : 'প্রতি A4 পাতায় সপ্তাহ'}</label>
-            <div class="wp-seg-group">
-              ${segBtn('wp-perpage', '1', perPage, en ? `1 / A4 (${fullMetrics.bodyPt}pt)` : `১টি / পাতা (বড় ফন্ট)`)}
-              ${segBtn('wp-perpage', '2', perPage, en ? `2 / A4 (½ Page)` : `২টি / পাতা (½ A4)`)}
-            </div>
-          </div>
-          <div class="wp-ctrl-group">
-            <label>${en ? 'Weeks Count' : 'মোট সপ্তাহ'}</label>
-            <div class="wp-seg-group">
-              ${segBtn('wp-count', '1', weekCount, en ? '1 Week' : '১ সপ্তাহ')}
-              ${segBtn('wp-count', '2', weekCount, en ? '2 Weeks' : '২ সপ্তাহ')}
-              ${segBtn('wp-count', '4', weekCount, en ? '4 Weeks' : '৪ সপ্তাহ')}
-            </div>
-          </div>
-        </div>
-        <div class="wp-ctrl-checks">
-          <label><input type="checkbox" id="wpSkipEmpty" ${skipEmptyDays ? 'checked' : ''}> <span>${en ? 'Skip off-days & auto-balance even/odd' : 'বন্ধ দিন বাদ দিয়ে জোড়-বিজোড় সুষম সাজান'}</span></label>
-          <label><input type="checkbox" id="wpShowBrand" ${showBranding ? 'checked' : ''}> <span>${en ? 'Header & signature' : 'শিক্ষক/প্রতিষ্ঠান ও স্বাক্ষর'}</span></label>
-        </div>
-      </div>
-      ${warnBanner}
-      <div class="wp-preview-shell">
+
+      <div class="wp-preview-shell is-hero">
         <div class="wp-preview-bar">
-          <span>${esc(pageSummaryBadge)}</span>
+          <span>${esc(en ? 'Live A4 Preview' : 'লাইভ A4 প্রিভিউ')}</span>
           <button type="button" class="wp-zoom-btn" id="wpZoomToggleBtn">${zoomActual ? (en ? '🔍 Fit Width' : '🔍 স্ক্রিনে মাপান') : (en ? '🔍 100% Size' : '🔍 আসল সাইজ')}</button>
         </div>
         <div class="wp-preview-scroll" id="wpPreviewScroll">
           <div class="wp-preview-stage" id="wpPreviewStage">${sheetHtml}</div>
         </div>
       </div>
+
+      ${warnBanner}
+
+      <div class="wp-controls-compact">
+        <div class="wp-ctrl-group">
+          <label>${en ? 'Format Presets (Swipe 1–10)' : 'ফরম্যাট ধরন (ডানে-বামে সোয়াইপ ১–১০)'}</label>
+          <div class="wp-way-rail">${wayButtonsHtml}</div>
+        </div>
+
+        <div class="wp-quick-strip">
+          <div class="wp-seg-group" aria-label="${en ? 'Print Color Mode' : 'প্রিন্টের রঙ'}">
+            ${segBtn('wp-color', 'color', colorMode, en ? '🎨 Color' : '🎨 রঙিন')}
+            ${segBtn('wp-color', 'bw', colorMode, en ? '⬛ B&W' : '⬛ সাদাকালো')}
+          </div>
+          <div class="wp-seg-group" aria-label="${en ? 'Sheet Type' : 'শিটের ধরন'}">
+            ${segBtn('wp-mode', 'blank', printMode, en ? '✏️ Blank' : '✏️ ফাঁকা')}
+            ${segBtn('wp-mode', 'filled', printMode, en ? '📄 Filled' : '📄 সম্পন্ন')}
+          </div>
+          <div class="wp-seg-group" aria-label="${en ? 'Weeks Per Page' : 'প্রতি পাতায় সপ্তাহ'}">
+            ${segBtn('wp-perpage', '1', perPage, en ? `1/A4` : `১/পাতা`)}
+            ${segBtn('wp-perpage', '2', perPage, en ? `2/A4` : `২/পাতা`)}
+          </div>
+          <div class="wp-seg-group" aria-label="${en ? 'Weeks Count' : 'মোট সপ্তাহ'}">
+            ${segBtn('wp-count', '1', weekCount, en ? '1W' : '১ সপ্তাহ')}
+            ${segBtn('wp-count', '2', weekCount, en ? '2W' : '২ সপ্তাহ')}
+            ${segBtn('wp-count', '4', weekCount, en ? '4W' : '৪ সপ্তাহ')}
+          </div>
+        </div>
+
+        <details class="wp-more-drawer" ${moreOptionsOpen ? 'open' : ''}>
+          <summary>${en ? '⚙️ More Print Options' : '⚙️ আরো অপশন (বন্ধ দিন ও স্বাক্ষর)'}</summary>
+          <div class="wp-ctrl-checks">
+            <label><input type="checkbox" id="wpSkipEmpty" ${skipEmptyDays ? 'checked' : ''}> <span>${en ? 'Skip off-days & auto-balance even/odd' : 'বন্ধ দিন বাদ দিয়ে জোড়-বিজোড় সুষম সাজান'}</span></label>
+            <label><input type="checkbox" id="wpShowBrand" ${showBranding ? 'checked' : ''}> <span>${en ? 'Header & signature' : 'শিক্ষক/প্রতিষ্ঠান ও স্বাক্ষর'}</span></label>
+          </div>
+        </details>
+      </div>
+
       <footer class="wp-modal-foot">
         <button type="button" class="wp-btn-sec" data-wp-close>${en ? 'Cancel' : 'বাতিল'}</button>
         <button type="button" class="wp-btn-pri" id="wpPrintNowBtn" ${hasWeeks ? '' : 'disabled'}>🖨 ${en ? 'Print / Save PDF' : 'প্রিন্ট / PDF সেভ করুন'}</button>
@@ -921,10 +928,26 @@ export function openWeeklyPrintModal({
     const brandChk = dialogEl.querySelector('#wpShowBrand');
     if (brandChk) brandChk.onchange = () => { showBranding = brandChk.checked; renderModal(); };
 
-    dialogEl.querySelector('#wpPrintNowBtn')?.addEventListener('click', () => {
+    const handlePrintTrigger = btn => {
+      setButtonLoading(btn, true, en ? ' Preparing…' : ' প্রস্তুত…');
       onToast?.(en ? 'Opening A4 print view…' : 'A4 প্রিন্ট প্রস্তুত হচ্ছে…');
-      executePrint();
-    });
+      requestAnimationFrame(() => {
+        try { executePrint(); }
+        finally { setTimeout(() => setButtonLoading(btn, false), 550); }
+      });
+    };
+
+    dialogEl.querySelector('#wpPrintNowBtn')?.addEventListener('click', e => handlePrintTrigger(e.currentTarget));
+    dialogEl.querySelector('#wpTopPrintBtn')?.addEventListener('click', e => handlePrintTrigger(e.currentTarget));
+
+    const nextRail = dialogEl.querySelector('.wp-way-rail');
+    if (nextRail) {
+      nextRail.scrollLeft = railScrollLeft;
+      const activeChip = nextRail.querySelector('.wp-way-chip.active');
+      if (activeChip && !railScrollLeft) {
+        activeChip.scrollIntoView?.({ behavior: isLiteMotion() ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
 
     requestAnimationFrame(() => scalePreviewPages());
   };

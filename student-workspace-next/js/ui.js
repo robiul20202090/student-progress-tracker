@@ -3,14 +3,14 @@
 import { KEYS } from './constants.js?v=stage1-1';
 import { t, num, getLang, setLang, bi } from './i18n.js?v=stage2-3';
 import { tone } from './logic.js?v=stage2-3';
-import { mountWorkspaceCloudBadge } from './cloud-badge.js';
-import { createWeeklyReport } from './weekly-report.js?v=stage2-6';
-import { createChecklistPanel } from './checklist-panel.js?v=stage2-4';
+import { mountWorkspaceCloudBadge } from './cloud-badge.js?v=v1.4.2-phase1';
+import { createWeeklyReport } from './weekly-report.js?v=v1.4.2-phase2';
+import { createChecklistPanel } from './checklist-panel.js?v=v1.4.2-phase2';
 import { createProgressPanel } from './progress-panel.js?v=stage2-4';
 import { createExamPanel } from './exam-panel.js?v=stage2-4';
 import { downloadOfflineGuardianHtml } from '../../js/guardian-report-html.js';
 import { openAppSettingsModal } from '../../js/app-settings.js';
-import { openGuideModal, runSpotlightTour, scheduleAutoTour } from '../../js/app-guide.js?v=v1';
+import { openGuideModal, runSpotlightTour, scheduleAutoTour } from '../../js/app-guide.js?v=v1.4.2-phase2';
 import { saveExportFile } from '../../js/platform-adapter.js';
 import { CurriculumDB, getGroupOptionsForClass, normalizeCurriculum, normalizeGroup } from '../../js/curriculum-db.js';
 import {
@@ -21,6 +21,7 @@ import {
   setPalette,
   setThemeMode
 } from '../../js/theme-controller.js';
+import { setButtonLoading, syncTabGlideIndicator } from '../../js/motion-utils.js?v=v1.4.2-phase2';
 
 export const VIEWS = ['weekly', 'checklist', 'progress', 'exams'];
 
@@ -159,183 +160,301 @@ function diagnostics(store, id, rerender) {
 }
 
 /* ---------- the workspace page ---------- */
+let drawerEscapeAc = null;
+
 export function renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }) {
+  // Clean up any orphaned body-attached popovers or bottom sheets from prior renders
+  document.querySelectorAll('.ws-floating-pop, .wk-sheet-backdrop').forEach(el => el.remove());
+
+  const prevDrawer = document.getElementById('wsToolsDrawer');
+  const prevView = root.dataset.activeView || '';
+  const shouldKeepDrawerOpen = Boolean(prevDrawer && !prevDrawer.hidden && prevView === view);
+
+  if (drawerEscapeAc) {
+    drawerEscapeAc.abort();
+    drawerEscapeAc = null;
+  }
+
+  root.dataset.activeView = view;
   root.replaceChildren();
   const theme = getTheme();
   const palette = getPalette();
   const initial = [...(identity.name.trim() || '?')][0];
   const cloudSlot = h('div', { id: 'wsCloudSlot', class: 'ws-cloud-slot' });
+
   const paletteToggle = h('div', { class: 'ws-palette', role: 'group', 'aria-label': bi('রঙের থিম', 'Color palette') },
     h('button', { type: 'button', class: palette === 'warm-teal' ? 'on' : '', onclick: () => { setPalette('warm-teal'); renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }); }, text: bi('টিল', 'Teal') }),
     h('button', { type: 'button', class: palette === 'cool-indigo' ? 'on' : '', onclick: () => { setPalette('cool-indigo'); renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }); }, text: bi('ইন্ডিগো', 'Indigo') }));
+
+  const drawerToggleBtn = h('button', {
+    class: 'ws-menu-trigger',
+    type: 'button',
+    id: 'wsDrawerToggle',
+    'aria-expanded': 'false',
+    'aria-controls': 'wsToolsDrawer',
+    title: bi('টুলস, সেটিংস ও অভিভাবক মেনু', 'Tools, Settings & Guardian Menu'),
+    'aria-label': bi('টুলস, সেটিংস ও অভিভাবক মেনু', 'Tools, Settings & Guardian Menu')
+  }, '☰');
+
+  const compactSubText = [`${bi('শ্রেণি ', 'Class ')}${identity.grade}`, formatGroupLabel(identity.curriculum, identity.grade, identity.group)]
+    .filter(Boolean).join(' · ');
+
   const header = h('header', { class: 'ws-header' },
-    h('div', { class: 'topline' },
-      h('button', { class: 'back', type: 'button', id: 'back', onclick: () => (identity.back ? (location.href = identity.back) : history.back()) }, '←', h('span', { text: ' ' + t('nav.back') })),
-      h('span', { class: 'autosave', id: 'autosave', role: 'status', 'aria-live': 'polite' }),
-      cloudSlot,
-      h('div', { class: 'controls' },
+    h('div', { class: 'ws-slim-bar' },
+      h('div', { class: 'ws-slim-left' },
+        drawerToggleBtn,
+        h('button', {
+          class: 'back ws-back-pill',
+          type: 'button',
+          id: 'back',
+          title: t('nav.back'),
+          onclick: () => (identity.back ? (location.href = identity.back) : history.back())
+        }, '←', h('span', { class: 'ws-back-label', text: ' ' + t('nav.back') }))),
+      h('div', { class: 'ws-identity-pill' },
+        identity.avatar
+          ? h('img', { class: 'avatar compact', src: identity.avatar, alt: '' })
+          : h('div', { class: 'avatar initial compact', 'aria-hidden': 'true', text: initial }),
+        h('div', { class: 'ws-identity-copy' },
+          h('h1', { id: 'student-name', text: identity.name }),
+          h('span', { class: 'ws-identity-sub', text: compactSubText }))),
+      h('div', { class: 'ws-slim-right' },
+        h('span', { class: 'autosave ws-autosave-compact', id: 'autosave', role: 'status', 'aria-live': 'polite' }),
+        cloudSlot)));
+
+  const packBtn = h('button', {
+    type: 'button',
+    id: 'wsPackActionBtn',
+    class: 'chk-mini-btn ws-pack-btn is-pending',
+    text: bi('📥 শ্রেণির বই ও ধরন প্যাক চালু করুন', '📥 Activate Class Pack')
+  });
+  const packCtx = { curriculum: identity.curriculum, classNo: identity.grade, group: identity.group };
+  CurriculumDB.init().then(() => {
+    if (packBtn.isConnected) paintPackActionButton(packBtn, CurriculumDB.getClassPackStatus(packCtx));
+  }).catch(() => {});
+  packBtn.onclick = async () => {
+    setButtonLoading(packBtn, true, bi(' লোড হচ্ছে…', ' Loading…'));
+    try {
+      await CurriculumDB.init();
+      const currentStatus = CurriculumDB.getClassPackStatus(packCtx);
+      if (!currentStatus.activated) {
+        const res = await CurriculumDB.activateClassPack(packCtx);
+        if (!res.ok) {
+          alert(bi(
+            'এই শ্রেণির বই ও প্রশ্নের ধরন লোড করা যায়নি। দয়া করে ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+            'Could not load books and patterns for this class offline right now. Check connection and try again.'
+          ));
+          return;
+        }
+        const count = res.loaded?.books?.length || 0;
+        if (view !== 'checklist' && !(store.data?.checklist || []).length) {
+          if (confirm(bi(
+            `শ্রেণি ${num(identity.grade)}-এর ${num(count)}টি বই ও প্রশ্নের ধরন অফলাইনে চালু হয়েছে!\n\nএখন কি চেকলিস্ট খুলে অধ্যায় ও প্রশ্নের ধরন যুক্ত করবেন?`,
+            `Activated ${count} offline books & patterns for Class ${identity.grade}!\n\nOpen Checklist now to load chapters and patterns?`
+          ))) {
+            onView('checklist');
+            return;
+          }
+        } else {
+          alert(bi(
+            `শ্রেণি ${num(identity.grade)}-এর ${num(count)}টি বই ও প্রশ্নের ধরন অফলাইনে চালু হয়েছে!`,
+            `Activated ${count} offline books & patterns for Class ${identity.grade}!`
+          ));
+        }
+        onView(view);
+      } else {
+        const upd = await CurriculumDB.checkAndApplyRemoteCurriculumUpdates({ ...packCtx, apply: true });
+        if (!upd.ok) {
+          alert(upd.reason === 'offline'
+            ? bi('আপনি অফলাইনে আছেন। আপডেট খুঁজতে ইন্টারনেট চালু করুন—বর্তমান অফলাইন প্যাক নিরাপদ আছে।', 'You are offline. Connect to internet to check updates — your offline pack stays intact.')
+            : bi('সার্ভার থেকে সিলেবাস আপডেট তালিকা পাওয়া যায়নি। কিছুক্ষণ পর চেষ্টা করুন।', 'Could not reach curriculum updates server right now. Try again shortly.'));
+        } else if (upd.applied) {
+          alert(bi(
+            `নতুন সিলেবাস আপডেট (${num(upd.remoteYear)} · ${upd.remoteVersion}) সফলভাবে যুক্ত হয়েছে!`,
+            `Curriculum updated cleanly (${upd.remoteYear} · ${upd.remoteVersion})!`
+          ));
+          onView(view);
+        } else {
+          alert(bi(
+            `আপনি ইতিমধ্যেই সর্বশেষ সিলেবাস (${num(upd.localYear)} · ${upd.localVersion}) ব্যবহার করছেন।`,
+            `Already running the latest curriculum (${upd.localYear} · ${upd.localVersion}).`
+          ));
+        }
+      }
+    } finally {
+      setButtonLoading(packBtn, false);
+      paintPackActionButton(packBtn, CurriculumDB.getClassPackStatus(packCtx));
+    }
+  };
+
+  const drawerBackdrop = h('div', { class: 'ws-drawer-backdrop no-print', id: 'wsDrawerBackdrop', hidden: true });
+  const drawerCloseBtn = h('button', {
+    class: 'ws-drawer-close',
+    type: 'button',
+    'aria-label': bi('মেনু বন্ধ করুন', 'Close menu')
+  }, '×');
+
+  const drawerPanel = h('aside', {
+    class: 'ws-drawer-panel no-print',
+    id: 'wsToolsDrawer',
+    role: 'dialog',
+    'aria-modal': 'true',
+    'aria-label': bi('শিক্ষার্থী কর্মক্ষেত্র মেনু', 'Student Workspace Tools'),
+    hidden: true
+  },
+    h('div', { class: 'ws-drawer-head' },
+      h('div', { class: 'identity' },
+        identity.avatar
+          ? h('img', { class: 'avatar', src: identity.avatar, alt: '' })
+          : h('div', { class: 'avatar initial', 'aria-hidden': 'true', text: initial }),
+        h('div', {},
+          h('p', { class: 'kicker', text: t('app.kicker') }),
+          h('strong', { class: 'ws-drawer-name', text: identity.name }),
+          h('p', { class: 'sub', text: [compactSubText, identity.school].filter(Boolean).join(' · ') }),
+          h('p', { class: 'sub', text: t('teacher.line', { name: identity.teacher }) }))),
+      drawerCloseBtn),
+    h('div', { class: 'ws-drawer-section' },
+      h('small', { class: 'ws-drawer-label', text: bi('ডিসপ্লে, থিম ও গাইড', 'Display, Theme & Guide') }),
+      h('div', { class: 'ws-drawer-controls' },
         paletteToggle,
         h('button', {
           class: 'chip',
           type: 'button',
-          id: 'wsGuideBtn',
-          title: bi('পূর্ণ গাইড ও লাইভ ট্যুর', 'App Guide & Live Tours'),
-          'aria-label': bi('পূর্ণ গাইড ও লাইভ ট্যুর', 'App Guide & Live Tours'),
-          onclick: () => openGuideModal({
-            context: 'workspace',
-            initialCat: 'workspace',
-            onTourStart: scId => {
-              const targetView = scId.replace(/^ws-/, '');
-              if (VIEWS.includes(targetView) && targetView !== view) {
-                onView(targetView);
-                setTimeout(() => runSpotlightTour(scId, { force: true }), 140);
-              } else {
-                runSpotlightTour(scId, { force: true });
-              }
-            }
-          }),
-          text: '📖'
+          id: 'theme',
+          onclick: onTheme,
+          'aria-label': t('theme.label', { mode: t('theme.' + theme) }),
+          text: theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐'
         }),
-        h('button', {
-          class: 'chip',
-          type: 'button',
-          id: 'wsSettingsBtn',
-          title: bi('সেটিংস ও লেআউট', 'Settings & Layout'),
-          'aria-label': bi('সেটিংস ও লেআউট', 'Settings & Layout'),
-          onclick: () => openAppSettingsModal({
-            lang: getLang(),
-            onChanged: () => renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }),
-            onLanguageChange: nextLang => onLang(nextLang)
-          }),
-          text: '⚙️'
-        }),
-        h('button', { class: 'chip', type: 'button', id: 'theme', onclick: onTheme, 'aria-label': t('theme.label', { mode: t('theme.' + theme) }), text: theme === 'dark' ? '☾' : theme === 'light' ? '☀' : '◐' }),
         h('div', { class: 'lang', role: 'group', 'aria-label': 'Language' },
           h('button', { type: 'button', class: getLang() === 'bn' ? 'on' : '', 'data-lang': 'bn', onclick: () => onLang('bn'), text: 'বাংলা' }),
-          h('button', { type: 'button', class: getLang() === 'en' ? 'on' : '', 'data-lang': 'en', onclick: () => onLang('en'), text: 'EN' })))),
-    h('div', { class: 'identity' },
-      identity.avatar ? h('img', { class: 'avatar', src: identity.avatar, alt: '' }) : h('div', { class: 'avatar initial', 'aria-hidden': 'true', text: initial }),
-      h('div', {}, h('p', { class: 'kicker', text: t('app.kicker') }), h('h1', { id: 'student-name', text: identity.name }),
-        h('p', { class: 'sub', text: [`${bi('শ্রেণি ', 'Class ')}${identity.grade}`, formatGroupLabel(identity.curriculum, identity.grade, identity.group), identity.school].filter(Boolean).join(' · ') }), h('p', { class: 'sub', text: t('teacher.line', { name: identity.teacher }) }))),
-    h('div', { class: 'ws-guardian-bar no-print' },
-      h('button', {
-        type: 'button',
-        class: 'chk-mini-btn',
-        onclick: () => {
-          store.flush();
-          const target = new URL('../index.html', location.href);
-          target.searchParams.set('previewGuardian', identity.id);
-          target.searchParams.set('from', location.href);
-          location.href = target.href;
-        },
-        text: getLang() === 'en' ? '👁️ Guardian Preview' : '👁️ অভিভাবক প্রিভিউ'
-      }),
-      h('button', {
-        type: 'button',
-        class: 'chk-mini-btn',
-        onclick: () => {
-          store.flush();
-          const ok = downloadOfflineGuardianHtml(identity.id, getLang());
-          if (!ok) alert(getLang() === 'en' ? 'Add a topic or record first.' : 'অভিভাবক রিপোর্ট তৈরির আগে একটি পাঠ বা তথ্য যোগ করুন।');
-        },
-        text: getLang() === 'en' ? '📄 Offline Guardian HTML' : '📄 অফলাইন অভিভাবক HTML'
-      }),
-      h('button', {
-        type: 'button',
-        class: 'chk-mini-btn',
-        onclick: async () => {
-          store.flush();
-          let dash = {};
-          try { dash = JSON.parse(localStorage.getItem(KEYS.dashboard) || '{}'); } catch { /* ignore */ }
-          const st = (dash.students || []).find(s => s.id === identity.id);
-          if (st?.room?.inviteId) {
-            const roomBase = (globalThis.Capacitor?.isNativePlatform?.() && location.hostname === 'localhost')
-              ? 'https://robiul20202090.github.io/student-progress-tracker/'
-              : new URL('../index.html', location.href).href;
-            const roomHref = `${roomBase}?guardianInvite=${encodeURIComponent(st.room.inviteId)}`;
-            try {
-              await navigator.clipboard?.writeText(roomHref);
-              alert((getLang() === 'en' ? 'Copied Guardian Room link:\n' : 'অভিভাবক রুম লিংক কপি হয়েছে:\n') + roomHref);
-            } catch {
-              prompt(getLang() === 'en' ? 'Guardian Room Link:' : 'অভিভাবক রুম লিংক:', roomHref);
-            }
-          } else if (confirm(getLang() === 'en' ? 'Online rooms require Google cloud sync on the Dashboard Guardians tab. Open Dashboard now?' : 'অনলাইন অভিভাবক রুম ড্যাশবোর্ডের "অভিভাবক" ট্যাব (ক্লাউড সিঙ্ক) থেকে তৈরি হয়। ড্যাশবোর্ডে যাবেন?')) {
-            location.href = '../index.html';
-          }
-        },
-        text: getLang() === 'en' ? '🌐 Online Guardian Room' : '🌐 অনলাইন অভিভাবক রুম'
-      }),
-      (() => {
-        const packBtn = h('button', {
+          h('button', { type: 'button', class: getLang() === 'en' ? 'on' : '', 'data-lang': 'en', onclick: () => onLang('en'), text: 'EN' })),
+        h('button', {
+          class: 'chip ws-tool-btn',
           type: 'button',
-          id: 'wsPackActionBtn',
-          class: 'chk-mini-btn ws-pack-btn is-pending',
-          text: bi('📥 শ্রেণির বই ও ধরন প্যাক চালু করুন', '📥 Activate Class Pack')
-        });
-        const packCtx = { curriculum: identity.curriculum, classNo: identity.grade, group: identity.group };
-        CurriculumDB.init().then(() => {
-          if (packBtn.isConnected) paintPackActionButton(packBtn, CurriculumDB.getClassPackStatus(packCtx));
-        }).catch(() => {});
-        packBtn.onclick = async () => {
-          packBtn.disabled = true;
-          try {
-            await CurriculumDB.init();
-            const currentStatus = CurriculumDB.getClassPackStatus(packCtx);
-            if (!currentStatus.activated) {
-              packBtn.textContent = bi('⏳ প্যাক চালু হচ্ছে…', '⏳ Activating pack…');
-              const res = await CurriculumDB.activateClassPack(packCtx);
-              paintPackActionButton(packBtn, res.status);
-              if (!res.ok) {
-                alert(bi(
-                  'এই শ্রেণির বই ও প্রশ্নের ধরন লোড করা যায়নি। দয়া করে ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
-                  'Could not load books and patterns for this class offline right now. Check connection and try again.'
-                ));
-                return;
-              }
-              const count = res.loaded?.books?.length || 0;
-              if (view !== 'checklist' && !(store.data?.checklist || []).length) {
-                if (confirm(bi(
-                  `শ্রেণি ${num(identity.grade)}-এর ${num(count)}টি বই ও প্রশ্নের ধরন অফলাইনে চালু হয়েছে!\n\nএখন কি চেকলিস্ট খুলে অধ্যায় ও প্রশ্নের ধরন যুক্ত করবেন?`,
-                  `Activated ${count} offline books & patterns for Class ${identity.grade}!\n\nOpen Checklist now to load chapters and patterns?`
-                ))) {
-                  onView('checklist');
-                  return;
+          id: 'wsGuideBtn',
+          onclick: () => {
+            setDrawerOpen(false);
+            openGuideModal({
+              context: 'workspace',
+              initialCat: 'workspace',
+              onTourStart: scId => {
+                const targetView = scId.replace(/^ws-/, '');
+                if (VIEWS.includes(targetView) && targetView !== view) {
+                  onView(targetView);
+                  setTimeout(() => runSpotlightTour(scId, { force: true }), 140);
+                } else {
+                  runSpotlightTour(scId, { force: true });
                 }
-              } else {
-                alert(bi(
-                  `শ্রেণি ${num(identity.grade)}-এর ${num(count)}টি বই ও প্রশ্নের ধরন অফলাইনে চালু হয়েছে!`,
-                  `Activated ${count} offline books & patterns for Class ${identity.grade}!`
-                ));
               }
-              onView(view);
-            } else {
-              packBtn.textContent = bi('🔎 আপডেট খোঁজা হচ্ছে…', '🔎 Checking updates…');
-              const upd = await CurriculumDB.checkAndApplyRemoteCurriculumUpdates({ ...packCtx, apply: true });
-              paintPackActionButton(packBtn, CurriculumDB.getClassPackStatus(packCtx));
-              if (!upd.ok) {
-                alert(upd.reason === 'offline'
-                  ? bi('আপনি অফলাইনে আছেন। আপডেট খুঁজতে ইন্টারনেট চালু করুন—বর্তমান অফলাইন প্যাক নিরাপদ আছে।', 'You are offline. Connect to internet to check updates — your offline pack stays intact.')
-                  : bi('সার্ভার থেকে সিলেবাস আপডেট তালিকা পাওয়া যায়নি। কিছুক্ষণ পর চেষ্টা করুন।', 'Could not reach curriculum updates server right now. Try again shortly.'));
-              } else if (upd.applied) {
-                alert(bi(
-                  `নতুন সিলেবাস আপডেট (${num(upd.remoteYear)} · ${upd.remoteVersion}) সফলভাবে যুক্ত হয়েছে!`,
-                  `Curriculum updated cleanly (${upd.remoteYear} · ${upd.remoteVersion})!`
-                ));
-                onView(view);
-              } else {
-                alert(bi(
-                  `আপনি ইতিমধ্যেই সর্বশেষ সিলেবাস (${num(upd.localYear)} · ${upd.localVersion}) ব্যবহার করছেন।`,
-                  `Already running the latest curriculum (${upd.localYear} · ${upd.localVersion}).`
-                ));
+            });
+          },
+          text: bi('📖 অ্যাপ গাইড', '📖 Guide')
+        }),
+        h('button', {
+          class: 'chip ws-tool-btn',
+          type: 'button',
+          id: 'wsSettingsBtn',
+          onclick: () => {
+            setDrawerOpen(false);
+            openAppSettingsModal({
+              lang: getLang(),
+              onChanged: () => renderWorkspace(root, { store, identity, view, onView, onTheme, onLang }),
+              onLanguageChange: nextLang => onLang(nextLang)
+            });
+          },
+          text: bi('⚙️ সেটিংস ও স্পিড', '⚙️ Settings & Speed')
+        }))),
+    h('div', { class: 'ws-drawer-section' },
+      h('small', { class: 'ws-drawer-label', text: bi('অফলাইন বই ও অভিভাবক শেয়ার', 'Textbook Pack & Guardian Share') }),
+      h('div', { class: 'ws-guardian-bar no-print' },
+        packBtn,
+        h('button', {
+          type: 'button',
+          class: 'chk-mini-btn',
+          onclick: () => {
+            setDrawerOpen(false);
+            store.flush();
+            const target = new URL('../index.html', location.href);
+            target.searchParams.set('previewGuardian', identity.id);
+            target.searchParams.set('from', location.href);
+            location.href = target.href;
+          },
+          text: getLang() === 'en' ? '👁️ Guardian Preview' : '👁️ অভিভাবক প্রিভিউ'
+        }),
+        h('button', {
+          type: 'button',
+          class: 'chk-mini-btn',
+          onclick: () => {
+            store.flush();
+            const ok = downloadOfflineGuardianHtml(identity.id, getLang());
+            if (!ok) alert(getLang() === 'en' ? 'Add a topic or record first.' : 'অভিভাবক রিপোর্ট তৈরির আগে একটি পাঠ বা তথ্য যোগ করুন।');
+          },
+          text: getLang() === 'en' ? '📄 Offline Guardian HTML' : '📄 অফলাইন অভিভাবক HTML'
+        }),
+        h('button', {
+          type: 'button',
+          class: 'chk-mini-btn',
+          onclick: async () => {
+            store.flush();
+            let dash = {};
+            try { dash = JSON.parse(localStorage.getItem(KEYS.dashboard) || '{}'); } catch { /* ignore */ }
+            const st = (dash.students || []).find(s => s.id === identity.id);
+            if (st?.room?.inviteId) {
+              const roomBase = (globalThis.Capacitor?.isNativePlatform?.() && location.hostname === 'localhost')
+                ? 'https://robiul20202090.github.io/student-progress-tracker/'
+                : new URL('../index.html', location.href).href;
+              const roomHref = `${roomBase}?guardianInvite=${encodeURIComponent(st.room.inviteId)}`;
+              try {
+                await navigator.clipboard?.writeText(roomHref);
+                alert((getLang() === 'en' ? 'Copied Guardian Room link:\n' : 'অভিভাবক রুম লিংক কপি হয়েছে:\n') + roomHref);
+              } catch {
+                prompt(getLang() === 'en' ? 'Guardian Room Link:' : 'অভিভাবক রুম লিংক:', roomHref);
               }
+            } else if (confirm(getLang() === 'en' ? 'Online rooms require Google cloud sync on the Dashboard Guardians tab. Open Dashboard now?' : 'অনলাইন অভিভাবক রুম ড্যাশবোর্ডের "অভিভাবক" ট্যাব (ক্লাউড সিঙ্ক) থেকে তৈরি হয়। ড্যাশবোর্ডে যাবেন?')) {
+              location.href = '../index.html';
             }
-          } finally {
-            packBtn.disabled = false;
-            paintPackActionButton(packBtn, CurriculumDB.getClassPackStatus(packCtx));
-          }
-        };
-        return packBtn;
-      })()));
+          },
+          text: getLang() === 'en' ? '🌐 Online Guardian Room' : '🌐 অনলাইন অভিভাবক রুম'
+        }))));
+
+  function setDrawerOpen(next, { returnFocus = false } = {}) {
+    const open = Boolean(next);
+    drawerPanel.hidden = !open;
+    drawerBackdrop.hidden = !open;
+    drawerPanel.classList.toggle('is-open', open);
+    drawerToggleBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      drawerCloseBtn.focus?.();
+    } else if (returnFocus) {
+      drawerToggleBtn.focus?.();
+    }
+  }
+
+  drawerToggleBtn.onclick = () => setDrawerOpen(drawerPanel.hidden, { returnFocus: !drawerPanel.hidden });
+  drawerCloseBtn.onclick = () => setDrawerOpen(false, { returnFocus: true });
+  drawerBackdrop.onclick = () => setDrawerOpen(false, { returnFocus: true });
+
+  drawerEscapeAc = new AbortController();
+  document.addEventListener('keydown', ev => {
+    if (drawerPanel.hidden) return;
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      setDrawerOpen(false, { returnFocus: true });
+      return;
+    }
+    if (ev.key === 'Tab') {
+      const focusables = [...drawerPanel.querySelectorAll('button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter(el => el.offsetParent !== null || el === document.activeElement);
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !drawerPanel.contains(document.activeElement))) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && (document.activeElement === last || !drawerPanel.contains(document.activeElement))) {
+        ev.preventDefault();
+        first.focus();
+      }
+    }
+  }, { signal: drawerEscapeAc.signal });
 
   const banners = h('div', { id: 'banners' });
   const tabs = h('nav', { class: 'tabs', 'aria-label': 'Workspace sections' }, VIEWS.map(v =>
@@ -343,10 +462,12 @@ export function renderWorkspace(root, { store, identity, view, onView, onTheme, 
   const main = h('main', { class: 'main', id: 'panel' },
     h('h2', { text: t('tab.' + view) }),
     h('section', { class: 'card', id: `panel-${view}` }, safePanel(view, store, identity)));
-  root.append(header, banners, tabs, main);
+  root.append(header, drawerBackdrop, drawerPanel, banners, tabs, main);
   if (store.record) root.append(diagnostics(store, identity.id, () => onView(view)));
+  if (shouldKeepDrawerOpen) setDrawerOpen(true);
   mountWorkspaceCloudBadge(cloudSlot);
   paintStatus(store);
+  requestAnimationFrame(() => syncTabGlideIndicator(tabs, '.tab.on', 'ws-tabs'));
   scheduleAutoTour(`ws-${view}`, 520);
 }
 

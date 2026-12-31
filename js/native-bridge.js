@@ -177,6 +177,11 @@ function initBackButton() {
       openDialog.close?.();
       return;
     }
+    const wsDrawer = document.getElementById('wsToolsDrawer');
+    if (wsDrawer && !wsDrawer.hidden) {
+      wsDrawer.querySelector('.ws-drawer-close')?.click();
+      return;
+    }
     const moreMenu = document.getElementById('headerMoreMenu');
     if (moreMenu && !moreMenu.hidden) {
       moreMenu.hidden = true;

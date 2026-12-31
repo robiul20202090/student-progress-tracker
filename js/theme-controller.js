@@ -5,8 +5,49 @@
 export const THEME_KEYS = {
   palette: 'spt-theme-palette-v1', // 'warm-teal' | 'cool-indigo'
   mode: 'spt-theme-v1',            // 'auto' | 'light' | 'dark'
-  fontScale: 'spt-font-scale-v1'   // 'sm' | 'md' | 'lg'
+  fontScale: 'spt-font-scale-v1',  // 'sm' | 'md' | 'lg'
+  motion: 'spt-motion-mode-v1'     // 'auto' | 'rich' | 'lite'
 };
+
+export function getMotionPreference() {
+  try {
+    const v = localStorage.getItem(THEME_KEYS.motion);
+    return v === 'rich' || v === 'lite' ? v : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+export function resolveMotionMode(pref = getMotionPreference()) {
+  if (pref === 'lite' || pref === 'rich') return pref;
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+    return 'lite';
+  }
+  if (typeof navigator !== 'undefined') {
+    if (Number.isFinite(navigator.deviceMemory) && navigator.deviceMemory <= 3) return 'lite';
+    if (Number.isFinite(navigator.hardwareConcurrency) && navigator.hardwareConcurrency <= 4) return 'lite';
+  }
+  return 'rich';
+}
+
+export function setMotionPreference(pref) {
+  const val = pref === 'rich' || pref === 'lite' ? pref : 'auto';
+  try {
+    if (val === 'auto') localStorage.removeItem(THEME_KEYS.motion);
+    else localStorage.setItem(THEME_KEYS.motion, val);
+  } catch { /* ignore */ }
+  applyThemeAndPalette();
+  window.dispatchEvent(new CustomEvent('spt-theme-changed', {
+    detail: {
+      palette: getPalette(),
+      mode: getThemeMode(),
+      fontScale: getFontScale(),
+      motionPref: val,
+      motionResolved: resolveMotionMode(val)
+    }
+  }));
+  return val;
+}
 
 export function getFontScale() {
   try {
@@ -75,9 +116,13 @@ export function applyThemeAndPalette() {
   const palette = getPalette();
   const mode = getThemeMode();
   const fontScale = getFontScale();
+  const motionPref = getMotionPreference();
+  const motionResolved = resolveMotionMode(motionPref);
   const doc = document.documentElement;
   doc.setAttribute('data-palette', palette);
   doc.setAttribute('data-font-scale', fontScale);
+  doc.setAttribute('data-motion-pref', motionPref);
+  doc.setAttribute('data-motion', motionResolved);
   if (mode === 'auto') doc.removeAttribute('data-theme');
   else doc.setAttribute('data-theme', mode);
 
@@ -94,6 +139,13 @@ export function applyThemeAndPalette() {
 // Auto-apply immediately when imported
 if (typeof document !== 'undefined') {
   applyThemeAndPalette();
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    try {
+      window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => {
+        if (getMotionPreference() === 'auto') applyThemeAndPalette();
+      });
+    } catch { /* ignore */ }
+  }
 }
 
 globalThis.SPTTheme = {
@@ -104,6 +156,9 @@ globalThis.SPTTheme = {
   cycleThemeMode,
   getFontScale,
   setFontScale,
+  getMotionPreference,
+  setMotionPreference,
+  resolveMotionMode,
   applyThemeAndPalette
 };
 
