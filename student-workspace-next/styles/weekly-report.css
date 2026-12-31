@@ -1,4 +1,6 @@
 /* Weekly Report Styles (Stage 2 — Phone Sketch Layout + Dark/Light + Print) */
+[hidden] { display: none !important; }
+
 .weekly-report-root {
   display: flex;
   flex-direction: column;

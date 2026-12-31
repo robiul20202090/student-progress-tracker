@@ -1,4 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { background: var(--paper-deep); }
 body { margin: 0; min-width: 320px; color: var(--ink); background: var(--paper); font-family: var(--font-body); line-height: 1.5; -webkit-text-size-adjust: 100%; }
 .app { max-width: 1100px; margin: 0 auto; padding: env(safe-area-inset-top, 0) 0 calc(24px + env(safe-area-inset-bottom, 0)); }
@@ -21,6 +22,7 @@ p { margin: 0; }
 .ws-identity-copy h1 { font-size: clamp(1rem, 3.6vw, 1.25rem); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
 .ws-identity-sub { font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ws-autosave-compact { flex: none; font-size: .72rem; max-width: 112px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-drawer-backdrop[hidden], .ws-drawer-panel[hidden] { display: none !important; }
 .ws-drawer-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(12, 32, 29, 0.36); backdrop-filter: blur(2px); }
 .ws-drawer-panel {
   position: fixed; left: 0; top: 0; bottom: 0; z-index: 95; width: min(336px, calc(100vw - 36px));

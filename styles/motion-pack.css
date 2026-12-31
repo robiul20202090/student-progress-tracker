@@ -4,6 +4,8 @@
  * - Lite Zero-Lag ([data-motion="lite"]): zero blur, zero animations, fastest possible frames on low-RAM devices.
  */
 
+[hidden] { display: none !important; }
+
 /* ========== Lite Zero-Lag Mode & Accessibility ========== */
 html[data-motion="lite"] *,
 html[data-motion="lite"] *::before,

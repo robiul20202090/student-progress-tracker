@@ -141,9 +141,12 @@ export function syncTabGlideIndicator(container, activeSelector = '.active, .on,
   const aRect = active.getBoundingClientRect();
   if (!cRect.width || !aRect.width) return;
 
-  const left = Math.round(aRect.left - cRect.left + container.scrollLeft);
-  const top = Math.round(aRect.top - cRect.top + container.scrollTop + aRect.height - 3);
-  const width = Math.round(aRect.width);
+  const isCapsuleRow = container.classList.contains('tabs');
+  const rawLeft = Math.round(aRect.left - cRect.left + container.scrollLeft);
+  const rawWidth = Math.round(aRect.width);
+  const width = isCapsuleRow ? Math.max(24, Math.round(rawWidth * 0.44)) : rawWidth;
+  const left = isCapsuleRow ? Math.round(rawLeft + (rawWidth - width) / 2) : rawLeft;
+  const top = Math.round(aRect.top - cRect.top + container.scrollTop + aRect.height - (isCapsuleRow ? 4 : 3));
   const nextRect = { left, top, width };
   const prevRect = lastGlideRects.get(key);
   lastGlideRects.set(key, nextRect);
