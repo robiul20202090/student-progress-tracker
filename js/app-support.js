@@ -7,8 +7,8 @@ import { getCapabilities, saveExportFile } from './platform-adapter.js';
 import { getPalette, getThemeMode } from './theme-controller.js';
 
 export const APP_VERSION_INFO = {
-  version: '1.4.4',
-  versionCode: 121,
+  version: '1.4.5',
+  versionCode: 122,
   metaUrl: 'https://robiul20202090.github.io/student-progress-tracker/downloads/apk-meta.json',
   downloadPageUrl: 'https://robiul20202090.github.io/student-progress-tracker/?downloadApk=1',
   issuesUrl: 'https://github.com/robiul20202090/student-progress-tracker/issues/new',

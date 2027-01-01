@@ -487,7 +487,12 @@ export function openGuideModal({ context = 'dashboard', initialCat = 'all', onTo
   const filterRow = document.createElement('div');
   filterRow.className = 'spt-guide-filter-row';
   const searchInp = document.createElement('input');
-  searchInp.type = 'search';
+  searchInp.type = 'text';
+  searchInp.setAttribute('inputmode', 'search');
+  searchInp.setAttribute('enterkeyhint', 'search');
+  searchInp.setAttribute('autocomplete', 'on');
+  searchInp.setAttribute('autocorrect', 'on');
+  searchInp.setAttribute('spellcheck', 'true');
   searchInp.className = 'spt-guide-search';
   searchInp.placeholder = txt('খুঁজুন: যেমন প্যাক, কঠিন, ক্লাউড, রুটিন, HTML…', 'Search: pack, hard, cloud, routine, HTML…');
 
@@ -585,7 +590,10 @@ export function openGuideModal({ context = 'dashboard', initialCat = 'all', onTo
     });
   };
 
-  searchInp.oninput = renderCards;
+  let guideComposing = false;
+  searchInp.addEventListener('compositionstart', () => { guideComposing = true; });
+  searchInp.addEventListener('compositionend', () => { guideComposing = false; renderCards(); });
+  searchInp.addEventListener('input', e => { if (!guideComposing && !e.isComposing) renderCards(); });
   renderCats();
   renderCards();
 

@@ -20,7 +20,7 @@ import { getActiveQuickRemarks, openQuickRemarksModal, textContainsPhrase, toggl
 import { classifyScore, loadGradingConfig } from '../js/grading-config.js';
 import { buildPrioritizedSubjectOptionsHtml, loadTeacherPrefs } from '../js/teacher-prefs.js';
 import { downloadBatchCsv, openGuardianSummaryComposer } from '../js/summary-exporter.js';
-import { syncTabGlideIndicator } from '../js/motion-utils.js?v=v1.4.2-phase2';
+import { bindImeInput, syncTabGlideIndicator } from '../js/motion-utils.js?v=v1.4.2-phase2';
 
 const KEY = 'spt-dashboard-v5-data';
 const $ = (s, root = document) => root.querySelector(s);
@@ -495,11 +495,11 @@ const renderBatchList = () => {
   activeBatch = null;
   const state = getState();
   window.SPTDashboard?.syncView?.('batches');
-  main.innerHTML = `<section class="page-intro compact"><div><p>📚 ${text('ব্যাচ', 'Batches')}</p><h1>${text('ব্যাচের মাসিক ক্লাস, উপস্থিতি, পরীক্ষা ও ফি', 'Monthly classes, attendance, tests & fees')}</h1><span>${text('একটি ব্যাচে ১–৫টি বিষয়, ১-ট্যাপ উপস্থিতি ও ফি হিসাব এবং সহজ ক্লাস টেস্ট রেকর্ড।', 'Up to 5 subjects, 1-tap attendance & fee records, and quick class test scores.')}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline" data-batch-action="open-guide">📖 ${text('গাইড ও উদাহরণ', 'Guide & Examples')}</button><button class="btn teal" data-batch-action="new-batch">➕ ${text('ব্যাচ যোগ করুন', 'Add batch')}</button></div></section><section class="data-toolbar"><label class="search-field"><span>⌕</span><input id="batchSearch" placeholder="${text('ব্যাচের নাম দিয়ে খুঁজুন', 'Search batch by name')}"></label></section><section class="batch-grid" id="batchGrid">${state.batches.length ? state.batches.map(renderBatchCard).join('') : `<div class="empty-state"><strong>${text('এখনও কোনো ব্যাচ নেই', 'No batches yet')}</strong><p>${text('প্রথম ব্যাচ যোগ করে মাসিক ক্লাস শিট শুরু করুন।', 'Add a first batch to start the monthly class sheet.')}</p><button class="btn teal" data-batch-action="new-batch">➕ ${text('ব্যাচ যোগ করুন', 'Add batch')}</button></div>`}</section><footer class="dashboard-contact" aria-label="সহায়তা ও মতামত"><span>${text('সহায়তা বা মতামতের জন্য:', 'For help or feedback:')}</span><a href="mailto:robiul20202090@proton.me">robiul20202090@proton.me</a> · <a href="privacy.html">🔒 ${text('গোপনীয়তা নীতি', 'Privacy')}</a> · <button type="button" class="text-button" data-action="report-bug">🐞 ${text('সমস্যা জানান', 'Report issue')}</button></footer>`;
-  $('#batchSearch')?.addEventListener('input', e => {
-    const q = e.target.value.trim().toLowerCase();
+  main.innerHTML = `<section class="page-intro compact"><div><p>📚 ${text('ব্যাচ', 'Batches')}</p><h1>${text('ব্যাচের মাসিক ক্লাস, উপস্থিতি, পরীক্ষা ও ফি', 'Monthly classes, attendance, tests & fees')}</h1><span>${text('একটি ব্যাচে ১–৫টি বিষয়, ১-ট্যাপ উপস্থিতি ও ফি হিসাব এবং সহজ ক্লাস টেস্ট রেকর্ড।', 'Up to 5 subjects, 1-tap attendance & fee records, and quick class test scores.')}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline" data-batch-action="open-guide">📖 ${text('গাইড ও উদাহরণ', 'Guide & Examples')}</button><button class="btn teal" data-batch-action="new-batch">➕ ${text('ব্যাচ যোগ করুন', 'Add batch')}</button></div></section><section class="data-toolbar"><label class="search-field"><span>⌕</span><input id="batchSearch" type="text" placeholder="${text('ব্যাচের নাম দিয়ে খুঁজুন', 'Search batch by name')}"></label></section><section class="batch-grid" id="batchGrid">${state.batches.length ? state.batches.map(renderBatchCard).join('') : `<div class="empty-state"><strong>${text('এখনও কোনো ব্যাচ নেই', 'No batches yet')}</strong><p>${text('প্রথম ব্যাচ যোগ করে মাসিক ক্লাস শিট শুরু করুন।', 'Add a first batch to start the monthly class sheet.')}</p><button class="btn teal" data-batch-action="new-batch">➕ ${text('ব্যাচ যোগ করুন', 'Add batch')}</button></div>`}</section><footer class="dashboard-contact" aria-label="সহায়তা ও মতামত"><span>${text('সহায়তা বা মতামতের জন্য:', 'For help or feedback:')}</span><a href="mailto:robiul20202090@proton.me">robiul20202090@proton.me</a> · <a href="privacy.html">🔒 ${text('গোপনীয়তা নীতি', 'Privacy')}</a> · <button type="button" class="text-button" data-action="report-bug">🐞 ${text('সমস্যা জানান', 'Report issue')}</button></footer>`;
+  bindImeInput($('#batchSearch'), val => {
+    const q = val.trim().toLowerCase();
     $('#batchGrid').innerHTML = getState().batches.filter(b => !q || [b.name, b.schedule, b.note, curriculumLabel(b.curriculum), b.level, ...(b.subjects || [])].filter(Boolean).join(' ').toLowerCase().includes(q)).map(renderBatchCard).join('') || `<div class="empty-state"><strong>${text('কোনো ব্যাচ পাওয়া যায়নি', 'No matching batch found')}</strong></div>`;
-  });
+  }, { inputmode: 'search', enterkeyhint: 'search', autocapitalize: 'none' });
   window.dispatchEvent(new CustomEvent('spt-render', { detail: { themeOnly: true } }));
   window.SPTAppGuide?.scheduleAutoTour?.('dash-batches', 560);
 };
@@ -587,14 +587,14 @@ const weekBlock = (week, rows, month, batch, isOpen) => {
         const on = textContainsPhrase(row.homework || '', r.label, r.altLabel);
         return `<button type="button" class="batch-remark-chip tone-${r.tone} ${on ? 'active' : ''}" data-batch-action="apply-row-remark" data-row="${esc(key)}" data-phrase="${esc(r.label)}" data-alt="${esc(r.altLabel || '')}">${on ? '✓ ' : (r.tone === 'pos' ? '+ ' : '• ')}${esc(r.label)}</button>`;
       }).join('')}<button type="button" class="batch-remark-chip is-manage" data-batch-action="manage-quick-remarks">⚙ ${text('নিজস্ব ট্যাগ', 'Custom Tags')}</button></div>` : '';
-      return `<div class="batch-class-row"><strong>${esc(subjectText(row.subject))}${row.track === 'pattern' ? ' <small class="batch-pat-tag">🎯</small>' : ''}${row.isExtra ? ' <small class="badge-extra-row">✨</small>' : ''}</strong><div class="batch-topic-cell"><input data-row="${esc(key)}" data-field="topic" value="${esc(row.topic)}" placeholder="${text('টপিক লিখুন', 'Write topic')}"><div class="batch-topic-actions"><button type="button" class="mini-add" data-batch-action="pick-topic" data-row="${esc(key)}">${text('📚 বই/ধাঁচ', '📚 Book/Pat')}</button><button type="button" class="mini-add batch-done-btn ${done ? 'done' : ''}" data-batch-action="toggle-topic-done" data-row="${esc(key)}">${done ? text('✓ সম্পন্ন', '✓ Done') : text('☐ চলমান', '☐ Ongoing')}</button><button type="button" class="mini-add ${remarksOpen ? 'active' : ''}" data-batch-action="toggle-row-remarks" data-row="${esc(key)}">💬 ${text('ট্যাগ', 'Tags')}</button></div>${subs}</div><input data-row="${esc(key)}" data-field="homework" value="${esc(row.homework)}" placeholder="${text('হোমওয়ার্ক', 'Homework')}"><input data-row="${esc(key)}" data-field="nextTask" value="${esc(row.nextTask)}" placeholder="${text('পরের কাজ', 'Next task')}">${remarkTray}</div>`;
+      return `<div class="batch-class-row"><strong>${esc(subjectText(row.subject))}${row.track === 'pattern' ? ' <small class="batch-pat-tag">🎯</small>' : ''}${row.isExtra ? ' <small class="badge-extra-row">✨</small>' : ''}</strong><div class="batch-topic-cell"><input type="text" autocomplete="on" autocorrect="on" autocapitalize="sentences" spellcheck="true" data-row="${esc(key)}" data-field="topic" value="${esc(row.topic)}" placeholder="${text('টপিক লিখুন', 'Write topic')}"><div class="batch-topic-actions"><button type="button" class="mini-add" data-batch-action="pick-topic" data-row="${esc(key)}">${text('📚 বই/ধাঁচ', '📚 Book/Pat')}</button><button type="button" class="mini-add batch-done-btn ${done ? 'done' : ''}" data-batch-action="toggle-topic-done" data-row="${esc(key)}">${done ? text('✓ সম্পন্ন', '✓ Done') : text('☐ চলমান', '☐ Ongoing')}</button><button type="button" class="mini-add ${remarksOpen ? 'active' : ''}" data-batch-action="toggle-row-remarks" data-row="${esc(key)}">💬 ${text('ট্যাগ', 'Tags')}</button></div>${subs}</div><input type="text" autocomplete="on" autocorrect="on" autocapitalize="sentences" spellcheck="true" data-row="${esc(key)}" data-field="homework" value="${esc(row.homework)}" placeholder="${text('হোমওয়ার্ক', 'Homework')}"><input type="text" autocomplete="on" autocorrect="on" autocapitalize="sentences" spellcheck="true" data-row="${esc(key)}" data-field="nextTask" value="${esc(row.nextTask)}" placeholder="${text('পরের কাজ', 'Next task')}">${remarkTray}</div>`;
     }).join('')}</div>`}</section>`;
   }).join('');
 
   return `<article class="week-block is-open" data-week-card="${week}">${headerHtml}${dateCardsHtml}</article>`;
 };
 
-const studentsView = (batch, w, month) => `<section class="batch-panel-head"><div><p>👥 ${text('শিক্ষার্থী ও উপস্থিতি', 'Learners & attendance')}</p><h2>${w.members.length} ${text('জন শিক্ষার্থী', 'learners')}</h2><span>${text('পূর্ণ শিক্ষার্থী ও শুধু ব্যাচের নাম একই তালিকায় রাখা যায়; মাসের হাজিরা ও ফি সংকেত পাশেই দেখা যাবে।', 'Keep dashboard & batch-only learners together with live attendance and fee badges.')}</span></div><div class="batch-add-actions"><button class="btn outline" data-batch-action="add-existing">🏫 ${text('ড্যাশবোর্ড থেকে যোগ করুন', 'Add from dashboard')}</button><button class="btn teal" data-batch-action="add-name">➕ ${text('নাম যোগ করুন', 'Add name')}</button><button class="mini-add" data-batch-action="paste-names">📋 ${text('অনেক নাম একসাথে', 'Add many names at once')}</button></div></section><section class="roster-toolbar"><label class="search-field"><span>⌕</span><input id="memberSearch" placeholder="${text('শিক্ষার্থীর নাম খুঁজুন', 'Search learner name')}"></label></section><section id="memberList" class="member-list">${w.members.length ? w.members.map((m, idx) => memberRow(w, month, m, idx + 1)).join('') : `<div class="empty-state"><strong>${text('এখনও কোনো শিক্ষার্থী নেই', 'No learners yet')}</strong><p>${text('নাম লিখে অথবা ড্যাশবোর্ড থেকে শিক্ষার্থী যোগ করুন।', 'Add a name or select a learner from the dashboard.')}</p></div>`}</section>`;
+const studentsView = (batch, w, month) => `<section class="batch-panel-head"><div><p>👥 ${text('শিক্ষার্থী ও উপস্থিতি', 'Learners & attendance')}</p><h2>${w.members.length} ${text('জন শিক্ষার্থী', 'learners')}</h2><span>${text('পূর্ণ শিক্ষার্থী ও শুধু ব্যাচের নাম একই তালিকায় রাখা যায়; মাসের হাজিরা ও ফি সংকেত পাশেই দেখা যাবে।', 'Keep dashboard & batch-only learners together with live attendance and fee badges.')}</span></div><div class="batch-add-actions"><button class="btn outline" data-batch-action="add-existing">🏫 ${text('ড্যাশবোর্ড থেকে যোগ করুন', 'Add from dashboard')}</button><button class="btn teal" data-batch-action="add-name">➕ ${text('নাম যোগ করুন', 'Add name')}</button><button class="mini-add" data-batch-action="paste-names">📋 ${text('অনেক নাম একসাথে', 'Add many names at once')}</button></div></section><section class="roster-toolbar"><label class="search-field"><span>⌕</span><input id="memberSearch" type="text" inputmode="search" enterkeyhint="search" autocomplete="on" autocorrect="on" spellcheck="true" placeholder="${text('শিক্ষার্থীর নাম খুঁজুন', 'Search learner name')}"></label></section><section id="memberList" class="member-list">${w.members.length ? w.members.map((m, idx) => memberRow(w, month, m, idx + 1)).join('') : `<div class="empty-state"><strong>${text('এখনও কোনো শিক্ষার্থী নেই', 'No learners yet')}</strong><p>${text('নাম লিখে অথবা ড্যাশবোর্ড থেকে শিক্ষার্থী যোগ করুন।', 'Add a name or select a learner from the dashboard.')}</p></div>`}</section>`;
 
 const memberRow = (w, month, m, serial) => {
   const fee = feeRecord(month, m.id);
@@ -1731,20 +1731,30 @@ document.addEventListener('blur', e => {
   }
 }, true);
 
-document.addEventListener('input', e => {
+const filterBatchMembers = queryRaw => {
+  const query = String(queryRaw || '').trim().toLowerCase();
+  const x = active();
+  if (!x) return;
+  $('#memberList').innerHTML = x.w.members
+    .map((m, idx) => ({ m, serial: idx + 1 }))
+    .filter(({ m }) => m.name.toLowerCase().includes(query))
+    .map(({ m, serial }) => memberRow(x.w, x.month, m, serial))
+    .join('') || `<div class="empty-state"><strong>${text('কোনো শিক্ষার্থী পাওয়া যায়নি', 'No learners found')}</strong></div>`;
+};
+
+document.addEventListener('compositionend', e => {
   const tEl = e.target;
   if (!tEl) return;
-  if (tEl.id === 'memberSearch') {
-    const query = tEl.value.trim().toLowerCase();
-    const x = active();
-    if (!x) return;
-    $('#memberList').innerHTML = x.w.members
-      .map((m, idx) => ({ m, serial: idx + 1 }))
-      .filter(({ m }) => m.name.toLowerCase().includes(query))
-      .map(({ m, serial }) => memberRow(x.w, x.month, m, serial))
-      .join('') || `<div class="empty-state"><strong>${text('কোনো শিক্ষার্থী পাওয়া যায়নি', 'No learners found')}</strong></div>`;
-    return;
+  if (tEl.id === 'memberSearch') { filterBatchMembers(tEl.value); return; }
+  if (tEl.matches?.('[data-row][data-field], #expectedFee, [data-fee-amount], [data-fee-note], [data-fee-custom], [data-fee-discount], [data-exam-score]')) {
+    scheduleFieldAutosave();
   }
+}, true);
+
+document.addEventListener('input', e => {
+  const tEl = e.target;
+  if (!tEl || e.isComposing) return;
+  if (tEl.id === 'memberSearch') { filterBatchMembers(tEl.value); return; }
   if (tEl.matches?.('[data-row][data-field], #expectedFee, [data-fee-amount], [data-fee-note], [data-fee-custom], [data-fee-discount], [data-exam-score]')) {
     scheduleFieldAutosave();
   }

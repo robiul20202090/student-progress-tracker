@@ -13,6 +13,16 @@ import { makeId } from './model.js?v=stage2-4';
 import { suggestStudentSubjects } from './checklist-sync.js?v=stage2-4';
 import { normalizeCurriculum, normalizeText, parseClassNo } from '../../js/curriculum-db.js';
 import { classifyScore, loadGradingConfig, toneForPercent } from '../../js/grading-config.js';
+import { extractStudentBatchLinks } from '../../js/batch-utils.js';
+import { bindImeInput } from '../../js/motion-utils.js?v=v1.4.2-phase2';
+
+function readDashboardBatches() {
+  try {
+    return JSON.parse(localStorage.getItem('spt-dashboard-v5-data') || 'null')?.batches || [];
+  } catch {
+    return [];
+  }
+}
 
 export function createExamPanel({ store, identity, container }) {
   const studentCurriculum = normalizeCurriculum(identity.curriculum || 'madrasa');
@@ -184,6 +194,78 @@ export function createExamPanel({ store, identity, container }) {
     const main = document.createElement('div');
     main.className = 'exam-editor-panel';
 
+    const appendBatchLinksCard = target => {
+      const batchLinks = extractStudentBatchLinks(identity.id, readDashboardBatches());
+      if (!batchLinks.batches.length && !batchLinks.exams.length) return;
+      const bCard = document.createElement('section');
+      bCard.className = 'exam-batch-links-card';
+      const bHead = document.createElement('div');
+      bHead.className = 'exam-batch-links-head';
+      const att = batchLinks.attendanceSummary;
+      const attText = att.total
+        ? ` · ${bi('উপস্থিতি', 'Attendance')}: ${num(att.percent)}% (${num(att.present)}/${num(att.total)})`
+        : '';
+      const bHeadInner = document.createElement('div');
+      const bKicker = document.createElement('p');
+      bKicker.className = 'kicker';
+      bKicker.textContent = `🏫 ${bi('যুক্ত ব্যাচের রেকর্ড', 'Linked Batch Records')}`;
+      const bH4 = document.createElement('h4');
+      bH4.textContent = `${bi('ব্যাচ ক্লাস টেস্ট (CT) ও উপস্থিতি', 'Batch Class Tests & Attendance')}${attText}`;
+      bHeadInner.append(bKicker, bH4);
+      bHead.appendChild(bHeadInner);
+      bCard.appendChild(bHead);
+
+      if (batchLinks.exams.length) {
+        const bList = document.createElement('div');
+        bList.className = 'exam-batch-ct-list';
+        batchLinks.exams.forEach(bx => {
+          const item = document.createElement('div');
+          item.className = 'exam-batch-ct-item';
+          const info = document.createElement('div');
+          const scTxt = bx.absent
+            ? bi('অনুপস্থিত', 'Absent')
+            : `${num(bx.obtained)}/${num(bx.fullMarks)} (${num(bx.pct)}%${bx.rank ? ` · #${num(bx.rank)}` : ''})`;
+          const titleEl = document.createElement('strong');
+          titleEl.textContent = `${bx.batchName} · ${bx.title}`;
+          const metaEl = document.createElement('small');
+          metaEl.append(document.createTextNode(`${labelBuiltIn(bx.subject)}${bx.date ? ` · ${bx.date}` : ''} · `));
+          const bScore = document.createElement('b');
+          bScore.textContent = scTxt;
+          metaEl.appendChild(bScore);
+          info.append(titleEl, metaEl);
+          const impBtn = document.createElement('button');
+          impBtn.type = 'button';
+          impBtn.className = 'btn no-print';
+          impBtn.textContent = bi('📥 ব্যক্তিগত তালিকায় আনুন', '📥 Copy to Exams');
+          impBtn.onclick = () => {
+            const copyExam = {
+              id: makeId('exam'),
+              title: `${bx.batchName}: ${bx.title}`,
+              date: bx.date || new Date().toISOString().slice(0, 10),
+              note: bi('ব্যাচ CT থেকে আমদানি', 'Imported from Batch CT'),
+              status: bx.absent ? 'draft' : 'complete',
+              subjects: [{
+                id: makeId('exam-subj'),
+                name: bx.subject,
+                obtained: bx.absent ? '' : String(bx.obtained),
+                full: String(bx.fullMarks),
+                comment: bx.rank ? `#${bx.rank}/${bx.enteredCount}` : ''
+              }],
+              scopeNodes: [],
+              updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+            };
+            patchExams(d => { d.exams.unshift(copyExam); });
+            selectedExamId = copyExam.id;
+            render();
+          };
+          item.append(info, impBtn);
+          bList.appendChild(item);
+        });
+        bCard.appendChild(bList);
+      }
+      target.appendChild(bCard);
+    };
+
     if (!current) {
       const welcome = document.createElement('div');
       welcome.className = 'chk-empty-card';
@@ -196,6 +278,7 @@ export function createExamPanel({ store, identity, container }) {
       btn.onclick = createNewExam;
       welcome.appendChild(btn);
       main.appendChild(welcome);
+      appendBatchLinksCard(main);
       root.append(aside, main);
       container.appendChild(root);
       return;
@@ -239,7 +322,8 @@ export function createExamPanel({ store, identity, container }) {
       inp.type = type;
       inp.value = value || '';
       if (placeholder) inp.placeholder = placeholder;
-      inp.oninput = e => onChange(e.target.value);
+      if (type === 'text') bindImeInput(inp, onChange);
+      else inp.oninput = e => onChange(e.target.value);
       l.appendChild(inp);
       return l;
     };
@@ -280,11 +364,12 @@ export function createExamPanel({ store, identity, container }) {
     sel.appendChild(custOpt);
 
     const custInput = document.createElement('input');
+    custInput.type = 'text';
     custInput.className = 'spt-input';
     custInput.placeholder = bi('বিষয়ের নাম…', 'Subject name…');
     custInput.value = customSubjectValue;
     custInput.hidden = subjectPickValue !== '__custom__';
-    custInput.oninput = e => { customSubjectValue = e.target.value; };
+    bindImeInput(custInput, val => { customSubjectValue = val; });
     sel.onchange = e => {
       subjectPickValue = e.target.value;
       custInput.hidden = subjectPickValue !== '__custom__';
@@ -479,12 +564,12 @@ export function createExamPanel({ store, identity, container }) {
         comIn.type = 'text'; comIn.className = 'spt-input';
         comIn.placeholder = bi('ঐচ্ছিক মন্তব্য', 'Optional comment');
         comIn.value = sub.comment || '';
-        comIn.oninput = e => {
+        bindImeInput(comIn, val => {
           updateCurrentExam(ex => ({
             ...ex,
-            subjects: ex.subjects.map(item => item.id === sub.id ? { ...item, comment: e.target.value } : item)
+            subjects: ex.subjects.map(item => item.id === sub.id ? { ...item, comment: val } : item)
           }), { silent: true });
-        };
+        });
         comWrap.appendChild(comIn);
 
         const errMsg = document.createElement('small');
@@ -525,6 +610,8 @@ export function createExamPanel({ store, identity, container }) {
 
     summaryCard.append(sumRing, sumMeta);
     main.append(head, defGrid, subjBar, scopeSection, marksWrap, summaryCard);
+    appendBatchLinksCard(main);
+
     root.append(aside, main);
     container.appendChild(root);
   }

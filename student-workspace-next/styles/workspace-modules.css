@@ -674,9 +674,6 @@
   gap: 14px;
   align-items: start;
 }
-@media (max-width: 760px) {
-  .exam-layout { grid-template-columns: 1fr; }
-}
 .exam-list-panel, .exam-editor-panel {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -717,6 +714,23 @@
   display: grid;
   justify-items: end;
   gap: 3px;
+}
+@media (max-width: 760px) {
+  .exam-layout { grid-template-columns: 1fr; gap: 10px; }
+  .exam-list-panel { padding: 10px; }
+  .exam-list-items {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .exam-list-btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 170px;
+    padding: 8px 10px;
+  }
 }
 .exam-head-actions, .exam-subj-bar, .exam-add-single {
   display: flex;
@@ -807,6 +821,29 @@
   gap: 6px;
   margin-top: 10px;
 }
+.exam-batch-links-card {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px dashed var(--teal);
+  display: grid;
+  gap: 8px;
+}
+.exam-batch-links-head h4 { margin: 2px 0 0; }
+.exam-batch-ct-list { display: grid; gap: 6px; }
+.exam-batch-ct-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.exam-batch-ct-item strong, .exam-batch-ct-item small { display: block; }
 
 @media print {
   .no-print, .ws-header .controls, .test-banner, .tabs, .diag, .chk-diff-pill.none { display: none !important; }

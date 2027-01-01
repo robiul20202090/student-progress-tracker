@@ -182,3 +182,45 @@ export function syncTabGlideIndicator(container, activeSelector = '.active, .on,
   }
   applyPos(nextRect);
 }
+
+/**
+ * Hints Android/iOS soft keyboards (Gboard, Ridmik, Avro, Samsung) to keep
+ * predictive suggestion bars enabled instead of stripping IME context.
+ */
+export function applyImeHints(el, {
+  autocomplete = 'on',
+  autocorrect = 'on',
+  autocapitalize = 'sentences',
+  spellcheck = true,
+  inputmode = '',
+  enterkeyhint = ''
+} = {}) {
+  if (!el) return el;
+  el.setAttribute('autocomplete', autocomplete);
+  el.setAttribute('autocorrect', autocorrect);
+  el.setAttribute('autocapitalize', autocapitalize);
+  el.setAttribute('spellcheck', spellcheck ? 'true' : 'false');
+  if (inputmode) el.setAttribute('inputmode', inputmode);
+  if (enterkeyhint) el.setAttribute('enterkeyhint', enterkeyhint);
+  return el;
+}
+
+/**
+ * Binds IME-composition-safe input syncing so phonetic word composition
+ * (e.g. Avro/Ridmik "ami" -> "আমি") completes cleanly without DOM/clone stalls.
+ */
+export function bindImeInput(el, onCommit, hints) {
+  if (!el || typeof onCommit !== 'function') return el;
+  if (hints !== false) applyImeHints(el, hints || {});
+  let composing = false;
+  el.addEventListener('compositionstart', () => { composing = true; });
+  el.addEventListener('compositionend', e => {
+    composing = false;
+    onCommit(el.value, e);
+  });
+  el.addEventListener('input', e => {
+    if (composing || e.isComposing) return;
+    onCommit(el.value, e);
+  });
+  return el;
+}

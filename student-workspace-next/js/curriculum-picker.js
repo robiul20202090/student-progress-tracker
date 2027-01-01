@@ -11,7 +11,7 @@ import {
   normalizeText
 } from '../../js/curriculum-db.js';
 import { bi, isEn, labelBuiltIn, num } from './i18n.js?v=stage2-3';
-import { renderSkeletonLines, syncTabGlideIndicator } from '../../js/motion-utils.js?v=v1.4.2-phase2';
+import { applyImeHints, bindImeInput, renderSkeletonLines, syncTabGlideIndicator } from '../../js/motion-utils.js?v=v1.4.2-phase2';
 
 const titleOf = node => node?.title || node?.name || node?.number || bi('নামহীন পাঠ', 'Untitled topic');
 
@@ -158,7 +158,7 @@ export async function openCurriculumPicker(options = {}) {
   const searchBar = document.createElement('div');
   searchBar.className = 'spt-search-bar';
   const searchInput = document.createElement('input');
-  searchInput.type = 'search';
+  searchInput.type = 'text';
   searchInput.className = 'spt-curriculum-search';
   searchInput.placeholder = bi('পাঠ, অধ্যায়, প্রশ্নের ধরন (যেমন: Narration, সন্ধি) খুঁজুন…', 'Search lesson, chapter, or pattern (e.g. Narration)…');
   searchBar.appendChild(searchInput);
@@ -178,10 +178,12 @@ export async function openCurriculumPicker(options = {}) {
   quickTitle.type = 'text';
   quickTitle.className = 'spt-curriculum-search';
   quickTitle.placeholder = bi('নতুন পাঠ বা প্রশ্নের ধরন লিখুন…', 'Write new topic or question pattern…');
+  applyImeHints(quickTitle);
   const quickSubs = document.createElement('input');
   quickSubs.type = 'text';
   quickSubs.className = 'spt-curriculum-search';
   quickSubs.placeholder = bi('সাব-টপিক (ঐচ্ছিক, যেমন: ৪.১, CQ)', 'Subtopics (optional, e.g. 4.1, CQ)');
+  applyImeHints(quickSubs);
   const quickBtn = document.createElement('button');
   quickBtn.type = 'button';
   quickBtn.className = 'spt-quick-save-btn';
@@ -459,7 +461,7 @@ export async function openCurriculumPicker(options = {}) {
     }
     renderList();
   };
-  searchInput.oninput = renderList;
+  bindImeInput(searchInput, () => renderList(), { inputmode: 'search', enterkeyhint: 'search', autocapitalize: 'none' });
 
   await loadSelection();
 }

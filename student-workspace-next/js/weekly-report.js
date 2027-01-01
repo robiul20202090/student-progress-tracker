@@ -19,6 +19,7 @@ import { isEntryCompletedInChecklist, syncWeeklyEntryToChecklist } from './check
 import { CurriculumDB, normalizeCurriculum, parseClassNo } from '../../js/curriculum-db.js';
 import { getFooterVariant, getToolbarVariant, openAppSettingsModal } from '../../js/app-settings.js';
 import { getActiveQuickRemarks, openQuickRemarksModal, textContainsPhrase, togglePhraseInText } from '../../js/quick-remarks.js';
+import { applyImeHints, bindImeInput } from '../../js/motion-utils.js?v=v1.4.2-phase2';
 import {
   buildCalendarMonthCells,
   buildMonthWeekStarts,
@@ -787,17 +788,98 @@ export function createWeeklyReport({ store, identity, container }) {
     return weekTabs;
   }
 
+  function bindEntryTopicEvents(entry, textarea, syncCtl) {
+    bindImeInput(textarea, val => {
+      updateEntry(entry.id, ent => {
+        if (ent.nodeId && ent.topic !== val) ent.nodeId = null;
+        ent.topic = val;
+      }, { silent: true, skipDbLog: true });
+      syncCtl.refresh();
+    });
+    textarea.addEventListener('blur', e => {
+      const rawVal = e.target.value;
+      const v = rawVal.trim();
+      updateEntry(entry.id, ent => {
+        if (ent.nodeId && ent.topic !== rawVal) ent.nodeId = null;
+        ent.topic = rawVal;
+      }, { silent: true, skipDbLog: true });
+      const live = findLiveEntry(entry.id);
+      if (live) {
+        CurriculumDB.recordEvaluation({
+          studentId: identity.id,
+          weekKey: getWeekKey(),
+          entry: live,
+          curriculum: studentCurriculum,
+          classNo: studentClassNo
+        });
+      }
+      if (v && !live?.nodeId) {
+        CurriculumDB.upsertCustomTopic({
+          curriculum: studentCurriculum,
+          classNo: studentClassNo,
+          subjectKey: entry.subject,
+          title: v,
+          subtopics: live?.subtopics || []
+        });
+      }
+      syncCtl.refresh();
+    });
+  }
+
+  function createRatingControlBox(entry, fieldName, onAfterRate) {
+    const numBox = document.createElement('button');
+    numBox.type = 'button';
+    const rail = document.createElement('div');
+    rail.className = 'rating-bar-rail';
+    const fill = document.createElement('div');
+
+    const paintRating = val => {
+      const rated = typeof val === 'number';
+      numBox.className = `rating-number-box ${rated ? 'rated' : ''} tone-${ratingTone(val)}`;
+      numBox.textContent = rated ? num(val) : '';
+      fill.className = `rating-bar-fill tone-${ratingTone(val)}`;
+      fill.style.width = `${ratingRail(val)}%`;
+    };
+    paintRating(entry[fieldName]);
+
+    numBox.addEventListener('click', e => {
+      e.stopPropagation();
+      const live = findLiveEntry(entry.id);
+      showRatingPopover(numBox, live?.[fieldName] ?? null, val => {
+        updateEntry(entry.id, ent => { ent[fieldName] = val; }, { silent: true });
+        paintRating(val);
+        onAfterRate();
+      });
+    });
+
+    rail.appendChild(fill);
+    return { numBox, rail };
+  }
+
   function buildViewSwitcher() {
     const switcher = document.createElement('div');
     switcher.className = 'view-switcher';
-    const modernBtn = makeIconBtn('view', bi('আধুনিক', 'Cards'), `view-switch-btn ${viewMode === 'modern' ? 'active' : ''}`);
-    modernBtn.addEventListener('click', () => { viewMode = 'modern'; localStorage.setItem('spt-weekly-view-mode', 'modern'); render(); });
-    const classicBtn = document.createElement('button');
-    classicBtn.type = 'button';
-    classicBtn.className = `view-switch-btn ${viewMode === 'classic' ? 'active' : ''}`;
-    classicBtn.textContent = bi('ক্লাসিক', 'Table');
-    classicBtn.addEventListener('click', () => { viewMode = 'classic'; localStorage.setItem('spt-weekly-view-mode', 'classic'); render(); });
-    switcher.append(modernBtn, classicBtn);
+    [
+      ['modern', 'view', bi('কার্ড', 'Grid')],
+      ['stack', null, bi('মোবাইল স্ট্যাক', 'Mobile Cards')],
+      ['classic', null, bi('ক্লাসিক', 'Table')]
+    ].forEach(([mode, ico, lbl]) => {
+      const btn = ico
+        ? makeIconBtn(ico, lbl, `view-switch-btn ${viewMode === mode ? 'active' : ''}`)
+        : document.createElement('button');
+      if (!ico) {
+        btn.type = 'button';
+        btn.className = `view-switch-btn ${viewMode === mode ? 'active' : ''}`;
+        btn.textContent = lbl;
+      }
+      btn.dataset.wkView = mode;
+      btn.addEventListener('click', () => {
+        viewMode = mode;
+        localStorage.setItem('spt-weekly-view-mode', mode);
+        render();
+      });
+      switcher.appendChild(btn);
+    });
     return switcher;
   }
 
@@ -914,9 +996,11 @@ export function createWeeklyReport({ store, identity, container }) {
       const rightBtns = document.createElement('div');
       rightBtns.className = 'wk-icon-cluster';
 
-      const toggleViewBtn = makeIconBtn('view', viewMode === 'modern' ? bi('কার্ড', 'Cards') : bi('টেবিল', 'Table'), 'btn-routine compact-ico-btn', bi('ভিউ বদলান', 'Switch View'));
+      const nextModeLabel = viewMode === 'modern' ? bi('গ্রিড', 'Grid') : (viewMode === 'stack' ? bi('স্ট্যাক', 'Stack') : bi('টেবিল', 'Table'));
+      const toggleViewBtn = makeIconBtn('view', nextModeLabel, 'btn-routine compact-ico-btn', bi('ভিউ বদলান', 'Switch View'));
       toggleViewBtn.addEventListener('click', () => {
-        viewMode = viewMode === 'modern' ? 'classic' : 'modern';
+        const order = ['modern', 'stack', 'classic'];
+        viewMode = order[(order.indexOf(viewMode) + 1) % order.length];
         localStorage.setItem('spt-weekly-view-mode', viewMode);
         render();
       });
@@ -1043,8 +1127,123 @@ export function createWeeklyReport({ store, identity, container }) {
     root.appendChild(renderToolbar());
 
     const entries = getEntries();
-    root.appendChild(viewMode === 'modern' ? renderModernView(entries) : renderClassicView(entries));
+    const bodyView = viewMode === 'classic'
+      ? renderClassicView(entries)
+      : (viewMode === 'stack' ? renderStackView(entries) : renderModernView(entries));
+    root.appendChild(bodyView);
     container.appendChild(root);
+  }
+
+  function renderStackView(entries) {
+    const wrap = document.createElement('div');
+    wrap.className = 'stack-view-container';
+    const gCfg = loadGradingConfig();
+
+    DAYS.forEach((dayName, dayIndex) => {
+      const dayEntries = entries.filter(e => e.day === dayName);
+      const iso = getDayIsoForMonthWeek(activeMonth, activeWeekIndex, dayIndex);
+      const shortDate = iso ? formatShortDayDate(iso, isEn() ? 'en' : 'bn') : '';
+      const today = Boolean(iso && isTodayIso(iso));
+
+      const dayCard = document.createElement('article');
+      dayCard.className = `day-card stack-day-card ${today ? 'is-today-card' : ''}`;
+
+      if (!dayEntries.length) {
+        const emptyHead = document.createElement('div');
+        emptyHead.className = 'empty-day-head';
+        const dName = document.createElement('strong');
+        dName.textContent = shortDate ? `${labelBuiltIn(dayName)} · ${shortDate}` : `${labelBuiltIn(dayName)} · ${bi(`দিন ${num(dayIndex + 1)}`, `Day ${num(dayIndex + 1)}`)}`;
+        const dOff = document.createElement('span');
+        dOff.textContent = bi('নির্ধারিত বিষয় নেই (ছুটি)', 'No classes scheduled (Off)');
+        emptyHead.append(dName, dOff);
+        dayCard.appendChild(emptyHead);
+        wrap.appendChild(dayCard);
+        return;
+      }
+
+      const head = document.createElement('div');
+      head.className = 'date-banner-bar stack-day-head';
+      const titleSide = document.createElement('div');
+      titleSide.className = 'day-title-box';
+      const dTitle = document.createElement('span');
+      dTitle.className = 'day-name';
+      dTitle.textContent = labelBuiltIn(dayName);
+      const dDate = document.createElement('span');
+      dDate.className = 'day-date';
+      dDate.textContent = shortDate ? `· ${shortDate}` : `· ${bi(`দিন ${num(dayIndex + 1)}`, `Day ${num(dayIndex + 1)}`)}`;
+      titleSide.append(dTitle, dDate);
+
+      const scoreBadge = document.createElement('span');
+      scoreBadge.className = 'day-score-badge';
+      updateScoreBadge(scoreBadge, dayEntries);
+      head.append(titleSide, scoreBadge);
+      dayCard.appendChild(head);
+
+      const subjList = document.createElement('div');
+      subjList.className = 'stack-subj-list';
+
+      dayEntries.forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'stack-subj-card';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'stack-subj-top';
+        const pill = document.createElement('span');
+        pill.className = 'subject-pill';
+        pill.textContent = labelBuiltIn(entry.subject);
+        topRow.appendChild(pill);
+        if (entry.time) {
+          const tSpan = document.createElement('small');
+          tSpan.className = 'stack-time-tag';
+          tSpan.textContent = entry.time;
+          topRow.appendChild(tSpan);
+        }
+        card.appendChild(topRow);
+
+        const textarea = document.createElement('textarea');
+        textarea.className = 'topic-lines-input';
+        textarea.placeholder = bi('আজকের পাঠ…', 'Today’s lesson…');
+        textarea.value = entry.topic || '';
+
+        const chipsRow = document.createElement('div');
+        chipsRow.className = 'subtopic-chips-row';
+        const syncCtl = createCompletionSyncButton(entry.id, textarea);
+        bindEntryTopicEvents(entry, textarea, syncCtl);
+        renderSubtopicChips(entry.id, chipsRow);
+
+        const pickRow = document.createElement('div');
+        pickRow.className = 'topic-action-pair';
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'btn-pick-curriculum';
+        pickBtn.textContent = bi('📚 বই / ধাঁচ', '📚 Book / Pattern');
+        pickBtn.addEventListener('click', () => openPickerFor(entry.id, textarea, chipsRow, syncCtl.refresh));
+        pickRow.append(pickBtn, syncCtl.button);
+        card.append(textarea, pickRow, chipsRow);
+
+        const ratesGrid = document.createElement('div');
+        ratesGrid.className = 'stack-rates-grid';
+        [
+          ['academic', getEvalCriterionLabel('academic', 'bn', true, gCfg), getEvalCriterionLabel('academic', 'en', true, gCfg)],
+          ['homework', getEvalCriterionLabel('homework', 'bn', true, gCfg), getEvalCriterionLabel('homework', 'en', true, gCfg)],
+          ['attention', getEvalCriterionLabel('attention', 'bn', true, gCfg), getEvalCriterionLabel('attention', 'en', true, gCfg)]
+        ].forEach(([field, lBn, lEn]) => {
+          const cell = document.createElement('div');
+          cell.className = 'stack-rate-cell';
+          const lbl = document.createElement('small');
+          lbl.textContent = bi(lBn, lEn);
+          const { numBox, rail } = createRatingControlBox(entry, field, () => updateScoreBadge(scoreBadge, dayEntries));
+          cell.append(lbl, numBox, rail);
+          ratesGrid.appendChild(cell);
+        });
+        card.appendChild(ratesGrid);
+        subjList.appendChild(card);
+      });
+
+      dayCard.append(subjList, renderDayFooter(dayName, dayEntries));
+      wrap.appendChild(dayCard);
+    });
+    return wrap;
   }
 
   function updateScoreBadge(badgeEl, dayEntries) {
@@ -1192,40 +1391,12 @@ export function createWeeklyReport({ store, identity, container }) {
         textarea.className = 'topic-lines-input';
         textarea.placeholder = bi('আজকের পাঠ…', 'Today’s lesson…');
         textarea.value = entry.topic || '';
-        textarea.addEventListener('input', e => {
-          updateEntry(entry.id, ent => {
-            if (ent.nodeId && ent.topic !== e.target.value) ent.nodeId = null;
-            ent.topic = e.target.value;
-          }, { silent: true, skipDbLog: true });
-        });
-        textarea.addEventListener('blur', e => {
-          const v = e.target.value.trim();
-          const live = findLiveEntry(entry.id);
-          if (live) {
-            CurriculumDB.recordEvaluation({
-              studentId: identity.id,
-              weekKey: getWeekKey(),
-              entry: live,
-              curriculum: studentCurriculum,
-              classNo: studentClassNo
-            });
-          }
-          if (v && !live?.nodeId) {
-            CurriculumDB.upsertCustomTopic({
-              curriculum: studentCurriculum,
-              classNo: studentClassNo,
-              subjectKey: entry.subject,
-              title: v,
-              subtopics: live?.subtopics || []
-            });
-          }
-        });
-        topicBox.appendChild(textarea);
 
         const chipsRow = document.createElement('div');
         chipsRow.className = 'subtopic-chips-row';
 
         const syncCtl = createCompletionSyncButton(entry.id, textarea);
+        bindEntryTopicEvents(entry, textarea, syncCtl);
         const pickRow = document.createElement('div');
         pickRow.className = 'topic-action-pair';
 
@@ -1236,9 +1407,7 @@ export function createWeeklyReport({ store, identity, container }) {
         pickBtn.addEventListener('click', () => openPickerFor(entry.id, textarea, chipsRow, syncCtl.refresh));
 
         pickRow.append(pickBtn, syncCtl.button);
-        topicBox.appendChild(pickRow);
-
-        textarea.addEventListener('input', () => syncCtl.refresh());
+        topicBox.append(textarea, pickRow);
 
         renderSubtopicChips(entry.id, chipsRow);
         topicBox.appendChild(chipsRow);
@@ -1276,33 +1445,7 @@ export function createWeeklyReport({ store, identity, container }) {
 
       const wrap = document.createElement('div');
       wrap.className = 'rating-cell-content';
-
-      const numBox = document.createElement('button');
-      numBox.type = 'button';
-      const rail = document.createElement('div');
-      rail.className = 'rating-bar-rail';
-      const fill = document.createElement('div');
-
-      const paintRating = val => {
-        const rated = typeof val === 'number';
-        numBox.className = `rating-number-box ${rated ? 'rated' : ''} tone-${ratingTone(val)}`;
-        numBox.textContent = rated ? num(val) : '';
-        fill.className = `rating-bar-fill tone-${ratingTone(val)}`;
-        fill.style.width = `${ratingRail(val)}%`;
-      };
-      paintRating(entry[fieldName]);
-
-      numBox.addEventListener('click', e => {
-        e.stopPropagation();
-        const live = findLiveEntry(entry.id);
-        showRatingPopover(numBox, live?.[fieldName] ?? null, val => {
-          updateEntry(entry.id, ent => { ent[fieldName] = val; }, { silent: true });
-          paintRating(val);
-          onAfterRate();
-        });
-      });
-
-      rail.appendChild(fill);
+      const { numBox, rail } = createRatingControlBox(entry, fieldName, onAfterRate);
       wrap.append(numBox, rail);
       td.appendChild(wrap);
       tr.appendChild(td);
@@ -1518,8 +1661,11 @@ export function createWeeklyReport({ store, identity, container }) {
           inp.className = 'ft-micro-comment';
           inp.value = live?.comment || '';
           inp.placeholder = bi('+ মন্তব্য লিখুন…', '+ Write note…');
-          inp.addEventListener('input', e => updateEntry(entry.id, ent => { ent.comment = e.target.value; }, { silent: true, skipDbLog: true }));
-          inp.addEventListener('blur', () => logCommentBlur(entry.id));
+          bindImeInput(inp, val => updateEntry(entry.id, ent => { ent.comment = val; }, { silent: true, skipDbLog: true }));
+          inp.addEventListener('blur', () => {
+            updateEntry(entry.id, ent => { ent.comment = inp.value; }, { silent: true, skipDbLog: true });
+            logCommentBlur(entry.id);
+          });
 
           row.append(top, inp);
           if (microPresetOpenId === entry.id) {
@@ -1554,8 +1700,11 @@ export function createWeeklyReport({ store, identity, container }) {
       const commentInput = document.createElement('textarea');
       commentInput.className = 'day-comment-input ft-compact-ta';
       commentInput.rows = 1;
-      commentInput.addEventListener('input', e => updateEntry(selectedEntryId, ent => { ent.comment = e.target.value; }, { silent: true, skipDbLog: true }));
-      commentInput.addEventListener('blur', () => logCommentBlur(selectedEntryId));
+      bindImeInput(commentInput, val => updateEntry(selectedEntryId, ent => { ent.comment = val; }, { silent: true, skipDbLog: true }));
+      commentInput.addEventListener('blur', () => {
+        updateEntry(selectedEntryId, ent => { ent.comment = commentInput.value; }, { silent: true, skipDbLog: true });
+        logCommentBlur(selectedEntryId);
+      });
 
       const drawV2 = () => {
         const live = findLiveEntry(selectedEntryId) || dayEntries[0];
@@ -1680,10 +1829,11 @@ export function createWeeklyReport({ store, identity, container }) {
       commentInput.rows = 2;
       commentInput.value = live?.comment || '';
       commentInput.placeholder = `${labelBuiltIn(dayName)} · ${bi(`${labelBuiltIn(live.subject)}-এর মন্তব্য লিখুন…`, `Write a note for ${labelBuiltIn(live.subject)}…`)}`;
-      commentInput.addEventListener('input', e => {
-        updateEntry(live.id, ent => { ent.comment = e.target.value; }, { silent: true, skipDbLog: true });
+      bindImeInput(commentInput, val => {
+        updateEntry(live.id, ent => { ent.comment = val; }, { silent: true, skipDbLog: true });
       });
       commentInput.addEventListener('blur', () => {
+        updateEntry(live.id, ent => { ent.comment = commentInput.value; }, { silent: true, skipDbLog: true });
         logCommentBlur(live.id);
         paintV1();
       });
@@ -1777,14 +1927,16 @@ export function createWeeklyReport({ store, identity, container }) {
         topicWrap.style.display = 'flex';
         topicWrap.style.gap = '6px';
         const topicInput = document.createElement('input');
+        topicInput.type = 'text';
         topicInput.className = 'classic-input';
         topicInput.value = entry.topic || '';
         topicInput.placeholder = bi('আজকের পাঠ লিখুন', 'Write today’s lesson');
-        topicInput.addEventListener('input', e => {
+        bindImeInput(topicInput, val => {
           updateEntry(entry.id, ent => {
-            if (ent.nodeId && ent.topic !== e.target.value) ent.nodeId = null;
-            ent.topic = e.target.value;
+            if (ent.nodeId && ent.topic !== val) ent.nodeId = null;
+            ent.topic = val;
           }, { silent: true, skipDbLog: true });
+          syncCtl.refresh();
         });
         topicInput.addEventListener('change', e => {
           const v = e.target.value.trim();
@@ -1820,7 +1972,6 @@ export function createWeeklyReport({ store, identity, container }) {
         pickBtn.textContent = '📚';
         pickBtn.title = bi('বই / প্রশ্নের ধরন থেকে নির্বাচন', 'Pick from book / question patterns');
         pickBtn.addEventListener('click', () => openPickerFor(entry.id, topicInput, chipsRow, syncCtl.refresh));
-        topicInput.addEventListener('input', () => syncCtl.refresh());
         topicWrap.append(topicInput, pickBtn, syncCtl.button);
         tdTopic.append(topicWrap, chipsRow);
 
@@ -1856,8 +2007,10 @@ export function createWeeklyReport({ store, identity, container }) {
 
         const tdComment = document.createElement('td');
         const commentInput = document.createElement('input');
+        commentInput.type = 'text';
         commentInput.className = 'classic-input';
         commentInput.value = entry.comment || '';
+        applyImeHints(commentInput);
         commentInput.addEventListener('change', e => updateEntry(entry.id, ent => { ent.comment = e.target.value; }, { silent: true }));
         tdComment.appendChild(commentInput);
 

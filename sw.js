@@ -1,4 +1,4 @@
-const CACHE_NAME = 'student-progress-offline-v79-v1.4.4';
+const CACHE_NAME = 'student-progress-offline-v81-v1.4.5';
 const ROOT = './';
 const APP_SHELL = [
   ROOT, './index.html', './data-explorer.html', './privacy.html', './manifest.json?v=mobile-final-2', './pwa-icon-192-v2.png', './pwa-icon-512-v2.png', './pwa-icon-maskable-512-v2.png',
@@ -75,6 +75,10 @@ self.addEventListener('fetch', event => {
   if (
     requestUrl.pathname.endsWith('/scripts/online-firebase.js') ||
     requestUrl.pathname.endsWith('/scripts/entry-pwa.js') ||
+    requestUrl.pathname.endsWith('/scripts/dashboard-v5.js') ||
+    requestUrl.pathname.endsWith('/scripts/batch-workspace.js') ||
+    requestUrl.pathname.endsWith('/js/batch-utils.js') ||
+    requestUrl.pathname.endsWith('/js/guardian-report-html.js') ||
     requestUrl.pathname.endsWith('/js/cloud-sync-core.js') ||
     requestUrl.pathname.endsWith('/js/theme-controller.js') ||
     requestUrl.pathname.endsWith('/js/app-settings.js') ||

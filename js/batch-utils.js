@@ -224,3 +224,99 @@ export function computeExamStats(exam, roster = []) {
     pendingRows
   };
 }
+
+/**
+ * Dynamically reads Batch Attendance, Fee Status, and Class Test (CT) records
+ * for any full Student linked inside Dashboard Batches (zero duplicate writes).
+ */
+export function extractStudentBatchLinks(studentId, batches = []) {
+  if (!studentId || !Array.isArray(batches) || !batches.length) {
+    return { batches: [], attendanceSummary: { present: 0, late: 0, absent: 0, total: 0, percent: 0 }, exams: [] };
+  }
+  const linkedBatches = [];
+  const allExams = [];
+  let sumPresent = 0, sumLate = 0, sumAbsent = 0, sumTotal = 0;
+
+  batches.forEach(batch => {
+    const ws = batch?.workspace;
+    const members = Array.isArray(ws?.members) ? ws.members : [];
+    const member = members.find(m => m && m.source === 'full' && m.studentId === studentId);
+    if (!member) return;
+
+    let bPresent = 0, bLate = 0, bAbsent = 0, bTotal = 0;
+    const monthsObj = ws?.months || {};
+    const monthKeys = Object.keys(monthsObj).sort();
+
+    monthKeys.forEach(mk => {
+      const mObj = monthsObj[mk];
+      if (!mObj || typeof mObj !== 'object') return;
+      const att = computeMemberAttendanceStats(mObj.attendance || {}, member.id, mObj.holidays || {});
+      bPresent += att.present;
+      bLate += att.late;
+      bAbsent += att.absent;
+      bTotal += att.total;
+
+      const roster = Array.isArray(mObj.members) && mObj.members.length ? mObj.members : members;
+      (Array.isArray(mObj.exams) ? mObj.exams : []).forEach(ex => {
+        const rawScore = ex?.scores?.[member.id];
+        if (rawScore === undefined || rawScore === '' || rawScore === null) return;
+        const stats = computeExamStats(ex, roster);
+        const hit = stats.scoredRows.find(r => r.member?.id === member.id);
+        const isAbs = rawScore === 'ABSENT';
+        if (!hit && !isAbs) return;
+        allExams.push({
+          batchId: batch.id,
+          batchName: batch.name || 'ব্যাচ',
+          monthKey: mk,
+          examId: ex.id,
+          title: ex.title || 'ক্লাস টেস্ট',
+          subject: ex.subject || 'সাধারণ',
+          date: ex.date || '',
+          fullMarks: stats.fullMarks,
+          obtained: isAbs ? 'ABSENT' : hit.mark,
+          absent: isAbs,
+          pct: isAbs ? 0 : hit.pct,
+          rank: isAbs ? null : hit.rank,
+          enteredCount: stats.enteredCount
+        });
+      });
+    });
+
+    sumPresent += bPresent;
+    sumLate += bLate;
+    sumAbsent += bAbsent;
+    sumTotal += bTotal;
+
+    const latestMk = (ws?.selectedMonth && monthsObj[ws.selectedMonth]) ? ws.selectedMonth : monthKeys[monthKeys.length - 1];
+    const latestMonth = latestMk ? monthsObj[latestMk] : null;
+    const feeRec = latestMonth?.fees?.records?.[member.id];
+    const expected = feeRec ? computeMemberExpectedFee(latestMonth?.fees?.expected, feeRec) : 0;
+
+    linkedBatches.push({
+      batchId: batch.id,
+      batchName: batch.name || 'ব্যাচ',
+      memberId: member.id,
+      attendance: {
+        present: bPresent,
+        late: bLate,
+        absent: bAbsent,
+        total: bTotal,
+        percent: bTotal ? Math.round((bPresent / bTotal) * 100) : 0
+      },
+      latestFee: feeRec ? { monthKey: latestMk, status: feeRec.status || 'notRecorded', amount: moneyValue(feeRec.amount), expected } : null
+    });
+  });
+
+  allExams.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  return {
+    batches: linkedBatches,
+    attendanceSummary: {
+      present: sumPresent,
+      late: sumLate,
+      absent: sumAbsent,
+      total: sumTotal,
+      percent: sumTotal ? Math.round((sumPresent / sumTotal) * 100) : 0
+    },
+    exams: allExams
+  };
+}

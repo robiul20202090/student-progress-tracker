@@ -32,6 +32,7 @@ import {
   parseClassNo
 } from '../../js/curriculum-db.js';
 import { openGuideModal } from '../../js/app-guide.js?v=v1.4.2-phase2';
+import { applyImeHints } from '../../js/motion-utils.js?v=v1.4.2-phase2';
 
 const clone = v => JSON.parse(JSON.stringify(v));
 
@@ -124,6 +125,7 @@ export function createChecklistPanel({ store, identity, container }) {
   let printingAll = false;
   let inlineEditor = null; // { action, subjectId, topicId, nodeId, value, track?, category? }
   let showAutoWizard = false;
+  let moreSubjectToolsId = null;
 
   const DIFF_ORDER = [null, 'easy', 'medium', 'hard'];
   const nextDiff = cur => DIFF_ORDER[(DIFF_ORDER.indexOf(cur || null) + 1) % DIFF_ORDER.length];
@@ -155,9 +157,11 @@ export function createChecklistPanel({ store, identity, container }) {
     const wrap = document.createElement('div');
     wrap.className = 'chk-inline-editor no-print';
     const inp = document.createElement('input');
+    inp.type = 'text';
     inp.className = 'spt-input';
     inp.value = value || '';
     inp.placeholder = placeholder || bi('নাম লিখুন…', 'Enter name…');
+    applyImeHints(inp);
     let composing = false;
     inp.addEventListener('compositionstart', () => { composing = true; });
     inp.addEventListener('compositionend', () => { composing = false; });
@@ -816,9 +820,11 @@ export function createChecklistPanel({ store, identity, container }) {
     subSel.appendChild(customOpt);
 
     const customSubInput = document.createElement('input');
+    customSubInput.type = 'text';
     customSubInput.className = 'spt-input';
     customSubInput.placeholder = bi('বিষয়ের নাম…', 'Subject name…');
     customSubInput.hidden = true;
+    applyImeHints(customSubInput);
     subSel.onchange = () => {
       customSubInput.hidden = subSel.value !== '__custom__';
       if (!customSubInput.hidden) customSubInput.focus();
@@ -931,32 +937,41 @@ export function createChecklistPanel({ store, identity, container }) {
         sActions.append(
           mkB(bi('📖 ＋ পাঠ / অধ্যায়', '📖 ＋ Chapter / Lesson'), () => { inlineEditor = { action: 'add-topic-book', subjectId: subject.id, topicId: null, nodeId: null, value: '' }; render(); }),
           mkB(bi('🎯 ＋ প্রশ্নের ধরন', '🎯 ＋ Question Pattern'), () => { inlineEditor = { action: 'add-topic-pattern', subjectId: subject.id, topicId: null, nodeId: null, value: '' }; render(); }),
-          mkB(bi('✨ বই/প্যাক মার্জ', '✨ Merge Books/Packs'), async () => {
-            const copy = clone(store.data);
-            const res = await mergeSubjectFromCurriculum({
-              draft: copy,
-              curriculum: studentCurriculum,
-              classNo: studentClassNo,
-              group: studentGroup,
-              subjectName: subject.name,
-              includeBook: true,
-              includePattern: true
-            });
-            if (res.added > 0) {
-              store.update(d => { d.checklist = copy.checklist; }, { silent: true });
-              render();
-            } else {
-              alert(bi('এই বিষয়ের সব বই ও প্রশ্নের ধরন ইতিমধ্যেই যুক্ত আছে।', 'All textbook chapters and patterns for this subject are already merged.'));
-            }
-          }),
-          mkB(bi('✏️ নাম', '✏️ Rename'), () => { inlineEditor = { action: 'edit-subject', subjectId: subject.id, topicId: null, nodeId: null, value: subject.name }; render(); }),
-          mkB(bi('🗑️ বিষয়', '🗑️ Subject'), () => {
-            const topicCount = (subject.topics || []).length;
-            if (!confirm(bi(`"${labelBuiltIn(subject.name)}" বিষয়টি (${num(topicCount)}টি অধ্যায়/ধরন সহ) মুছে ফেলবেন?`, `Delete subject "${labelBuiltIn(subject.name)}" and its ${num(topicCount)} items?`))) return;
-            patchChecklist(d => { d.checklist = d.checklist.filter(x => x.id !== subject.id); });
+          mkB(moreSubjectToolsId === subject.id ? bi('▴ কম টুলস', '▴ Less') : bi('⋮ আরও', '⋮ More'), () => {
+            moreSubjectToolsId = moreSubjectToolsId === subject.id ? null : subject.id;
             render();
-          }, true)
+          })
         );
+        if (moreSubjectToolsId === subject.id) {
+          sActions.append(
+            mkB(bi('✨ বই/প্যাক মার্জ', '✨ Merge Books/Packs'), async () => {
+              const copy = clone(store.data);
+              const res = await mergeSubjectFromCurriculum({
+                draft: copy,
+                curriculum: studentCurriculum,
+                classNo: studentClassNo,
+                group: studentGroup,
+                subjectName: subject.name,
+                includeBook: true,
+                includePattern: true
+              });
+              if (res.added > 0) {
+                store.update(d => { d.checklist = copy.checklist; }, { silent: true });
+                moreSubjectToolsId = null;
+                render();
+              } else {
+                alert(bi('এই বিষয়ের সব বই ও প্রশ্নের ধরন ইতিমধ্যেই যুক্ত আছে।', 'All textbook chapters and patterns for this subject are already merged.'));
+              }
+            }),
+            mkB(bi('✏️ নাম', '✏️ Rename'), () => { inlineEditor = { action: 'edit-subject', subjectId: subject.id, topicId: null, nodeId: null, value: subject.name }; render(); }),
+            mkB(bi('🗑️ বিষয়', '🗑️ Subject'), () => {
+              const topicCount = (subject.topics || []).length;
+              if (!confirm(bi(`"${labelBuiltIn(subject.name)}" বিষয়টি (${num(topicCount)}টি অধ্যায়/ধরন সহ) মুছে ফেলবেন?`, `Delete subject "${labelBuiltIn(subject.name)}" and its ${num(topicCount)} items?`))) return;
+              patchChecklist(d => { d.checklist = d.checklist.filter(x => x.id !== subject.id); });
+              render();
+            }, true)
+          );
+        }
         sCard.appendChild(sActions);
 
         if (inlineEditor && inlineEditor.subjectId === subject.id && !inlineEditor.topicId) {
